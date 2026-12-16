@@ -6,7 +6,25 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-02 · 2026-12-16 · Abandon de l'OCR, test d'une IA multimodale dans l'appli Claude
+
+- **Décision :**
+  - **Abandon de l'OCR :** on ne teste ni Google Cloud Vision, ni Tesseract.js. On passe directement au plan B, un modèle d'IA multimodal.
+  - **Le test :** il se fait dans l'appli Claude du téléphone, avec une consigne fixe (voir la carte « Now » de `BACKLOG.md`), sur les photos prises directement avec le téléphone.
+  - **La règle de comptage :** on ne compte que les livres de l'étagère principale, entièrement visible (RM-07).
+  - **La suite :** la solution de production (une PWA avec une IA multimodale gratuite, ou une page qui tourne dans l'appli Claude) se décidera après le test.
+- **Pourquoi :**
+  - **Vision n'est pas gratuit au sens voulu :** les 1 000 premières images de chaque mois sont gratuites, mais il faut activer la facturation avec une carte bancaire. Hortense veut une solution sans frais.
+  - **Tesseract.js est inadapté :** il est gratuit et garde la photo sur l'appareil. Mais les 4 photos de test montrent des tranches dans tous les sens, des tranches très fines, des objets mêlés aux livres et des étagères coupées. Tesseract lit du texte : il ne sait ni séparer deux tranches, ni ignorer les objets, ni compter. Le KPI de comptage à 100 % est hors de sa portée.
+  - **L'appli Claude est le test le plus simple :** il est gratuit dans l'abonnement d'Hortense, il ne demande ni clé ni code, et les photos gardent leur pleine qualité (les photos passées par WhatsApp sont compressées).
+- **Conséquences :** `PRODUCT.md` (H1, H2, RM-07, solution), `BACKLOG.md`, `AGENTS.md`, `README.md`. Le script `scripts/test-ocr.mjs` et `.env.example` sont supprimés. Remplace la partie OCR de DEC-01.
+- **Source :** échange avec Hortense, 2026-12-16, après l'examen de ses 4 photos de test.
+
+---
+
 ### DEC-01 · 2026-12-16 · Lancement du projet
+
+La partie OCR (Google Cloud Vision) est remplacée par DEC-02.
 
 - **Décision :**
   - **La solution :** une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir de photos de ses étagères. Une fonction serveur lit les tranches par OCR (Google Cloud Vision), puis Open Library complète le titre, l'auteur et l'éditeur. L'utilisateur corrige la liste et la valide.

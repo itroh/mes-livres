@@ -35,17 +35,17 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
   - le vécu d'Hortense : elle a voulu faire l'état des lieux d'une bibliothèque familiale pour repérer les doublons, et le besoin portait sur l'analyse d'une photo d'étagères (entretien de lancement, 2026-12-16).
 - **On n'a pas encore :**
   - d'entretiens avec d'autres personnes qui ont beaucoup de livres ;
-  - de mesure de la qualité de l'OCR sur des tranches de livres ;
+  - de mesure de la qualité d'une IA multimodale sur des photos d'étagères ;
   - de connaissance du taux de couverture d'Open Library pour des livres français (éditeur, édition).
 
 ## Les hypothèses à tester
 
 | # | Hypothèse | Comment la vérifier | Seuil de validation | Statut |
 |---|---|---|---|---|
-| H1 | L'OCR dans le cloud (Google Cloud Vision), complété par Open Library, suffit à lire les tranches d'une photo d'étagère. | Le jeu de test : 5 photos des étagères d'Hortense, comparées à la réalité à la main. | Les deux KPI ci-dessous sont atteints. | à tester |
-| H2 | Open Library connaît assez bien les livres français pour compléter l'auteur et l'éditeur. | Le même jeu de test : la part des livres lus par l'OCR qu'Open Library retrouve. | À définir | à tester |
+| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | à tester |
+| H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | à tester |
 
-Si H1 échoue, le plan B est un modèle d'IA multimodal (voir DEC-01).
+L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 
 ## Cibles et personas
 
@@ -74,14 +74,14 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 | KPI | Cible | Échéance | Mesure (outil, événement) |
 |---|---|---|---|
-| Comptage : livres détectés / livres visibles sur la photo | 100 % | première version de l'app (date à définir) | à la main, sur le jeu de test de 5 photos |
-| Identification complète (titre, auteur, éditeur) / livres visibles | plus de 80 % | première version de l'app (date à définir) | à la main, sur le jeu de test de 5 photos |
+| Comptage : livres détectés / livres visibles sur la photo | 100 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
+| Identification complète (titre, auteur, éditeur) / livres visibles | plus de 80 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
 
 **Métrique d'activation :** la première photo d'étagère donne une liste que l'utilisateur valide. On la compte à la main au début. Aucun outil d'analytics n'est prévu dans la V1.
 
 ## Solution retenue
 
-On photographie une étagère. Une fonction serveur envoie la photo à un service d'OCR (Google Cloud Vision), qui lit le texte des tranches. Ce texte est ensuite cherché dans Open Library pour retrouver le titre, l'auteur et l'éditeur. L'utilisateur corrige la liste, puis la valide, et les livres entrent dans sa collection. On commence par l'OCR, car il y a peu d'utilisateurs et c'est la piste la plus simple à tester. Si le résultat n'est pas concluant, on passera à un modèle d'IA multimodal. Les alternatives écartées sont dans DEC-01 de [`DECISION.md`](DECISION.md).
+On photographie une étagère. Un modèle d'IA multimodal regarde la photo, compte les livres de l'étagère principale et rend pour chacun le titre, l'auteur et l'éditeur. Open Library peut compléter l'éditeur. L'utilisateur corrige la liste, puis la valide, et les livres entrent dans sa collection. L'OCR a été écarté parce qu'il ne sait ni séparer les tranches, ni ignorer les objets, ni compter (DEC-02). Le choix de l'IA et de l'endroit où tourne l'appli (une PWA, ou une page dans l'appli Claude) attend le résultat du test. Les alternatives écartées sont dans DEC-01 et DEC-02 de [`DECISION.md`](DECISION.md).
 
 **Positionnement :** on ne saisit pas sa bibliothèque livre par livre, on la photographie, étagère par étagère.
 
@@ -115,6 +115,7 @@ En tant que personne qui prête et emprunte des livres, je veux noter qu'un livr
 - **RM-04 :** rien n'entre dans la collection sans la validation de l'utilisateur.
 - **RM-05 :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
 - **RM-06 :** chaque utilisateur ne voit et ne modifie que ses propres livres.
+- **RM-07 :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
 
 ## Hors périmètre
 
@@ -153,3 +154,4 @@ Pour la V1 :
 - Le délai de suppression d'une photo dont la liste n'est jamais validée : PRODUCT.md, RM-05.
 - « Photographier » ou « scanner » dans l'interface : PARCOURS.md, « Lexique ».
 - Les couleurs et les polices : DESIGN.md.
+- La solution de production après le test : une PWA avec une IA multimodale gratuite (Gemini, offre gratuite : quotas et besoin d'une carte bancaire à vérifier), ou une page dans l'appli Claude (ouverture de l'appareil photo à vérifier, utilisateurs limités aux comptes Claude) : DEC-02.

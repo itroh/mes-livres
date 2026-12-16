@@ -4,7 +4,7 @@ Une appli web pour téléphone (PWA). Vous photographiez vos étagères, et l'ap
 
 ## Le problème
 
-Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double, et on oublie à qui on a prêté quoi. Mes livres part d'une photo d'étagère : l'OCR lit les tranches, Open Library complète les fiches, et vous validez la liste. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
+Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double, et on oublie à qui on a prêté quoi. Mes livres part d'une photo d'étagère : une IA multimodale repère et identifie les livres, et vous validez la liste. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
 
 ## Lancer le projet
 

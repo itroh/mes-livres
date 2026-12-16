@@ -31,9 +31,9 @@ Une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir
 
 - **Stack :** Svelte 5, Vite, TypeScript, en PWA. Node.js 24 ou plus.
 - **Hébergement :** Cloudflare Pages, publié par GitHub Actions à chaque push sur `main` (comme pousse-dehors).
-- **Données :** Supabase (base, connexion par e-mail, RLS : chacun ne voit que ses livres). L'OCR passe par Google Cloud Vision, appelé depuis une Edge Function Supabase. Les fiches sont complétées par Open Library.
+- **Données :** Supabase (base, connexion par e-mail, RLS : chacun ne voit que ses livres). La lecture des photos se fait par une IA multimodale (l'OCR est écarté, DEC-02) ; le choix de l'IA et de la solution de production attend le test. Open Library peut compléter l'éditeur.
 - **Données personnelles :** l'e-mail de connexion, les noms des personnes liées aux prêts et les photos. Les photos sont supprimées une fois la liste validée (RM-05). La base légale est l'exécution du service.
-- **Secrets :** dans `.env`, jamais committé (`.gitignore`). Jamais de clé en dur dans le code. L'URL et la clé publique de Supabase vont dans `.env`. La clé Google Vision va dans les secrets de l'Edge Function, jamais côté navigateur.
+- **Secrets :** dans `.env`, jamais committé (`.gitignore`). Jamais de clé en dur dans le code. L'URL et la clé publique de Supabase vont dans `.env`. Une clé d'API d'IA, s'il en faut une, reste côté serveur, jamais dans le navigateur.
 
 ```bash
 npm install
@@ -47,7 +47,8 @@ Une tâche n'est finie que si `npm run check` passe.
 
 | Pour… | Regarde… |
 |---|---|
-| tester l'OCR sur des photos d'étagères (H1, H2) | `scripts/test-ocr.mjs` : photos dans `test-ocr/photos/` (non versionné), clé `GOOGLE_VISION_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ocr.mjs`, résultats dans `test-ocr/resultats.md` |
+| les photos de test d'Hortense | `test-ocr/photos/` (non versionné) ; le protocole du test est dans la carte « Now » de `BACKLOG.md` |
+| le code de l'appli | à définir : il n'existe pas encore |
 
 ## La doc
 
