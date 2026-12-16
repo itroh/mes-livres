@@ -55,6 +55,7 @@ Une tâche n'est finie que si `npm run check` passe.
 | tester un modèle d'IA par l'API sur ces photos | `scripts/test-ia.mjs` : clé `ANTHROPIC_API_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ia.mjs [texte du nom des photos]` (autre modèle : variable `MODELE`, prix à ajouter dans `PRIX`), résultats dans `test-ocr/resultats-<modèle>.md` |
 | chercher ces résultats dans Open Library (H2) | `node scripts/completer-openlibrary.mjs test-ocr/resultats-<modèle>.md` : propositions dans `test-ocr/openlibrary-<fichier>.json`, à charger dans la page de notation ; lent (plusieurs secondes par livre) |
 | noter ces résultats et calculer les KPI | `scripts/noter-test.html`, à ouvrir dans le navigateur : charger le fichier de résultats et les photos, noter chaque ligne, télécharger le bilan |
+| tester les sources ISBN (H3) | `node scripts/test-isbn.mjs [test-ocr/isbn.txt]` : une ligne « photo isbn » par livre en entrée ; fiches BnF, couverture BnF et Open Library côte à côte dans `test-ocr/resultats-isbn.md`, avec des colonnes « juste ? » à remplir |
 | le code de l'appli | à définir : il n'existe pas encore |
 
 ## La doc
