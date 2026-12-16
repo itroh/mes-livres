@@ -6,6 +6,21 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-07 · 2026-12-16 · Les seuils de H3 et les cibles des KPI de la V1
+
+- **Décision :**
+  - **Le seuil de H3 :** au moins 90 % des livres scannés ont une fiche trouvée, et au moins 95 % des fiches trouvées ont un titre et un auteur justes.
+  - **Les cibles des KPI de la V1 :** au moins 90 % de fiches trouvées ; un titre ou un auteur corrigé dans au plus 5 % des fiches. L'éditeur, l'année et la couverture sont suivis sans cible.
+  - **H3 :** confirmée sur 10 livres, et à confirmer pendant l'usage (RM-08).
+- **Pourquoi :** Hortense a vérifié les 10 fiches du test de DEC-06, et tout est juste à trois relevés près.
+  - **L'éditeur du hors-série manque :** c'est le seul champ vide sur 50.
+  - **Deux années diffèrent de l'exemplaire :** Le Monde d'hier (édition 2016, exemplaire 2025) et Le Parfum (édition 1986, exemplaire 1993). Elles sont justes au sens de RM-10, qui affiche l'année de l'édition.
+  - **Le résultat :** 10 fiches trouvées sur 10, et 10 titres et auteurs justes sur 10, soit 100 % pour les deux seuils. Les seuils restent prudents, car l'échantillon est petit.
+- **Conséquences :** `PRODUCT.md` (H3, KPI, questions ouvertes), `BACKLOG.md` (la vérification quitte « Now », le socle y entre).
+- **Source :** vérification et validation d'Hortense dans Claude Code, 2026-12-16.
+
+---
+
 ### DEC-06 · 2026-12-16 · Les sources ISBN : la BnF, puis Inventaire, puis Open Library
 
 - **Décision :**

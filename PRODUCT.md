@@ -37,7 +37,7 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
   - un test des sources sur 10 ISBN de la bibliothèque d'Hortense : la BnF, puis Inventaire, puis Open Library trouvent les 10 fiches, avec leur couverture (DEC-06).
 - **On n'a pas encore :**
   - d'entretiens avec d'autres personnes qui ont beaucoup de livres ;
-  - de vérification complète de la justesse de ces fiches, ni de test sur un échantillon plus large (H3).
+  - de test sur un échantillon plus large que 10 livres, ni de mesure pendant l'usage réel (RM-08).
 
 ## Les hypothèses à tester
 
@@ -45,7 +45,7 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 |---|---|---|---|---|
 | H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les KPI de la vision à terme sont atteints. | confirmée sur 4 étagères (DEC-03, DEC-04) |
 | H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | reportée à la vision à terme (DEC-05) |
-| H3 | La BnF, puis Inventaire, puis Open Library retrouvent par leur ISBN la fiche de la plupart des livres d'Hortense. | Un test sur des ISBN réels (`scripts/test-isbn.mjs`), puis la mesure des sources pendant l'usage (RM-08). | À définir | en cours : 10 fiches trouvées sur 10 et 10 couvertures sur 10 au premier test ; justesse à vérifier (DEC-06) |
+| H3 | La BnF, puis Inventaire, puis Open Library retrouvent par leur ISBN la fiche de la plupart des livres d'Hortense. | Un test sur des ISBN réels (`scripts/test-isbn.mjs`), puis la mesure des sources pendant l'usage (RM-08). | Au moins 90 % des livres scannés ont une fiche trouvée, et au moins 95 % des fiches trouvées ont un titre et un auteur justes. | confirmée sur 10 livres : 100 % et 100 % (DEC-07) ; à confirmer pendant l'usage |
 
 L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 
@@ -78,8 +78,8 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 | KPI | Cible | Échéance | Mesure (outil, événement) |
 |---|---|---|---|
-| Fiches trouvées : livres dont la source n'est pas `manuel` / livres ajoutés par scan | à définir après le test de H3 | première version de l'app (date à définir) | colonne `source` de la table `livres` (RM-08) |
-| Erreurs et manques : pour chaque source et chaque champ (titre, auteur, éditeur, année, couverture), la part des fiches corrigées et la part des fiches incomplètes | à définir après le test de H3 | première version de l'app (date à définir) | colonnes des champs corrigés et manquants de la table `livres` (RM-08) |
+| Fiches trouvées : livres dont au moins un champ vient d'une source / livres ajoutés par scan | au moins 90 % | première version de l'app (date à définir) | source de chaque champ dans la table `livres` (RM-08) |
+| Erreurs et manques : pour chaque source et chaque champ (titre, auteur, éditeur, année, couverture), la part des fiches corrigées et la part des fiches incomplètes | titre ou auteur corrigé dans au plus 5 % des fiches ; les autres champs sont suivis sans cible | première version de l'app (date à définir) | colonnes des champs corrigés et manquants de la table `livres` (RM-08) |
 
 **Vision à terme : la photo d'étagère**
 
@@ -188,7 +188,6 @@ Pour la V1 :
 
 - Le nom définitif du produit (« Mes livres » est provisoire) : tout le projet.
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : PRODUCT.md, « Ce que les gens font aujourd'hui ».
-- Les seuils de H3 et les cibles des KPI de la V1, après le test sur les ISBN d'Hortense : PRODUCT.md.
 - La date d'échéance des KPI : PRODUCT.md, « KPI ».
 - La règle de choix quand la BnF renvoie plusieurs notices pour un même ISBN : DEC-06.
 - Le délai de suppression d'une photo dont la liste n'est jamais validée : PRODUCT.md, RM-05.
