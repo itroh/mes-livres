@@ -30,7 +30,7 @@ create policy "ses livres" on public.livres for all to authenticated
 -- avec la clé secrète. RLS active sans aucune règle : le navigateur n'y a pas accès.
 create table public.fiches_isbn (
   isbn text primary key,
-  fiche jsonb not null, -- { titre, auteur, editeur, annee, couverture, sources }
+  fiche jsonb not null, -- { fiche: { titre, auteur, editeur, annee, couverture }, sources: { <champ>: <source> } }
   recupere_le timestamptz not null default now()
 );
 

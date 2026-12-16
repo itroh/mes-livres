@@ -6,6 +6,16 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-08 · 2026-12-16 · Quelle notice garder quand la BnF en renvoie plusieurs
+
+- **Décision :** parmi les notices que la BnF renvoie pour un ISBN, on garde celle dont l'année d'édition est la plus ancienne. À année égale, on garde la première ; une notice sans année passe après les autres. L'année reste modifiable à l'écran de confirmation (RM-10).
+- **Pourquoi :** les éditeurs gardent souvent le même ISBN d'un tirage à l'autre, et la BnF crée une notice par nouveau dépôt. Plusieurs notices pour un ISBN sont donc, le plus souvent, des tirages du même livre ; la plus ancienne donne l'année de l'édition, comme le veut RM-10. Pour Le Parfum (978-2-213-02710-4), la BnF renvoie l'édition Fayard de 1986, que Hortense a vérifiée, et un tirage de 2000.
+  - **Une première règle a été écartée :** garder la notice dont l'ISBN correspond exactement. Elle aurait choisi le tirage de 2000. Son ISBN-10 (2-213-02710-2) est le bon, alors que la notice de 1986 porte un ISBN-10 mal recopié (2-213-02710-4, avec la clé de l'EAN). Les clés de contrôle ne sont donc pas fiables dans le catalogue.
+- **Conséquences :** `AGENTS.md` (sources ISBN), la fonction `lookup-isbn` (`src/lib/fiche.ts`).
+- **Source :** examen des deux notices et validation d'Hortense dans Claude Code, 2026-12-16.
+
+---
+
 ### DEC-07 · 2026-12-16 · Les seuils de H3 et les cibles des KPI de la V1
 
 - **Décision :**
