@@ -34,10 +34,10 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 - **On a :**
   - le vécu d'Hortense : elle a voulu faire l'état des lieux d'une bibliothèque familiale pour repérer les doublons, et le besoin portait sur l'analyse d'une photo d'étagères (entretien de lancement, 2026-12-16) ;
   - un premier test d'une IA multimodale sur 4 étagères d'Hortense : le comptage et l'identification atteignent leurs objectifs (DEC-03, DEC-04) ;
-  - des requêtes réelles à la BnF : la recherche par ISBN fonctionne, à condition d'utiliser `bib.fuzzyISBN` (DEC-05).
+  - un test des sources sur 10 ISBN de la bibliothèque d'Hortense : la BnF, puis Inventaire, puis Open Library trouvent les 10 fiches, avec leur couverture (DEC-06).
 - **On n'a pas encore :**
   - d'entretiens avec d'autres personnes qui ont beaucoup de livres ;
-  - de mesure de la part des livres d'Hortense que la BnF et Open Library retrouvent par leur ISBN (H3).
+  - de vérification complète de la justesse de ces fiches, ni de test sur un échantillon plus large (H3).
 
 ## Les hypothèses à tester
 
@@ -45,7 +45,7 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 |---|---|---|---|---|
 | H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les KPI de la vision à terme sont atteints. | confirmée sur 4 étagères (DEC-03, DEC-04) |
 | H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | reportée à la vision à terme (DEC-05) |
-| H3 | La BnF, puis Open Library, retrouvent par leur ISBN la fiche de la plupart des livres d'Hortense. | Un test sur 10 à 15 ISBN réels (livres anciens, éditions rares, livres étrangers), puis la mesure des sources pendant l'usage (RM-08). | À définir | à tester |
+| H3 | La BnF, puis Inventaire, puis Open Library retrouvent par leur ISBN la fiche de la plupart des livres d'Hortense. | Un test sur des ISBN réels (`scripts/test-isbn.mjs`), puis la mesure des sources pendant l'usage (RM-08). | À définir | en cours : 10 fiches trouvées sur 10 et 10 couvertures sur 10 au premier test ; justesse à vérifier (DEC-06) |
 
 L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 
@@ -78,7 +78,7 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 | KPI | Cible | Échéance | Mesure (outil, événement) |
 |---|---|---|---|
-| Fiches trouvées : livres dont la source est la BnF ou Open Library / livres ajoutés par scan | à définir après le test de H3 | première version de l'app (date à définir) | colonne `source` de la table `livres` (RM-08) |
+| Fiches trouvées : livres dont la source n'est pas `manuel` / livres ajoutés par scan | à définir après le test de H3 | première version de l'app (date à définir) | colonne `source` de la table `livres` (RM-08) |
 | Erreurs et manques : pour chaque source et chaque champ (titre, auteur, éditeur, année, couverture), la part des fiches corrigées et la part des fiches incomplètes | à définir après le test de H3 | première version de l'app (date à définir) | colonnes des champs corrigés et manquants de la table `livres` (RM-08) |
 
 **Vision à terme : la photo d'étagère**
@@ -92,7 +92,7 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 ## Solution retenue
 
-**En V1 (DEC-05) :** on scanne le code-barres d'un livre. Une fonction serveur cherche sa fiche par l'ISBN, d'abord à la BnF, puis dans Open Library. L'utilisateur voit la fiche, la corrige si besoin, et la confirme : le livre entre dans sa bibliothèque. Si aucune source ne connaît l'ISBN, il saisit le livre à la main. L'appli prévient s'il a déjà ce livre, sans le bloquer.
+**En V1 (DEC-05) :** on scanne le code-barres d'un livre. Une fonction serveur cherche sa fiche par l'ISBN : à la BnF, puis dans Inventaire, puis dans Open Library (DEC-06). L'utilisateur voit la fiche, la corrige si besoin, et la confirme : le livre entre dans sa bibliothèque. Si aucune source ne connaît l'ISBN, il saisit le livre à la main. L'appli prévient s'il a déjà ce livre, sans le bloquer.
 
 **À terme :** on photographie une étagère. Un modèle d'IA multimodal compte les livres de l'étagère principale et rend pour chacun le titre et l'auteur quand il en est sûr. Les livres qu'il n'identifie pas sont marqués sur la photo, pour qu'on sorte de l'étagère ceux à scanner. Plus tard encore, on pourra ajouter ou corriger un cadre à la main. Cette étape reprend la recherche par ISBN de la V1 telle quelle. L'OCR a été écarté (DEC-02) ; le test dans l'appli Claude a confirmé l'IA multimodale (DEC-03).
 
@@ -150,8 +150,9 @@ En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir l
 - **RM-05 (vision à terme) :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
 - **RM-06 :** chaque utilisateur ne voit et ne modifie que ses propres livres.
 - **RM-07 (vision à terme) :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
-- **RM-08 :** chaque livre enregistré garde sa source (`bnf`, `openlibrary` ou `manuel`), les champs que la source n'a pas donnés et que l'utilisateur a remplis, et les champs qu'elle a donnés et qu'il a modifiés.
-- **RM-09 :** la fiche d'un ISBN est cherchée d'abord à la BnF, puis dans Open Library ; sinon, l'ISBN est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.
+- **RM-08 :** chaque livre enregistré garde, pour chaque champ, la source qui l'a donné (`bnf`, `inventaire`, `openlibrary` ou `manuel`). Il garde aussi les champs qu'aucune source n'a donnés et que l'utilisateur a remplis, et les champs donnés qu'il a modifiés.
+- **RM-09 :** la fiche d'un ISBN est cherchée à la BnF, puis dans Inventaire, puis dans Open Library. Chaque champ, couverture comprise, vient de la première source qui le donne. Si aucune source ne connaît l'ISBN, il est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.
+- **RM-10 :** l'année affichée est l'année de l'édition qui correspond à l'ISBN, pas celle de l'impression de l'exemplaire. Elle est modifiable comme les autres champs.
 
 ## Hors périmètre
 
@@ -189,6 +190,6 @@ Pour la V1 :
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : PRODUCT.md, « Ce que les gens font aujourd'hui ».
 - Les seuils de H3 et les cibles des KPI de la V1, après le test sur les ISBN d'Hortense : PRODUCT.md.
 - La date d'échéance des KPI : PRODUCT.md, « KPI ».
-- La source des couvertures : le Service Couvertures de la BnF (conditions de réutilisation à lire) ou Open Library : à vérifier pendant le test de H3.
+- La règle de choix quand la BnF renvoie plusieurs notices pour un même ISBN : DEC-06.
 - Le délai de suppression d'une photo dont la liste n'est jamais validée : PRODUCT.md, RM-05.
 - Les couleurs et les polices : DESIGN.md.

@@ -6,7 +6,35 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-06 · 2026-12-16 · Les sources ISBN : la BnF, puis Inventaire, puis Open Library
+
+- **Décision :**
+  - **L'ordre des sources :** la BnF, puis Inventaire.io, puis Open Library, puis la saisie à la main. Chaque champ, couverture comprise, vient de la première source qui le donne.
+  - **La BnF en format complet :** on lit la notice UNIMARC (`recordSchema=unimarcXchange`), qui donne le rôle de chaque personne. On garde l'auteur (070) et l'illustrateur ou le dessinateur (440), pas le traducteur (730).
+  - **L'année :** l'écran affiche « Année de l'édition », modifiable comme les autres champs.
+  - **Inventaire en lecture seule :** jamais le paramètre `autocreate`, qui écrit dans leur base.
+  - **La mesure (RM-08) :** comme une fiche peut mêler plusieurs sources, le livre garde la source de chaque champ, et non une seule source pour toute la fiche.
+- **Pourquoi :** c'est le résultat du test de `scripts/test-isbn.mjs` sur 10 ISBN de la bibliothèque d'Hortense, lus sur ses photos.
+  - **Les fiches trouvées :** la BnF en trouve 7 sur 10, c'est-à-dire tous les livres édités en France. Ses trous sont un livre québécois, un livre anglais et un hors-série de magazine de 2018. Inventaire et Open Library en trouvent chacun 8 sur 10. Les trois ensemble en trouvent 10 sur 10.
+  - **Les couvertures :** la BnF en a 2 sur 7, Open Library 7 sur 8, Inventaire 8 sur 8. Les trois ensemble en ont 10 sur 10.
+  - **Les auteurs :** en Dublin Core, la BnF oublie le dessinateur des BD ; l'UNIMARC le donne. Open Library mêle des traducteurs aux auteurs. Inventaire ne les mêle pas, mais oublie parfois le dessinateur.
+  - **L'année :** la BnF donne l'année de l'édition de l'ISBN, et Hortense l'a vérifiée sur deux livres (Le Monde d'hier, Folio 2016 ; Le Parfum, 1986). Open Library et Inventaire donnent parfois une réimpression ou une autre édition. Aucune source ne connaît l'année d'impression de l'exemplaire (dépôt légal 2025 et 1993 pour ces deux livres).
+  - **Inventaire avant Open Library :** il est français, sous licence CC0, plus rapide (environ 0,16 s contre 0,48 s), avec des auteurs plus propres et plus de couvertures. Il demande trois appels par livre (édition, œuvre, auteur), ce qui reste rapide. Open Library reste utile : c'est la seule source qui a trouvé le livre québécois.
+  - **Google Books reste écarté :** sans clé, son API a refusé la requête de test (quota dépassé).
+- **Conséquences :**
+  - **La doc :** `PRODUCT.md` (H3, KPI, solution, RM-08, RM-09, questions ouvertes), `PARCOURS.md` (écran ④), `AGENTS.md` (sources ISBN, carte du code), `BACKLOG.md`, `README.md`.
+  - **L'entrée remplacée :** DEC-05 pour l'ordre des sources et l'écart d'Inventaire.
+  - **Ce qui reste ouvert :**
+    - la règle de choix quand la BnF renvoie plusieurs notices pour un ISBN (2 pour Le Parfum) ;
+    - la vérification complète des fiches par Hortense ;
+    - les seuils de H3.
+- **Source :** test du 2026-12-16 et vérifications d'Hortense ; validation d'Hortense dans Claude Code, 2026-12-16.
+
+---
+
 ### DEC-05 · 2026-12-16 · La V1 ajoute les livres par le code-barres ; la photo d'étagère passe à plus tard
+
+L'ordre des sources et l'écart d'Inventaire.io sont remplacés par DEC-06.
 
 - **Décision :**
   - **Le périmètre de la V1 :** on ajoute un livre en scannant son code-barres ISBN. L'appli retrouve sa fiche, l'utilisateur la confirme, et le livre entre dans sa bibliothèque. Si l'ISBN est introuvable, on saisit le livre à la main, ISBN compris. La V1 a quatre écrans : la connexion, la bibliothèque (l'accueil), le scan avec la confirmation, et la saisie à la main.

@@ -55,7 +55,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 
 - **But :** avoir une fiche juste avant de l'enregistrer.
 - **On demande :** les corrections éventuelles, puis la confirmation.
-- **On renvoie :** le titre, l'auteur, la couverture, l'éditeur et l'année de l'édition. Les champs vides le restent. Si le livre est déjà dans la bibliothèque (RM-01), un message le dit :
+- **On renvoie :** le titre, l'auteur, la couverture, l'éditeur et l'« Année de l'édition » (RM-10). Les champs vides le restent, et tous sont modifiables. Si le livre est déjà dans la bibliothèque (RM-01), un message le dit :
   - même année d'édition : « Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ? » ;
   - autre année : « Vous avez déjà ce livre dans une autre édition (2012). Ajouter celle de 2019 ? ».
 - **Mots bannis :** à définir.

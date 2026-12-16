@@ -4,7 +4,7 @@ Une appli web pour téléphone (PWA). Vous scannez le code-barres de vos livres,
 
 ## Le problème
 
-Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double. Mes livres part du code-barres : la fiche vient de la BnF ou d'Open Library, et vous la confirmez. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
+Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double. Mes livres part du code-barres : la fiche vient de la BnF, d'Inventaire ou d'Open Library, et vous la confirmez. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
 
 ## Lancer le projet
 
@@ -24,7 +24,7 @@ npm run check
 - [`BACKLOG.md`](BACKLOG.md) : ce qui est en cours et à venir.
 - [`DECISION.md`](DECISION.md) : le journal des décisions.
 
-Les données des livres viennent du catalogue de la BnF (Licence ouverte) et d'[Open Library](https://openlibrary.org).
+Les données des livres viennent du catalogue de la BnF (Licence ouverte), d'[Inventaire](https://inventaire.io) (CC0) et d'[Open Library](https://openlibrary.org).
 
 ## Licence
 

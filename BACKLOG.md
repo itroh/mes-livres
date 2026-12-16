@@ -6,12 +6,12 @@ Dernière revue : 2026-12-16
 
 ## Now
 
-- **Tester les sources sur de vrais ISBN (H3) :** Hortense prépare 10 à 15 ISBN de sa bibliothèque (livres anciens, éditions rares, livres étrangers). Un script interroge la BnF (`bib.fuzzyISBN`, Dublin Core) et Open Library, et vérifie au passage le Service Couvertures de la BnF. Fait quand : on connaît, pour chaque source, le taux de fiches trouvées et le taux de champs justes, manquants ou faux (titre, auteur, éditeur, année, couverture), et les seuils de H3 sont fixés dans `PRODUCT.md`.
+- **Vérifier les fiches du test des sources (H3) :** le premier test a trouvé 10 fiches sur 10 (DEC-06). Hortense remplit la colonne « juste ? » de `test-ocr/resultats-isbn.md`, et peut ajouter 20 à 30 ISBN pris au hasard dans `test-ocr/isbn.txt` pour un chiffre plus solide. Fait quand : on connaît le taux de champs justes, manquants ou faux, et les seuils de H3 sont fixés dans `PRODUCT.md`.
 
 ## Next
 
 1. **Le socle (US-01) :** Svelte, Vite, TypeScript en PWA ; Supabase avec connexion par e-mail et mot de passe, table `livres` et RLS ; publication sur Cloudflare Pages par GitHub Actions. Fait quand : on se connecte depuis le téléphone sur l'URL publiée, et `npm run check` passe.
-2. **La fonction `lookup-isbn` (RM-09) :** une Cloudflare Function, isolée de l'écran de scan. Elle normalise l'ISBN, interroge la BnF puis Open Library, nettoie la fiche (titre sans la mention « / auteur », éditeur sans la ville, année extraite) et la met en cache. Fait quand : elle rend la bonne fiche, ou « introuvable », sur les ISBN du test.
+2. **La fonction `lookup-isbn` (RM-09) :** une Cloudflare Function, isolée de l'écran de scan. Elle normalise l'ISBN, interroge la BnF (UNIMARC), puis Inventaire, puis Open Library, compose la fiche champ par champ avec la source de chacun, et la met en cache. Elle reprend les lectures de `scripts/test-isbn.mjs`. Il faut d'abord trancher la règle de choix quand la BnF renvoie plusieurs notices. Fait quand : elle rend la bonne fiche, ou « introuvable », sur les ISBN du test.
 3. **Scanner et confirmer (US-02, US-03, US-04) :** lecture du code-barres (ZXing), ISBN tapé en secours, fiche à corriger, doublons signalés, enregistrement de la source et des champs corrigés et manquants (RM-08). Fait quand : un livre scanné entre dans la bibliothèque.
 4. **La bibliothèque (US-07) :** la liste, avec son état vide. Fait quand : les livres ajoutés s'affichent avec couverture, titre, auteur et année.
 5. **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
