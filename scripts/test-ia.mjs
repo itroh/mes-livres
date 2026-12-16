@@ -1,13 +1,14 @@
 // Test d'un modèle d'IA sur les photos d'étagères (H1, DEC-03, DEC-04).
-// Lancer : node --env-file=.env scripts/test-ia.mjs   (ANTHROPIC_API_KEY dans .env)
+// Lancer : node --env-file=.env scripts/test-ia.mjs [filtre]   (ANTHROPIC_API_KEY dans .env ; MODELE=claude-sonnet-5-5 pour changer de modèle)
 // Écrit test-ocr/resultats-<modele>.md, à comparer à la main avec les vraies étagères.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODELE = 'claude-haiku-5-5';
+const MODELE = process.env.MODELE ?? 'claude-haiku-5-5';
 // Prix officiels en $ par million de jetons (entrée, sortie), pour estimer le coût.
-const PRIX = { entree: 0.1, sortie: 0.5 };
+const PRIX = { 'claude-haiku-5-5': { entree: 0.1, sortie: 0.5 }, 'claude-sonnet-5-5': { entree: 2, sortie: 10 } }[MODELE];
+if (!PRIX) throw new Error(`Prix inconnu pour ${MODELE} : l'ajouter dans PRIX.`);
 
 // Copie de « La consigne testée » de PRODUCT.md : la garder identique.
 const CONSIGNE = `Tu inventories des livres à partir d'une photo d'étagère.
