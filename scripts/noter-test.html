@@ -29,8 +29,9 @@
 <div class="aide">
   <p>Choisissez le fichier <code>test-ocr/resultats-….md</code> et les photos du test (sélection multiple). Votre saisie est gardée dans ce navigateur.</p>
   <p>Pour chaque ligne : <strong>Juste</strong> si le titre et l'auteur sont justes (l'éditeur est un bonus) ; <strong>Faux</strong> s'ils sont faux, ou absents alors qu'ils sont lisibles sur la tranche ; <strong>Illisible</strong> si la tranche ne les montre vraiment pas ; <strong>En trop</strong> si ce n'est pas un livre ou s'il est compté deux fois. Ajoutez ensuite les livres oubliés.</p>
+  <p>Facultatif : ajoutez aussi le fichier <code>test-ocr/openlibrary-….json</code> (créé par <code>scripts/completer-openlibrary.mjs</code>). Sous chaque ligne apparaissent alors des propositions d'Open Library : « Prendre » celle qui correspond au livre réel. Le verdict reste celui de la photo seule ; le bilan donne à part l'identification avec Open Library.</p>
 </div>
-<p><label>Fichier et photos : <input type="file" id="fichiers" multiple accept=".md,image/*"></label>
+<p><label>Fichier et photos : <input type="file" id="fichiers" multiple accept=".md,.json,image/*"></label>
   <button type="button" id="exporter" hidden>Télécharger le bilan (.md)</button>
   <button type="button" id="effacer" hidden>Effacer ma saisie</button></p>
 <div class="bilan" id="bilan" aria-live="polite" hidden></div>
@@ -44,7 +45,7 @@ const STATUTS_OUBLI = [['oubli-lisible', 'Oublié, lisible'], ['oubli-illisible'
 function lireResultats(md) {
   return md.split(/^## /m).slice(1).map((bloc) => ({
     nom: bloc.split('\n')[0].trim(),
-    livres: [...bloc.matchAll(/^\|\s*\d+\s*\|([^|\n]*)\|([^|\n]*)\|([^|\n]*)\|(?:([^|\n]*)\|)?\s*$/gm)].map((m) => {
+    livres: [...bloc.matchAll(/^\|\s*\d+\s*\|([^|\n]*)\|([^|\n]*)\|([^|\n]*)\|(?:([^|\n]*)\|)?(?:[^|\n]*\|)*\s*$/gm)].map((m) => {
       const statut = [...STATUTS, ...STATUTS_OUBLI].find(([, libelle]) => libelle === m[4]?.trim())?.[0] ?? '';
       return { titre: m[1].trim(), auteur: m[2].trim(), editeur: m[3].trim(), statut, oubli: statut.startsWith('oubli') };
     }),
@@ -56,20 +57,23 @@ function kpi(livres) {
   const detectes = c('juste') + c('faux') + c('illisible');
   const oublies = c('oubli-lisible') + c('oubli-illisible');
   const lisibles = c('juste') + c('faux') + c('oubli-lisible');
-  return { detectes, reels: detectes + oublies, oublies, enTrop: c('trop'), juste: c('juste'), lisibles,
+  // Avec Open Library : la photo seule, plus les lignes fausses dont une proposition a été retenue.
+  const avecOL = c('juste') + livres.filter((l) => l.statut === 'faux' && l.ol).length;
+  return { detectes, reels: detectes + oublies, oublies, enTrop: c('trop'), juste: c('juste'), lisibles, avecOL,
     aVerifier: livres.filter((l) => !l.statut).length };
 }
 
 const pourcent = (a, b) => (b ? `${Math.round((100 * a) / b)} %` : '—');
-const bilanTexte = (k) =>
+const bilanTexte = (k, ol) =>
   `Comptage : ${k.detectes} détectés / ${k.reels} réels = ${pourcent(k.detectes, k.reels)} (cible 100 %), ${k.enTrop} en trop, ${k.oublies} oubliés. ` +
   `Identification : ${k.juste} justes / ${k.lisibles} lisibles = ${pourcent(k.juste, k.lisibles)} (cible plus de 80 %).` +
+  (ol ? ` Avec Open Library : ${k.avecOL} / ${k.lisibles} = ${pourcent(k.avecOL, k.lisibles)}.` : '') +
   (k.aVerifier ? ` Provisoire : ${k.aVerifier} lignes à vérifier.` : '');
 
 // auto-vérification
 {
-  const k = kpi([{ statut: 'juste' }, { statut: 'faux' }, { statut: 'illisible' }, { statut: 'trop' }, { statut: 'oubli-lisible' }, { statut: '' }]);
-  console.assert(k.detectes === 3 && k.reels === 4 && k.enTrop === 1 && k.lisibles === 3 && k.juste === 1 && k.aVerifier === 1, 'kpi', k);
+  const k = kpi([{ statut: 'juste' }, { statut: 'faux' }, { statut: 'illisible' }, { statut: 'trop' }, { statut: 'oubli-lisible' }, { statut: '' }, { statut: 'faux', ol: {} }]);
+  console.assert(k.avecOL === 2 && k.detectes === 4 && k.reels === 5 && k.enTrop === 1 && k.lisibles === 4 && k.juste === 1 && k.aVerifier === 1, 'kpi', k);
   const p = lireResultats('## a.jpg\n\nx\n\n| n° | Titre | Auteur | Éditeur |\n|---|---|---|---|\n| 1 | T | A | |\n| 2 | U | B | E | Juste |\n');
   console.assert(p.length === 1 && p[0].livres.length === 2 && p[0].livres[1].statut === 'juste' && p[0].livres[0].editeur === '', 'lecture', p);
 }
@@ -84,13 +88,15 @@ function majBilan() {
   const tous = etat.photos.flatMap((p) => p.livres);
   const bilan = document.getElementById('bilan');
   bilan.hidden = false;
-  bilan.innerHTML = `<p><strong>Total, ${etat.photos.length} photos.</strong> ${bilanTexte(kpi(tous))}</p>`;
-  etat.photos.forEach((p, i) => { document.getElementById(`bilan-${i}`).textContent = bilanTexte(kpi(p.livres)); });
+  bilan.innerHTML = `<p><strong>Total, ${etat.photos.length} photos.</strong> ${bilanTexte(kpi(tous), etat.ol)}</p>`;
+  etat.photos.forEach((p, i) => { document.getElementById(`bilan-${i}`).textContent = bilanTexte(kpi(p.livres), etat.ol); });
   document.querySelectorAll('tr[data-ligne]').forEach((tr) => {
     const [i, j] = tr.dataset.ligne.split('-');
     tr.classList.toggle('a-verifier', !etat.photos[i].livres[j].statut);
   });
 }
+
+const decrire = (p) => `${p.titre} — ${p.auteurs || 'auteur inconnu'}${p.editeur ? ` (${p.editeur})` : ''}`;
 
 function ligne(i, j) {
   const livre = etat.photos[i].livres[j];
@@ -117,6 +123,22 @@ function ligne(i, j) {
     groupe.append(label);
   }
   tdStatut.append(groupe);
+  const ol = etat.ol?.photos[etat.photos[i].nom]?.[j];
+  if (ol?.propositions.length) {
+    const div = document.createElement('div');
+    const majOL = () => {
+      div.replaceChildren(Object.assign(document.createElement('p'), {
+        textContent: livre.ol ? `Open Library, retenu : ${decrire(livre.ol)}` : `Open Library (${ol.confiance === 'sur' ? 'correspondance sûre' : 'à valider'}) :`,
+      }));
+      for (const prop of livre.ol ? [null] : ol.propositions) {
+        const bouton = Object.assign(document.createElement('button'), { type: 'button', textContent: prop ? `Prendre : ${decrire(prop)}` : 'Annuler' });
+        bouton.addEventListener('click', () => { livre.ol = prop ?? undefined; sauver(); majOL(); });
+        div.append(bouton, ' ');
+      }
+    };
+    majOL();
+    tdStatut.append(div);
+  }
   const tdEditeur = document.createElement('td');
   tdEditeur.textContent = livre.editeur;
   tr.append(tdN, champ('titre', 'Titre'), champ('auteur', 'Auteur'), tdEditeur, tdStatut);
@@ -154,11 +176,18 @@ document.getElementById('fichiers').addEventListener('change', async (e) => {
   const fichiers = [...e.target.files];
   for (const f of fichiers.filter((f) => f.type.startsWith('image/'))) images[f.name] = URL.createObjectURL(f);
   const md = fichiers.find((f) => f.name.endsWith('.md'));
+  const json = fichiers.find((f) => f.name.endsWith('.json'));
   if (md) {
     const photos = lireResultats(await md.text());
     if (!photos.length) return alert(`Aucun tableau de livres trouvé dans ${md.name}.`);
     etat = { fichier: md.name, photos };
     etat = JSON.parse(localStorage.getItem(cle())) ?? etat;
+  }
+  if (json) {
+    const ol = JSON.parse(await json.text());
+    if (!etat || ol.source !== etat.fichier) return alert(`Ce fichier Open Library va avec ${ol.source} : chargez-le avec ce fichier de résultats.`);
+    etat.ol = ol;
+    sauver();
   }
   if (etat) afficher();
 });
@@ -175,10 +204,10 @@ document.getElementById('effacer').addEventListener('click', () => {
 document.getElementById('exporter').addEventListener('click', () => {
   const libelle = Object.fromEntries([...STATUTS, ...STATUTS_OUBLI]);
   const cellule = (t) => t.replaceAll('|', '/');
-  const md = [`# Bilan du test : ${etat.fichier}`, '', `**Total.** ${bilanTexte(kpi(etat.photos.flatMap((p) => p.livres)))}`, ''];
+  const md = [`# Bilan du test : ${etat.fichier}`, '', `**Total.** ${bilanTexte(kpi(etat.photos.flatMap((p) => p.livres)), etat.ol)}`, ''];
   for (const p of etat.photos) {
-    md.push(`## ${p.nom}`, '', bilanTexte(kpi(p.livres)), '', '| n° | Titre | Auteur | Éditeur | Verdict |', '|---|---|---|---|---|');
-    p.livres.forEach((l, j) => md.push(`| ${j + 1} | ${cellule(l.titre)} | ${cellule(l.auteur)} | ${cellule(l.editeur)} | ${libelle[l.statut] ?? ''} |`));
+    md.push(`## ${p.nom}`, '', bilanTexte(kpi(p.livres), etat.ol), '', '| n° | Titre | Auteur | Éditeur | Verdict | Open Library |', '|---|---|---|---|---|---|');
+    p.livres.forEach((l, j) => md.push(`| ${j + 1} | ${cellule(l.titre)} | ${cellule(l.auteur)} | ${cellule(l.editeur)} | ${libelle[l.statut] ?? ''} | ${l.ol ? cellule(decrire(l.ol)) : ''} |`));
     md.push('');
   }
   const a = Object.assign(document.createElement('a'), {
