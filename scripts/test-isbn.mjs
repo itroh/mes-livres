@@ -1,4 +1,4 @@
-// Teste les sources ISBN (H3) : la BnF (notice et couverture) puis Open Library, sur une liste d'ISBN réels.
+// Teste les sources ISBN (H3) : la BnF (notice et couverture), Open Library puis Inventaire.io, sur une liste d'ISBN réels.
 // Lancer : node scripts/test-isbn.mjs [test-ocr/isbn.txt]
 // Le fichier d'entrée a une ligne par livre : « <photo> <isbn> » ; une ligne commençant par # est ignorée.
 // Écrit test-ocr/resultats-isbn.md : une fiche par livre, à noter à la main (colonne « juste ? » de la cascade), puis le total.
@@ -104,6 +104,31 @@ async function openLibrary(isbn) {
   };
 }
 
+// Inventaire.io (données CC0) : l'édition, puis son œuvre et ses auteurs, puis l'éditeur ; un appel par niveau.
+// Lecture seule : jamais le paramètre autocreate, qui écrit dans leur base (AGENTS.md).
+async function entites_inv(uris) {
+  if (!uris.length) return {};
+  const rep = await fetch(`https://inventaire.io/api/entities/by-uris?uris=${encodeURIComponent(uris.join('|'))}`, { headers: UA });
+  return rep.ok ? (await rep.json()).entities ?? {} : {};
+}
+const libelle = (e) => e?.labels?.fr ?? Object.values(e?.labels ?? {})[0] ?? '';
+async function inventaire(isbn) {
+  const edition = Object.values(await entites_inv([`isbn:${isbn}`]))[0];
+  if (!edition) return { notices: 0 };
+  const c = edition.claims ?? {};
+  const oeuvres = Object.values(await entites_inv(c['wdt:P629'] ?? []));
+  const auteurs = await entites_inv(oeuvres.flatMap((o) => o.claims?.['wdt:P50'] ?? []));
+  const editeurs = await entites_inv(c['wdt:P123'] ?? []);
+  return {
+    notices: 1,
+    titre: c['wdt:P1476']?.[0] ?? libelle(edition),
+    auteur: Object.values(auteurs).map(libelle).filter(Boolean).join(', '),
+    editeur: Object.values(editeurs).map(libelle).filter(Boolean).join(', '),
+    annee: annee(c['wdt:P577']?.[0]),
+    couverture: edition.image?.url ? `https://inventaire.io${edition.image.url}` : '',
+  };
+}
+
 const cellule = (v) => (v ? String(v).replace(/\|/g, '\\|') : '*vide*');
 
 const fichier = process.argv[2] ?? 'test-ocr/isbn.txt';
@@ -111,18 +136,20 @@ const livres = (await readFile(fichier, 'utf8'))
   .split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
   .map((l) => { const [photo, isbn] = l.split(/\s+/); return { photo, isbn: isbn.replace(/-/g, '') }; });
 
-// La fiche que l'appli montrerait (RM-09) : la BnF d'abord, Open Library pour chaque champ manquant, couverture comprise.
-export function cascade(b, o) {
-  if (!b.notices && !o.notices) return { notices: 0 };
-  const fiche = { notices: 1, ms: (b.ms ?? 0) + (o.ms ?? 0) };
-  for (const c of CHAMPS) fiche[c] = (b.notices && b[c]) || (o.notices && o[c]) || '';
+// La fiche que l'appli montrerait (RM-09) : chaque champ vient de la première source, dans l'ordre, qui le donne.
+export function cascade(...sources) {
+  const trouvees = sources.filter((s) => s.notices);
+  if (!trouvees.length) return { notices: 0 };
+  const fiche = { notices: 1, ms: sources.reduce((t, s) => t + (s.ms ?? 0), 0) };
+  for (const c of CHAMPS) fiche[c] = trouvees.find((s) => s[c])?.[c] ?? '';
   return fiche;
 }
 assert.deepEqual(cascade({ notices: 1, titre: 'T', auteur: 'A', couverture: '' }, { notices: 1, titre: 'X', couverture: 'url' }),
   { notices: 1, ms: 0, titre: 'T', auteur: 'A', editeur: '', annee: '', couverture: 'url' });
+assert.equal(cascade({ notices: 0 }, { notices: 0 }, { notices: 1, titre: 'J' }).titre, 'J');
 assert.equal(cascade({ notices: 0 }, { notices: 0 }).notices, 0);
 
-const total = { bnf: { trouves: 0, ms: 0 }, openlibrary: { trouves: 0, ms: 0 }, cascade: { trouves: 0, ms: 0 } };
+const total = Object.fromEntries(['bnf', 'openlibrary', 'inventaire', 'cascade'].map((s) => [s, { trouves: 0, ms: 0 }]));
 for (const s of Object.values(total)) for (const c of CHAMPS) s[c] = 0;
 const sortie = [`# Test des sources ISBN (H3)\n\nLancé le ${new Date().toISOString().slice(0, 10)}, ${livres.length} livres. Colonne « juste ? » à remplir à la main pour la fiche de la cascade : oui, non, ou la bonne valeur.\n`];
 
@@ -131,18 +158,19 @@ for (const { photo, isbn } of livres) {
   const b = await chrono(() => bnf(isbn));
   if (b.notices) b.couverture = await couvertureBnf(isbn);
   const o = await chrono(() => openLibrary(isbn));
-  const f = cascade(b, o);
-  for (const [nom, r] of [['bnf', b], ['openlibrary', o], ['cascade', f]]) {
+  const i = await chrono(() => inventaire(isbn));
+  const f = cascade(b, o, i);
+  for (const [nom, r] of [['bnf', b], ['openlibrary', o], ['inventaire', i], ['cascade', f]]) {
     total[nom].ms += r.ms ?? 0;
     if (!r.notices) continue;
     total[nom].trouves++;
     for (const c of CHAMPS) if (r[c]) total[nom][c]++;
   }
   sortie.push(`## ${photo} · ISBN ${isbn}${isbnValide(isbn) ? '' : ' (clé de contrôle fausse : ISBN mal lu ?)'}\n`);
-  sortie.push(`BnF : ${b.erreur ?? `${b.notices} notice(s)`}${b.ark ? ` (${b.ark})` : ''}, ${b.ms} ms. Open Library : ${o.erreur ?? `${o.notices} notice(s)`}, ${o.ms} ms.\n`);
-  sortie.push('| Champ | BnF | Open Library | Cascade (fiche montrée) | juste ? |\n|---|---|---|---|---|');
+  sortie.push(`BnF : ${b.erreur ?? `${b.notices} notice(s)`}${b.ark ? ` (${b.ark})` : ''}, ${b.ms} ms. Open Library : ${o.erreur ?? `${o.notices} notice(s)`}, ${o.ms} ms. Inventaire : ${i.notices} notice(s), ${i.ms} ms.\n`);
+  sortie.push('| Champ | BnF | Open Library | Inventaire | Cascade (fiche montrée) | juste ? |\n|---|---|---|---|---|---|');
   const vue = (r, c) => (r.notices ? cellule(r[c]) : '—');
-  for (const c of CHAMPS) sortie.push(`| ${c} | ${vue(b, c)} | ${vue(o, c)} | ${vue(f, c)} |  |`);
+  for (const c of CHAMPS) sortie.push(`| ${c} | ${vue(b, c)} | ${vue(o, c)} | ${vue(i, c)} | ${vue(f, c)} |  |`);
   sortie.push('');
   await new Promise((r) => setTimeout(r, 500)); // rester discret avec les deux services
 }
