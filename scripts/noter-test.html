@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noter le test IA</title>
+<!-- Outil de test interne, hors design de l'appli : volontairement sans couleur ni police propres (DESIGN.md est encore vide). -->
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1400px; padding: 1rem; line-height: 1.4; }
+  .bilan { position: sticky; top: 0; background: #fff; border-bottom: 2px solid #000; padding: .5rem 0; z-index: 1; }
+  .bilan p { margin: .25rem 0; }
+  section { border-top: 1px solid #888; margin-top: 2rem; }
+  .photo-et-liste { display: grid; gap: 1rem; }
+  @media (min-width: 1000px) { .photo-et-liste { grid-template-columns: 1fr 1fr; } .photo-et-liste img { position: sticky; top: 8rem; } }
+  img { width: 100%; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px solid #ccc; padding: .25rem; text-align: left; vertical-align: middle; }
+  td input[type=text] { width: 100%; min-height: 44px; box-sizing: border-box; font: inherit; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem; }
+  fieldset label { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: .25rem; padding: 0 .5rem; border: 1px solid #000; border-radius: 4px; cursor: pointer; }
+  fieldset label:has(input:checked) { background: #000; color: #fff; font-weight: bold; }
+  button, input[type=file] { min-height: 44px; font: inherit; }
+  tr.a-verifier td:first-child::after { content: " ?"; }
+  .aide { max-width: 70ch; }
+</style>
+</head>
+<body>
+<h1>Noter le test IA</h1>
+<div class="aide">
+  <p>Choisissez le fichier <code>test-ocr/resultats-….md</code> et les photos du test (sélection multiple). Votre saisie est gardée dans ce navigateur.</p>
+  <p>Pour chaque ligne : <strong>Juste</strong> si le titre et l'auteur sont justes (l'éditeur est un bonus) ; <strong>Faux</strong> s'ils sont faux, ou absents alors qu'ils sont lisibles sur la tranche ; <strong>Illisible</strong> si la tranche ne les montre vraiment pas ; <strong>En trop</strong> si ce n'est pas un livre ou s'il est compté deux fois. Ajoutez ensuite les livres oubliés.</p>
+</div>
+<p><label>Fichier et photos : <input type="file" id="fichiers" multiple accept=".md,image/*"></label>
+  <button type="button" id="exporter" hidden>Télécharger le bilan (.md)</button>
+  <button type="button" id="effacer" hidden>Effacer ma saisie</button></p>
+<div class="bilan" id="bilan" aria-live="polite" hidden></div>
+<main id="photos"></main>
+
+<script>
+// --- logique (sans DOM)
+const STATUTS = [['juste', 'Juste'], ['faux', 'Faux'], ['illisible', 'Illisible'], ['trop', 'En trop']];
+const STATUTS_OUBLI = [['oubli-lisible', 'Oublié, lisible'], ['oubli-illisible', 'Oublié, illisible']];
+
+function lireResultats(md) {
+  return md.split(/^## /m).slice(1).map((bloc) => ({
+    nom: bloc.split('\n')[0].trim(),
+    livres: [...bloc.matchAll(/^\|\s*\d+\s*\|([^|\n]*)\|([^|\n]*)\|([^|\n]*)\|(?:([^|\n]*)\|)?\s*$/gm)].map((m) => {
+      const statut = [...STATUTS, ...STATUTS_OUBLI].find(([, libelle]) => libelle === m[4]?.trim())?.[0] ?? '';
+      return { titre: m[1].trim(), auteur: m[2].trim(), editeur: m[3].trim(), statut, oubli: statut.startsWith('oubli') };
+    }),
+  })).filter((p) => p.livres.length);
+}
+
+function kpi(livres) {
+  const c = (s) => livres.filter((l) => l.statut === s).length;
+  const detectes = c('juste') + c('faux') + c('illisible');
+  const oublies = c('oubli-lisible') + c('oubli-illisible');
+  const lisibles = c('juste') + c('faux') + c('oubli-lisible');
+  return { detectes, reels: detectes + oublies, oublies, enTrop: c('trop'), juste: c('juste'), lisibles,
+    aVerifier: livres.filter((l) => !l.statut).length };
+}
+
+const pourcent = (a, b) => (b ? `${Math.round((100 * a) / b)} %` : '—');
+const bilanTexte = (k) =>
+  `Comptage : ${k.detectes} détectés / ${k.reels} réels = ${pourcent(k.detectes, k.reels)} (cible 100 %), ${k.enTrop} en trop, ${k.oublies} oubliés. ` +
+  `Identification : ${k.juste} justes / ${k.lisibles} lisibles = ${pourcent(k.juste, k.lisibles)} (cible plus de 80 %).` +
+  (k.aVerifier ? ` Provisoire : ${k.aVerifier} lignes à vérifier.` : '');
+
+// auto-vérification
+{
+  const k = kpi([{ statut: 'juste' }, { statut: 'faux' }, { statut: 'illisible' }, { statut: 'trop' }, { statut: 'oubli-lisible' }, { statut: '' }]);
+  console.assert(k.detectes === 3 && k.reels === 4 && k.enTrop === 1 && k.lisibles === 3 && k.juste === 1 && k.aVerifier === 1, 'kpi', k);
+  const p = lireResultats('## a.jpg\n\nx\n\n| n° | Titre | Auteur | Éditeur |\n|---|---|---|---|\n| 1 | T | A | |\n| 2 | U | B | E | Juste |\n');
+  console.assert(p.length === 1 && p[0].livres.length === 2 && p[0].livres[1].statut === 'juste' && p[0].livres[0].editeur === '', 'lecture', p);
+}
+
+// --- interface
+let etat = null; // { fichier, photos }
+const images = {};
+const cle = () => `noter-test:${etat.fichier}`;
+const sauver = () => { localStorage.setItem(cle(), JSON.stringify(etat)); majBilan(); };
+
+function majBilan() {
+  const tous = etat.photos.flatMap((p) => p.livres);
+  const bilan = document.getElementById('bilan');
+  bilan.hidden = false;
+  bilan.innerHTML = `<p><strong>Total, ${etat.photos.length} photos.</strong> ${bilanTexte(kpi(tous))}</p>`;
+  etat.photos.forEach((p, i) => { document.getElementById(`bilan-${i}`).textContent = bilanTexte(kpi(p.livres)); });
+  document.querySelectorAll('tr[data-ligne]').forEach((tr) => {
+    const [i, j] = tr.dataset.ligne.split('-');
+    tr.classList.toggle('a-verifier', !etat.photos[i].livres[j].statut);
+  });
+}
+
+function ligne(i, j) {
+  const livre = etat.photos[i].livres[j];
+  const tr = document.createElement('tr');
+  tr.dataset.ligne = `${i}-${j}`;
+  const champ = (cle, libelle) => {
+    const td = document.createElement('td');
+    const input = Object.assign(document.createElement('input'), { type: 'text', value: livre[cle] });
+    input.setAttribute('aria-label', `${libelle}, ligne ${j + 1}`);
+    input.addEventListener('change', () => { livre[cle] = input.value.trim(); sauver(); });
+    td.append(input);
+    return td;
+  };
+  const tdN = document.createElement('td');
+  tdN.textContent = j + 1;
+  const tdStatut = document.createElement('td');
+  const groupe = document.createElement('fieldset');
+  groupe.setAttribute('aria-label', `Verdict, ligne ${j + 1}`);
+  for (const [valeur, libelle] of livre.oubli ? STATUTS_OUBLI : STATUTS) {
+    const label = document.createElement('label');
+    const radio = Object.assign(document.createElement('input'), { type: 'radio', name: `s-${i}-${j}`, value: valeur, checked: livre.statut === valeur });
+    radio.addEventListener('change', () => { livre.statut = valeur; sauver(); });
+    label.append(radio, libelle);
+    groupe.append(label);
+  }
+  tdStatut.append(groupe);
+  const tdEditeur = document.createElement('td');
+  tdEditeur.textContent = livre.editeur;
+  tr.append(tdN, champ('titre', 'Titre'), champ('auteur', 'Auteur'), tdEditeur, tdStatut);
+  return tr;
+}
+
+function afficher() {
+  const main = document.getElementById('photos');
+  main.replaceChildren();
+  etat.photos.forEach((p, i) => {
+    const section = document.createElement('section');
+    section.innerHTML = `<h2></h2><p id="bilan-${i}"></p><div class="photo-et-liste"><div class="photo"></div><div>
+      <table><thead><tr><th>n°</th><th>Titre</th><th>Auteur</th><th>Éditeur</th><th>Verdict</th></tr></thead><tbody></tbody></table>
+      <p><button type="button">Ajouter un livre oublié</button></p></div></div>`;
+    section.querySelector('h2').textContent = p.nom;
+    section.querySelector('.photo').append(images[p.nom]
+      ? Object.assign(document.createElement('a'), { href: images[p.nom], target: '_blank', innerHTML: `<img alt="Photo ${p.nom} (ouvrir en grand)">` })
+      : Object.assign(document.createElement('p'), { textContent: 'Photo non chargée : ajoutez-la avec le fichier pour l\'avoir sous les yeux.' }));
+    section.querySelector('img')?.setAttribute('src', images[p.nom]);
+    const tbody = section.querySelector('tbody');
+    p.livres.forEach((_, j) => tbody.append(ligne(i, j)));
+    section.querySelector('button').addEventListener('click', () => {
+      p.livres.push({ titre: '', auteur: '', editeur: '', statut: '', oubli: true });
+      tbody.append(ligne(i, p.livres.length - 1));
+      sauver();
+      tbody.lastElementChild.querySelector('input').focus();
+    });
+    main.append(section);
+  });
+  document.getElementById('exporter').hidden = document.getElementById('effacer').hidden = false;
+  majBilan();
+}
+
+document.getElementById('fichiers').addEventListener('change', async (e) => {
+  const fichiers = [...e.target.files];
+  for (const f of fichiers.filter((f) => f.type.startsWith('image/'))) images[f.name] = URL.createObjectURL(f);
+  const md = fichiers.find((f) => f.name.endsWith('.md'));
+  if (md) {
+    const photos = lireResultats(await md.text());
+    if (!photos.length) return alert(`Aucun tableau de livres trouvé dans ${md.name}.`);
+    etat = { fichier: md.name, photos };
+    etat = JSON.parse(localStorage.getItem(cle())) ?? etat;
+  }
+  if (etat) afficher();
+});
+
+document.getElementById('effacer').addEventListener('click', () => {
+  if (!confirm('Effacer toute votre saisie pour ce fichier ?')) return;
+  localStorage.removeItem(cle());
+  document.getElementById('photos').replaceChildren();
+  document.getElementById('bilan').hidden = true;
+  etat = null;
+  document.getElementById('fichiers').value = '';
+});
+
+document.getElementById('exporter').addEventListener('click', () => {
+  const libelle = Object.fromEntries([...STATUTS, ...STATUTS_OUBLI]);
+  const cellule = (t) => t.replaceAll('|', '/');
+  const md = [`# Bilan du test : ${etat.fichier}`, '', `**Total.** ${bilanTexte(kpi(etat.photos.flatMap((p) => p.livres)))}`, ''];
+  for (const p of etat.photos) {
+    md.push(`## ${p.nom}`, '', bilanTexte(kpi(p.livres)), '', '| n° | Titre | Auteur | Éditeur | Verdict |', '|---|---|---|---|---|');
+    p.livres.forEach((l, j) => md.push(`| ${j + 1} | ${cellule(l.titre)} | ${cellule(l.auteur)} | ${cellule(l.editeur)} | ${libelle[l.statut] ?? ''} |`));
+    md.push('');
+  }
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([md.join('\n')], { type: 'text/markdown' })),
+    download: etat.fichier.replace(/\.md$/, '-bilan.md'),
+  });
+  a.click();
+});
+</script>
+</body>
+</html>
