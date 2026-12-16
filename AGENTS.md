@@ -47,7 +47,7 @@ Une tâche n'est finie que si `npm run check` passe.
 
 | Pour… | Regarde… |
 |---|---|
-| à définir : le code n'existe pas encore | — |
+| tester l'OCR sur des photos d'étagères (H1, H2) | `scripts/test-ocr.mjs` : photos dans `test-ocr/photos/` (non versionné), clé `GOOGLE_VISION_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ocr.mjs`, résultats dans `test-ocr/resultats.md` |
 
 ## La doc
 
