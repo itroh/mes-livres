@@ -58,7 +58,9 @@ Une tâche n'est finie que si `npm run check` passe.
 | chercher ces résultats dans Open Library (H2) | `node scripts/completer-openlibrary.mjs test-ocr/resultats-<modèle>.md` : propositions dans `test-ocr/openlibrary-<fichier>.json`, à charger dans la page de notation ; lent (plusieurs secondes par livre) |
 | noter ces résultats et calculer les KPI | `scripts/noter-test.html`, à ouvrir dans le navigateur : charger le fichier de résultats et les photos, noter chaque ligne, télécharger le bilan |
 | tester les sources ISBN (H3) | `node scripts/test-isbn.mjs [test-ocr/isbn.txt]` : une ligne « photo isbn » par livre en entrée ; fiches BnF, Inventaire et Open Library côte à côte, puis la fiche de la cascade, dans `test-ocr/resultats-isbn.md`, avec une colonne « juste ? » à remplir |
-| le code de l'appli | à définir : il n'existe pas encore |
+| l'appli | `src/` : `App.svelte` (session), `Connexion.svelte` (e-mail et mot de passe), `Bibliotheque.svelte` (la liste) ; `src/lib/base.ts` (client Supabase), `src/lib/erreurs.ts` (messages d'erreur). Tests : `src/**/*.test.ts`, lancés par `npm test` |
+| la base | `supabase/schema.sql` : tables `livres` (RLS : chacun les siens) et `fiches_isbn` (cache, fermé au navigateur), à coller dans Supabase > SQL Editor |
+| la publication | `.github/workflows/site.yml` : vérifie, construit, publie sur Cloudflare Pages (projet `mes-livres`). Variables GitHub `VITE_SUPABASE_URL`, `VITE_SUPABASE_CLE_PUBLIQUE` ; secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
 
 ## La doc
 

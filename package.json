@@ -5,7 +5,22 @@
   "engines": {
     "node": ">=24"
   },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check": "svelte-check --tsconfig ./tsconfig.json && npm test"
+  },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.21.0"
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@supabase/supabase-js": "^2.120.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^24.19.5",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
   }
 }

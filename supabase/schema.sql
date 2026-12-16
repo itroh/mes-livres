@@ -1,0 +1,37 @@
+-- La base de Mes livres (DEC-05, DEC-06). À coller une fois dans Supabase > SQL Editor.
+
+-- Les livres : chacun ne voit et ne modifie que les siens (RM-06).
+create table public.livres (
+  id uuid primary key default gen_random_uuid(),
+  proprietaire uuid not null default auth.uid() references auth.users on delete cascade,
+  isbn text,
+  titre text not null,
+  auteur text,
+  editeur text,
+  annee int, -- l'année de l'édition, pas celle de l'impression (RM-10)
+  couverture text, -- URL de l'image chez la source
+  -- La mesure des sources (RM-08) : la source de chaque champ, { "titre": "bnf", "couverture": "inventaire", … },
+  -- puis les champs vides que l'utilisateur a remplis, et ceux qu'il a modifiés.
+  sources jsonb not null default '{}',
+  champs_manquants text[] not null default '{}',
+  champs_corriges text[] not null default '{}',
+  ajoute_le timestamptz not null default now()
+);
+
+create index livres_proprietaire on public.livres (proprietaire, ajoute_le desc);
+
+alter table public.livres enable row level security;
+
+create policy "ses livres" on public.livres for all to authenticated
+  using (proprietaire = (select auth.uid()))
+  with check (proprietaire = (select auth.uid()));
+
+-- Le cache des fiches trouvées (RM-09), partagé entre tous : seule la fonction serveur l'écrit et le lit,
+-- avec la clé secrète. RLS active sans aucune règle : le navigateur n'y a pas accès.
+create table public.fiches_isbn (
+  isbn text primary key,
+  fiche jsonb not null, -- { titre, auteur, editeur, annee, couverture, sources }
+  recupere_le timestamptz not null default now()
+);
+
+alter table public.fiches_isbn enable row level security;

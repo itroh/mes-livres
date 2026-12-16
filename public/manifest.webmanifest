@@ -1,0 +1,9 @@
+{
+  "name": "Mes livres",
+  "short_name": "Mes livres",
+  "description": "Votre bibliothèque, sans rien saisir.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": []
+}
