@@ -42,7 +42,7 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 
 | # | Hypothèse | Comment la vérifier | Seuil de validation | Statut |
 |---|---|---|---|---|
-| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | à tester |
+| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | confirmée pour le comptage et la justesse, taux d'identification complète non chiffré (DEC-03) |
 | H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | à tester |
 
 L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
@@ -81,7 +81,20 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 ## Solution retenue
 
-On photographie une étagère. Un modèle d'IA multimodal regarde la photo, compte les livres de l'étagère principale et rend pour chacun le titre, l'auteur et l'éditeur. Open Library peut compléter l'éditeur. L'utilisateur corrige la liste, puis la valide, et les livres entrent dans sa collection. L'OCR a été écarté parce qu'il ne sait ni séparer les tranches, ni ignorer les objets, ni compter (DEC-02). Le choix de l'IA et de l'endroit où tourne l'appli (une PWA, ou une page dans l'appli Claude) attend le résultat du test. Les alternatives écartées sont dans DEC-01 et DEC-02 de [`DECISION.md`](DECISION.md).
+On photographie une étagère. Un modèle d'IA multimodal regarde la photo, compte les livres de l'étagère principale et rend pour chacun le titre, l'auteur et l'éditeur. Open Library peut compléter l'éditeur. L'utilisateur corrige la liste, puis la valide, et les livres entrent dans sa collection. L'OCR a été écarté parce qu'il ne sait ni séparer les tranches, ni ignorer les objets, ni compter (DEC-02). Le test dans l'appli Claude a confirmé l'approche (DEC-03). Le choix de l'endroit où tourne l'appli (une PWA, ou une page dans l'appli Claude) reste à faire. Les alternatives écartées sont dans DEC-01 et DEC-02 de [`DECISION.md`](DECISION.md).
+
+**La consigne testée** (DEC-03), envoyée avec chaque photo :
+
+```
+Tu inventories des livres à partir d'une photo d'étagère.
+Règles :
+- Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
+- Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
+- Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien.
+Réponds uniquement par :
+1. Le nombre de livres comptés.
+2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).
+```
 
 **Positionnement :** on ne saisit pas sa bibliothèque livre par livre, on la photographie, étagère par étagère.
 

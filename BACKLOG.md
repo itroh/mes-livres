@@ -6,19 +6,7 @@ Dernière revue : 2026-12-16
 
 ## Now
 
-- **Tester l'IA multimodale dans l'appli Claude (H1, DEC-02) :** photographier 3 ou 4 étagères dans l'appli Claude du téléphone, avec la consigne ci-dessous, puis comparer chaque réponse avec la vraie étagère. Fait quand : le taux de comptage et le taux d'identification complète sont mesurés et notés dans une entrée DEC, avec le choix de la solution de production.
-
-  La consigne :
-  ```
-  Tu inventories des livres à partir d'une photo d'étagère.
-  Règles :
-  - Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
-  - Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
-  - Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien.
-  Réponds uniquement par :
-  1. Le nombre de livres comptés.
-  2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).
-  ```
+- **Choisir la solution de production (DEC-02, DEC-03) :** une PWA avec une IA multimodale gratuite, ou une page qui tourne dans l'appli Claude. Fait quand : le choix est noté dans une entrée DEC, avec ses compromis (coût, utilisateurs, portfolio), et la carte du socle est précisée.
 
 ## Next
 

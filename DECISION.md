@@ -6,6 +6,20 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-03 · 2026-12-16 · Résultat du test : l'IA multimodale est retenue
+
+- **Décision :** l'approche par IA multimodale est confirmée (H1). La consigne testée devient la consigne de référence, recopiée dans « Solution retenue » de `PRODUCT.md`. La prochaine étape est de choisir la solution de production.
+- **Pourquoi :** le test a été fait dans l'appli Claude du téléphone, sur 4 étagères d'Hortense.
+  - **Comptage :** juste sur les 4 étagères. L'objectif de 100 % est atteint.
+  - **Livres « illisibles » :** ce sont bien des livres sans information sur la tranche, ou dont la tranche est cachée par un objet. RM-07 fonctionne comme prévu.
+  - **Titre et auteur :** justes quand ils sont lisibles. Quand ils manquent, c'est qu'ils sont absents de la tranche ou masqués. Aucune erreur n'a été relevée.
+  - **Éditeur :** pas toujours identifié. Hortense le juge moins prioritaire, ce qui est cohérent avec RM-02. Le taux d'identification complète (titre, auteur et éditeur) n'a pas été chiffré.
+  - **Hortense est satisfaite de ce premier test.**
+- **Conséquences :** `PRODUCT.md` (statut de H1, solution, consigne de référence), `BACKLOG.md` (la carte du test quitte « Now »).
+- **Source :** test d'Hortense dans l'appli Claude, 2026-12-16.
+
+---
+
 ### DEC-02 · 2026-12-16 · Abandon de l'OCR, test d'une IA multimodale dans l'appli Claude
 
 - **Décision :**
