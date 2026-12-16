@@ -25,7 +25,8 @@ assert.equal(typeImage('a.JPEG'), 'image/jpeg');
 assert.equal(typeImage('a.heic'), undefined);
 
 const dossier = 'test-ocr/photos';
-const photos = (await readdir(dossier)).filter(typeImage).sort();
+// Argument facultatif : ne tester que les photos dont le nom contient ce texte.
+const photos = (await readdir(dossier)).filter((f) => typeImage(f) && f.includes(process.argv[2] ?? '')).sort();
 if (!photos.length) throw new Error(`Aucune photo JPEG, PNG ou WebP dans ${dossier}.`);
 
 const client = new Anthropic();

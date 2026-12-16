@@ -48,7 +48,7 @@ Une tâche n'est finie que si `npm run check` passe.
 | Pour… | Regarde… |
 |---|---|
 | les photos de test d'Hortense | `test-ocr/photos/` (non versionné) |
-| tester un modèle d'IA par l'API sur ces photos | `scripts/test-ia.mjs` : clé `ANTHROPIC_API_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ia.mjs`, résultats dans `test-ocr/resultats-<modèle>.md` |
+| tester un modèle d'IA par l'API sur ces photos | `scripts/test-ia.mjs` : clé `ANTHROPIC_API_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ia.mjs [texte du nom des photos]`, résultats dans `test-ocr/resultats-<modèle>.md` |
 | le code de l'appli | à définir : il n'existe pas encore |
 
 ## La doc
