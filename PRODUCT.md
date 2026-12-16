@@ -42,7 +42,7 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 
 | # | Hypothèse | Comment la vérifier | Seuil de validation | Statut |
 |---|---|---|---|---|
-| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | confirmée pour le comptage et la justesse, taux d'identification complète non chiffré (DEC-03) |
+| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | confirmée sur 4 étagères : les deux KPI sont atteints (DEC-03, DEC-04) |
 | H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | à tester |
 
 L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
@@ -75,7 +75,7 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 | KPI | Cible | Échéance | Mesure (outil, événement) |
 |---|---|---|---|
 | Comptage : livres détectés / livres visibles sur la photo | 100 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
-| Identification complète (titre, auteur, éditeur) / livres visibles | plus de 80 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
+| Identification : livres avec titre et auteur justes / livres lisibles sur la photo (l'éditeur est un bonus, RM-02) | plus de 80 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
 
 **Métrique d'activation :** la première photo d'étagère donne une liste que l'utilisateur valide. On la compte à la main au début. Aucun outil d'analytics n'est prévu dans la V1.
 

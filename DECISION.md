@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-04 · 2026-12-16 · Le KPI d'identification ne compte plus l'éditeur
+
+- **Décision :** le KPI d'identification devient « plus de 80 % des livres lisibles sur la photo ont un titre et un auteur justes ». L'éditeur n'en fait plus partie : c'est un bonus, que la recherche dans Open Library pourra compléter (H2).
+- **Pourquoi :** l'éditeur figure rarement sur une tranche, et RM-02 en fait déjà une information secondaire. Hortense le juge moins prioritaire. Avec cette définition, le test de DEC-03 atteint l'objectif : tous les livres lisibles ont été identifiés justement.
+- **Conséquences :** `PRODUCT.md` (KPI, statut de H1). Remplace la définition du KPI d'identification de DEC-01.
+- **Source :** échange avec Hortense, 2026-12-16, après le test de DEC-03.
+
+---
+
 ### DEC-03 · 2026-12-16 · Résultat du test : l'IA multimodale est retenue
 
 - **Décision :** l'approche par IA multimodale est confirmée (H1). La consigne testée devient la consigne de référence, recopiée dans « Solution retenue » de `PRODUCT.md`. La prochaine étape est de choisir la solution de production.
