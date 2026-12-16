@@ -4,9 +4,9 @@ Ce fichier est lu au début de chaque session. Il tient en moins de 200 lignes :
 
 ## Mes livres en bref
 
-Une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir de photos de ses étagères. Elle signale les doublons et garde la trace des prêts. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio d'Hortense, et le nom est provisoire. Le détail est dans `PRODUCT.md`.
+Une PWA pour téléphone qui constitue la bibliothèque d'une personne. En V1, on scanne le code-barres de chaque livre ; à terme, on photographiera ses étagères et une IA reconnaîtra les livres (DEC-05). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio d'Hortense, et le nom est provisoire. Le détail est dans `PRODUCT.md`.
 
-- **Hors champ :** l'ajout à l'unité (scan ISBN, photo de couverture), l'emplacement et l'état du livre, les objets génériques, les notes et critiques, les retards de prêt.
+- **Hors V1 :** la photo d'étagère, le prêt, la photo de couverture, l'emplacement et l'état du livre, le tri et la recherche, les objets génériques, les notes et critiques.
 - **Ton :** le vouvoiement, des phrases courtes, de la réassurance (détail dans `PRODUCT.md`).
 
 ## Règles du produit
@@ -16,7 +16,7 @@ Une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir
 - **Règles métier :** elles sont dans `PRODUCT.md` (RM-xx) ; le code les applique à un seul endroit (voir la carte du code).
 - **Honnêteté :** une donnée inconnue s'affiche comme inconnue, jamais devinée. Un livre non identifié reste non identifié. Aucun chiffre, témoignage ou source inventé.
 - **Accessibilité :** WCAG 2.2 AA, contraste d'au moins 4,5:1, cibles tactiles d'au moins 44 px, jamais d'information portée par la seule couleur.
-- **Pas de saisie inutile :** on ne fait jamais saisir ce qu'une photo peut donner.
+- **Pas de saisie inutile :** on ne fait jamais taper ce qu'un scan ou une photo peut donner.
 - **Seulement ce qui sert :** le titre et l'auteur d'abord, l'éditeur et l'édition en retrait.
 - **L'utilisateur garde la main :** rien n'entre dans la collection sans sa validation (RM-04).
 
@@ -25,15 +25,19 @@ Une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir
 - **Un pas à la fois :** un premier écran, son retour, puis la suite.
 - **Dans le doute, une question.**
 - **Git :** les commits sont libres. Le push demande toujours l'accord d'Hortense. Un changement de stack, de modèle de données, de parcours ou de design passe d'abord par elle.
-- **Tests :** `npm run check`, plus un test sur une photo d'exemple, avant de rendre un travail.
+- **Tests :** `npm run check`, plus un test sur un vrai ISBN, avant de rendre un travail.
 
 ## Technique
 
-- **Stack :** Svelte 5, Vite, TypeScript, en PWA. Node.js 24 ou plus.
-- **Hébergement :** Cloudflare Pages, publié par GitHub Actions à chaque push sur `main` (comme pousse-dehors).
-- **Données :** Supabase (base, connexion par e-mail, RLS : chacun ne voit que ses livres). La lecture des photos se fait par une IA multimodale (l'OCR est écarté, DEC-02) ; le choix de l'IA et de la solution de production attend le test. Open Library peut compléter l'éditeur.
-- **Données personnelles :** l'e-mail de connexion, les noms des personnes liées aux prêts et les photos. Les photos sont supprimées une fois la liste validée (RM-05). La base légale est l'exécution du service.
-- **Secrets :** dans `.env`, jamais committé (`.gitignore`). Jamais de clé en dur dans le code. L'URL et la clé publique de Supabase vont dans `.env`. Une clé d'API d'IA, s'il en faut une, reste côté serveur, jamais dans le navigateur.
+- **Stack :** Svelte 5, Vite, TypeScript, en PWA. Node.js 24 ou plus. Le code-barres se lit avec une bibliothèque (ZXing, par exemple) : Safari sur iPhone n'a pas `BarcodeDetector`. La caméra exige HTTPS.
+- **Hébergement :** Cloudflare Pages, publié par GitHub Actions à chaque push sur `main` (comme pousse-dehors). Le code serveur est dans les Cloudflare Functions du même dépôt : `lookup-isbn` en V1, l'appel à l'IA à terme (DEC-05).
+- **Données :** Supabase (base, connexion par e-mail et mot de passe, RLS : chacun ne voit que ses livres). Table `livres` : propriétaire, ISBN, titre, auteur, éditeur, année d'édition, URL de couverture, date d'ajout, plus la source et les champs corrigés et manquants (RM-08). Une table de cache des ISBN, partagée, est écrite par la fonction serveur seulement.
+- **Sources ISBN (RM-09) :** la BnF puis Open Library, côté serveur (la BnF renvoie du XML, et l'accès depuis le navigateur n'est pas garanti).
+  - **BnF :** `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=dublincore&maximumRecords=3&query=bib.fuzzyISBN all "<isbn>"`. Toujours `bib.fuzzyISBN`, jamais `bib.isbn` : beaucoup de notices n'ont que l'ISBN-10. Le titre contient « / auteur » et l'éditeur la ville entre parenthèses, à nettoyer ; l'année s'extrait par une règle. Licence ouverte : citer « BnF » et la date de récupération. En juin 2026, la BnF a changé de catalogue (Noemi) : surveiller le taux d'échec.
+  - **Open Library :** `https://openlibrary.org/api/books?bibkeys=ISBN:<isbn>&format=json&jscmd=data`, couvertures sur `https://covers.openlibrary.org/b/isbn/<isbn>-L.jpg`. Faible volume seulement, avec un lien de courtoisie vers Open Library.
+  - **Couvertures :** elles appartiennent aux éditeurs. On les affiche, on ne les redistribue pas.
+- **Données personnelles :** l'e-mail de connexion ; à terme, les photos et les noms des personnes liées aux prêts. Les photos seront supprimées une fois la liste validée (RM-05). La base légale est l'exécution du service.
+- **Secrets :** dans `.env`, jamais committé (`.gitignore`). Jamais de clé en dur dans le code. L'URL et la clé publique de Supabase vont dans `.env`. La clé de service de Supabase et une clé d'API d'IA restent côté serveur (secrets Cloudflare), jamais dans le navigateur.
 
 ```bash
 npm install
@@ -47,7 +51,7 @@ Une tâche n'est finie que si `npm run check` passe.
 
 | Pour… | Regarde… |
 |---|---|
-| les photos de test d'Hortense | `test-ocr/photos/` (non versionné) |
+| les photos de test d'Hortense (vision à terme) | `test-ocr/photos/` (non versionné) |
 | tester un modèle d'IA par l'API sur ces photos | `scripts/test-ia.mjs` : clé `ANTHROPIC_API_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ia.mjs [texte du nom des photos]` (autre modèle : variable `MODELE`, prix à ajouter dans `PRIX`), résultats dans `test-ocr/resultats-<modèle>.md` |
 | chercher ces résultats dans Open Library (H2) | `node scripts/completer-openlibrary.mjs test-ocr/resultats-<modèle>.md` : propositions dans `test-ocr/openlibrary-<fichier>.json`, à charger dans la page de notation ; lent (plusieurs secondes par livre) |
 | noter ces résultats et calculer les KPI | `scripts/noter-test.html`, à ouvrir dans le navigateur : charger le fichier de résultats et les photos, noter chaque ligne, télécharger le bilan |

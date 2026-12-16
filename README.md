@@ -1,10 +1,10 @@
 # Mes livres : votre bibliothèque, sans rien saisir
 
-Une appli web pour téléphone (PWA). Vous photographiez vos étagères, et l'appli dresse la liste de vos livres. Elle signale vos doublons et garde la trace de vos prêts. C'est un projet d'exploration et de portfolio. « Mes livres » est un nom provisoire.
+Une appli web pour téléphone (PWA). Vous scannez le code-barres de vos livres, et l'appli retrouve leur fiche : titre, auteur, couverture, éditeur et année. Elle vous prévient quand vous avez déjà un livre. À terme, vous photographierez vos étagères, et une IA reconnaîtra les livres. C'est un projet d'exploration et de portfolio. « Mes livres » est un nom provisoire.
 
 ## Le problème
 
-Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double, et on oublie à qui on a prêté quoi. Mes livres part d'une photo d'étagère : une IA multimodale repère et identifie les livres, et vous validez la liste. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
+Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double. Mes livres part du code-barres : la fiche vient de la BnF ou d'Open Library, et vous la confirmez. Le détail est dans [`PRODUCT.md`](PRODUCT.md).
 
 ## Lancer le projet
 
@@ -23,6 +23,8 @@ npm run check
 - [`DESIGN.md`](DESIGN.md) : le design system.
 - [`BACKLOG.md`](BACKLOG.md) : ce qui est en cours et à venir.
 - [`DECISION.md`](DECISION.md) : le journal des décisions.
+
+Les données des livres viennent du catalogue de la BnF (Licence ouverte) et d'[Open Library](https://openlibrary.org).
 
 ## Licence
 

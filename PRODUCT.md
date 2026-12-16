@@ -6,7 +6,7 @@ Contexte : « Mes livres » est un nom provisoire. Le projet sert d'exploration 
 
 ## Plateforme
 
-Web (PWA installable), sur téléphone d'abord : on photographie ses étagères là où sont les livres.
+Web (PWA installable), sur téléphone d'abord : on scanne ses livres là où ils sont. Pas de publication sur les stores.
 
 ## Le problème
 
@@ -32,18 +32,20 @@ Il n'y a pas d'urgence. C'est un prototype d'exploration et de portfolio.
 ## Ce qu'on sait déjà
 
 - **On a :**
-  - le vécu d'Hortense : elle a voulu faire l'état des lieux d'une bibliothèque familiale pour repérer les doublons, et le besoin portait sur l'analyse d'une photo d'étagères (entretien de lancement, 2026-12-16).
+  - le vécu d'Hortense : elle a voulu faire l'état des lieux d'une bibliothèque familiale pour repérer les doublons, et le besoin portait sur l'analyse d'une photo d'étagères (entretien de lancement, 2026-12-16) ;
+  - un premier test d'une IA multimodale sur 4 étagères d'Hortense : le comptage et l'identification atteignent leurs objectifs (DEC-03, DEC-04) ;
+  - des requêtes réelles à la BnF : la recherche par ISBN fonctionne, à condition d'utiliser `bib.fuzzyISBN` (DEC-05).
 - **On n'a pas encore :**
   - d'entretiens avec d'autres personnes qui ont beaucoup de livres ;
-  - de mesure de la qualité d'une IA multimodale sur des photos d'étagères ;
-  - de connaissance du taux de couverture d'Open Library pour des livres français (éditeur, édition).
+  - de mesure de la part des livres d'Hortense que la BnF et Open Library retrouvent par leur ISBN (H3).
 
 ## Les hypothèses à tester
 
 | # | Hypothèse | Comment la vérifier | Seuil de validation | Statut |
 |---|---|---|---|---|
-| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les deux KPI ci-dessous sont atteints. | confirmée sur 4 étagères : les deux KPI sont atteints (DEC-03, DEC-04) |
-| H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | à tester |
+| H1 | Une IA multimodale (Claude, testé dans l'appli du téléphone) compte et identifie les livres d'une photo d'étagère. | Le jeu de test : des photos des étagères d'Hortense, prises avec le téléphone et comparées à la réalité à la main (DEC-02). | Les KPI de la vision à terme sont atteints. | confirmée sur 4 étagères (DEC-03, DEC-04) |
+| H2 | Open Library connaît assez bien les livres français pour compléter l'éditeur quand l'IA ne le lit pas. | La part des livres identifiés par l'IA qu'Open Library retrouve. | À définir | reportée à la vision à terme (DEC-05) |
+| H3 | La BnF, puis Open Library, retrouvent par leur ISBN la fiche de la plupart des livres d'Hortense. | Un test sur 10 à 15 ISBN réels (livres anciens, éditions rares, livres étrangers), puis la mesure des sources pendant l'usage (RM-08). | À définir | à tester |
 
 L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 
@@ -56,7 +58,7 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 - **Besoin :** savoir ce qu'elle possède, repérer ses doublons et savoir où sont ses livres. Plus tard, elle voudra aussi l'édition et l'état de chaque livre.
 - **Frein :** la saisie livre par livre est trop longue.
 
-**2. La personne qui prête et emprunte des livres**
+**2. La personne qui prête et emprunte des livres** (servie après la V1 : le prêt est en « Later », DEC-05)
 - **Situation :** elle prête des livres à ses proches et en emprunte.
 - **Besoin :** savoir quel livre est prêté à qui, et quel livre lui a été prêté par qui.
 - **Frein :** sans base de ses livres, elle oublie de noter les prêts. Une bibliothèque numérique rend le suivi plus fiable.
@@ -67,23 +69,34 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 
 ## Objectifs
 
-- **Pour l'utilisateur :** inventorier sa bibliothèque uniquement à partir de photos d'ensemble, sans saisir les livres un par un.
+- **Pour l'utilisateur :** inventorier sa bibliothèque sans taper les livres un par un. En V1, en scannant leur code-barres ; à terme, à partir de photos d'étagères.
 - **Pour Hortense :** progresser sur le scan mobile et sur la maîtrise de l'IA, et disposer d'un projet présentable dans un portfolio.
 
 ## KPI
 
+**V1 : le scan de code-barres**
+
 | KPI | Cible | Échéance | Mesure (outil, événement) |
 |---|---|---|---|
-| Comptage : livres détectés / livres visibles sur la photo | 100 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
-| Identification : livres avec titre et auteur justes / livres lisibles sur la photo (l'éditeur est un bonus, RM-02) | plus de 80 % | première version de l'app (date à définir) | à la main, sur le jeu de test (photos prises avec le téléphone) |
+| Fiches trouvées : livres dont la source est la BnF ou Open Library / livres ajoutés par scan | à définir après le test de H3 | première version de l'app (date à définir) | colonne `source` de la table `livres` (RM-08) |
+| Erreurs et manques : pour chaque source et chaque champ (titre, auteur, éditeur, année, couverture), la part des fiches corrigées et la part des fiches incomplètes | à définir après le test de H3 | première version de l'app (date à définir) | colonnes des champs corrigés et manquants de la table `livres` (RM-08) |
 
-**Métrique d'activation :** la première photo d'étagère donne une liste que l'utilisateur valide. On la compte à la main au début. Aucun outil d'analytics n'est prévu dans la V1.
+**Vision à terme : la photo d'étagère**
+
+| KPI | Cible | Échéance | Mesure (outil, événement) |
+|---|---|---|---|
+| Comptage : livres détectés / livres visibles sur la photo | 100 % | à définir | à la main, sur le jeu de test (photos prises avec le téléphone) |
+| Identification : livres avec titre et auteur justes / livres lisibles sur la photo (l'éditeur est un bonus, RM-02) | plus de 80 % | à définir | à la main, sur le jeu de test (photos prises avec le téléphone) |
+
+**Métrique d'activation :** le premier livre scanné entre dans la bibliothèque. On la compte à la main au début. Aucun outil d'analytics n'est prévu dans la V1.
 
 ## Solution retenue
 
-On photographie une étagère. Un modèle d'IA multimodal regarde la photo, compte les livres de l'étagère principale et rend pour chacun le titre, l'auteur et l'éditeur. Open Library peut compléter l'éditeur. L'utilisateur corrige la liste, puis la valide, et les livres entrent dans sa collection. L'OCR a été écarté parce qu'il ne sait ni séparer les tranches, ni ignorer les objets, ni compter (DEC-02). Le test dans l'appli Claude a confirmé l'approche (DEC-03). Le choix de l'endroit où tourne l'appli (une PWA, ou une page dans l'appli Claude) reste à faire. Les alternatives écartées sont dans DEC-01 et DEC-02 de [`DECISION.md`](DECISION.md).
+**En V1 (DEC-05) :** on scanne le code-barres d'un livre. Une fonction serveur cherche sa fiche par l'ISBN, d'abord à la BnF, puis dans Open Library. L'utilisateur voit la fiche, la corrige si besoin, et la confirme : le livre entre dans sa bibliothèque. Si aucune source ne connaît l'ISBN, il saisit le livre à la main. L'appli prévient s'il a déjà ce livre, sans le bloquer.
 
-**La consigne testée** (DEC-03), envoyée avec chaque photo :
+**À terme :** on photographie une étagère. Un modèle d'IA multimodal compte les livres de l'étagère principale et rend pour chacun le titre et l'auteur quand il en est sûr. Les livres qu'il n'identifie pas sont marqués sur la photo, pour qu'on sorte de l'étagère ceux à scanner. Plus tard encore, on pourra ajouter ou corriger un cadre à la main. Cette étape reprend la recherche par ISBN de la V1 telle quelle. L'OCR a été écarté (DEC-02) ; le test dans l'appli Claude a confirmé l'IA multimodale (DEC-03).
+
+**La consigne testée pour la photo** (DEC-03), envoyée avec chaque photo :
 
 ```
 Tu inventories des livres à partir d'une photo d'étagère.
@@ -96,44 +109,57 @@ Réponds uniquement par :
 2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).
 ```
 
-**Positionnement :** on ne saisit pas sa bibliothèque livre par livre, on la photographie, étagère par étagère.
+**Positionnement :** on ne tape pas sa bibliothèque livre par livre. On la scanne, puis, à terme, on la photographie étagère par étagère.
 
 ## User stories
 
 ### US-01 · Se connecter
 En tant que personne qui veut y voir clair dans sa bibliothèque, je veux me connecter, pour retrouver ma collection sur n'importe quel appareil.
-- Critères d'acceptation : la connexion se fait par e-mail. Chaque utilisateur ne voit que ses propres livres (RM-06).
+- Critères d'acceptation : la connexion se fait par e-mail et mot de passe. Un compte correspond à une bibliothèque. Chaque utilisateur ne voit que ses propres livres (RM-06).
 
-### US-02 · Photographier une étagère
-En tant que personne qui veut y voir clair dans sa bibliothèque, je veux photographier une étagère, pour obtenir la liste de ses livres sans rien saisir.
-- Critères d'acceptation : la photo vient de l'appareil photo ou de la galerie. La liste affiche le nombre de livres détectés et, pour chaque livre, le titre et l'auteur, plus l'éditeur s'il est trouvé. Un livre non identifié apparaît comme tel, il n'est jamais deviné.
+### US-02 · Scanner un livre
+En tant que personne qui veut y voir clair dans sa bibliothèque, je veux scanner le code-barres d'un livre, pour l'ajouter sans le taper.
+- Critères d'acceptation : la caméra lit le code-barres ISBN. On peut aussi taper l'ISBN à la main. L'appli cherche la fiche (RM-09) et affiche le titre, l'auteur, la couverture, l'éditeur et l'année de l'édition. Un champ que la source ne donne pas reste vide, il n'est jamais deviné.
 
-### US-03 · Corriger la liste
-En tant que personne qui veut y voir clair dans sa bibliothèque, je veux corriger la liste avant de la valider, pour que ma collection soit juste.
-- Critères d'acceptation : on peut modifier un titre ou un auteur, supprimer un livre et ajouter un livre oublié. Rien n'est enregistré avant la validation (RM-04).
+### US-03 · Confirmer la fiche
+En tant que personne qui veut y voir clair dans sa bibliothèque, je veux corriger la fiche avant de la confirmer, pour que ma collection soit juste.
+- Critères d'acceptation : on peut modifier chaque champ. Rien n'est enregistré avant la confirmation (RM-04). L'enregistrement garde la source, les champs corrigés et les champs manquants (RM-08).
 
-### US-04 · Voir ses doublons
-En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir mes doublons, pour savoir quels livres j'ai en double.
-- Critères d'acceptation : deux livres de même titre et de même auteur sont signalés dans la bibliothèque (RM-01).
+### US-04 · Être prévenu d'un doublon
+En tant que personne qui veut y voir clair dans sa bibliothèque, je veux être prévenu quand j'ajoute un livre que j'ai déjà, pour savoir ce que j'ai en double.
+- Critères d'acceptation : à la confirmation, un doublon (RM-01) est signalé, avec l'année de l'édition qu'on possède déjà quand elle diffère. On peut toujours ajouter le livre.
 
-### US-05 · Noter un prêt
+### US-05 · Noter un prêt (Later)
 En tant que personne qui prête et emprunte des livres, je veux noter qu'un livre est prêté à quelqu'un, ou prêté par quelqu'un, pour savoir où il est.
 - Critères d'acceptation : depuis la fiche du livre, on choisit le sens du prêt et on saisit le nom de la personne en texte libre. Le prêt se retire en un geste. Le livre reste dans la collection (RM-03).
 
+### US-06 · Saisir un livre à la main
+En tant que personne qui veut y voir clair dans sa bibliothèque, je veux saisir un livre à la main quand son ISBN est introuvable, pour qu'il entre quand même dans ma collection.
+- Critères d'acceptation : on saisit le titre, l'auteur, l'éditeur, l'année et l'ISBN, ce dernier étant facultatif. La source enregistrée est `manuel` (RM-08).
+
+### US-07 · Voir sa bibliothèque
+En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir la liste de mes livres, pour savoir ce que je possède.
+- Critères d'acceptation : chaque livre affiche sa couverture, son titre, son auteur et son année d'édition. La première fois, la liste vide propose de scanner un premier livre.
+
 ## Règles métier
 
-- **RM-01 :** deux livres sont des doublons s'ils ont le même titre et le même auteur. Ignorer les majuscules et les accents dans la comparaison : à confirmer.
+- **RM-01 :** deux livres sont des doublons s'ils ont le même titre et le même auteur. La comparaison ignore les majuscules et les accents. Un doublon est signalé, jamais bloqué. Si les années d'édition diffèrent, le message le dit.
 - **RM-02 :** l'éditeur et l'édition sont des informations secondaires. Ils n'entrent pas dans la détection des doublons.
-- **RM-03 :** un prêt est un état du livre, « prêté à <nom> » ou « prêté par <nom> ». Le livre reste dans la collection. Il n'y a pas de notion de retard, ni de date limite, ni de relance.
+- **RM-03 (Later) :** un prêt est un état du livre, « prêté à <nom> » ou « prêté par <nom> ». Le livre reste dans la collection. Il n'y a pas de notion de retard, ni de date limite, ni de relance.
 - **RM-04 :** rien n'entre dans la collection sans la validation de l'utilisateur.
-- **RM-05 :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
+- **RM-05 (vision à terme) :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
 - **RM-06 :** chaque utilisateur ne voit et ne modifie que ses propres livres.
-- **RM-07 :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
+- **RM-07 (vision à terme) :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
+- **RM-08 :** chaque livre enregistré garde sa source (`bnf`, `openlibrary` ou `manuel`), les champs que la source n'a pas donnés et que l'utilisateur a remplis, et les champs qu'elle a donnés et qu'il a modifiés.
+- **RM-09 :** la fiche d'un ISBN est cherchée d'abord à la BnF, puis dans Open Library ; sinon, l'ISBN est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.
 
 ## Hors périmètre
 
 Pour la V1 :
-- le scan du code-barres ISBN et la photo de couverture, pour l'ajout d'un livre à l'unité : prévus pour plus tard ;
+- la photo d'étagère analysée par l'IA : c'est la vision à terme (DEC-05) ;
+- la photo de couverture pour ajouter un livre : prévue pour plus tard ;
+- le prêt : prévu pour plus tard (DEC-05) ;
+- l'édition avancée, le tri et la recherche dans la bibliothèque ;
 - l'emplacement et l'état du livre : prévus pour plus tard ;
 - l'inventaire d'objets autres que les livres : c'était l'idée de départ, mise de côté (DEC-01) ;
 - les notes, critiques et fonctions sociales : c'est le terrain de Babelio ;
@@ -153,7 +179,7 @@ Pour la V1 :
 
 ## Principes produit
 
-- **Pas de saisie inutile :** on ne fait jamais saisir ce qu'une photo peut donner.
+- **Pas de saisie inutile :** on ne fait jamais taper ce qu'un scan ou une photo peut donner.
 - **Seulement ce qui sert :** une information n'est montrée que si elle sert. L'éditeur et l'édition restent secondaires.
 - **L'utilisateur garde la main :** rien n'entre dans la collection sans sa validation, pour qu'il puisse avoir confiance.
 
@@ -161,10 +187,8 @@ Pour la V1 :
 
 - Le nom définitif du produit (« Mes livres » est provisoire) : tout le projet.
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : PRODUCT.md, « Ce que les gens font aujourd'hui ».
-- Le seuil de validation de H2 : PRODUCT.md, « Les hypothèses à tester ».
+- Les seuils de H3 et les cibles des KPI de la V1, après le test sur les ISBN d'Hortense : PRODUCT.md.
 - La date d'échéance des KPI : PRODUCT.md, « KPI ».
-- La comparaison des doublons doit-elle ignorer les majuscules et les accents ? PRODUCT.md, RM-01.
+- La source des couvertures : le Service Couvertures de la BnF (conditions de réutilisation à lire) ou Open Library : à vérifier pendant le test de H3.
 - Le délai de suppression d'une photo dont la liste n'est jamais validée : PRODUCT.md, RM-05.
-- « Photographier » ou « scanner » dans l'interface : PARCOURS.md, « Lexique ».
 - Les couleurs et les polices : DESIGN.md.
-- La solution de production après le test : une PWA avec une IA multimodale gratuite (Gemini, offre gratuite : quotas et besoin d'une carte bancaire à vérifier), ou une page dans l'appli Claude (ouverture de l'appareil photo à vérifier, utilisateurs limités aux comptes Claude) : DEC-02.

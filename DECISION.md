@@ -6,6 +6,36 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-05 · 2026-12-16 · La V1 ajoute les livres par le code-barres ; la photo d'étagère passe à plus tard
+
+- **Décision :**
+  - **Le périmètre de la V1 :** on ajoute un livre en scannant son code-barres ISBN. L'appli retrouve sa fiche, l'utilisateur la confirme, et le livre entre dans sa bibliothèque. Si l'ISBN est introuvable, on saisit le livre à la main, ISBN compris. La V1 a quatre écrans : la connexion, la bibliothèque (l'accueil), le scan avec la confirmation, et la saisie à la main.
+  - **La vision à terme :** on photographiera une étagère entière. L'IA comptera et identifiera les livres (H1, DEC-03). Les livres qu'elle n'identifie pas seront marqués sur la photo, pour qu'on scanne leur code-barres. Elle n'entre pas dans la V1. La recherche d'une fiche à partir d'un ISBN est donc une fonction isolée, sans lien avec l'écran de scan, que cette étape reprendra telle quelle.
+  - **La stack :** Svelte 5, Vite et TypeScript, en PWA, comme dans DEC-01. Pour lire le code-barres, on utilise une bibliothèque comme ZXing, parce que Safari sur iPhone ne connaît pas `BarcodeDetector`.
+  - **L'hébergement et le code serveur :** Cloudflare Pages et ses Functions, publiés par GitHub Actions. En V1, il n'y a qu'une fonction serveur, `lookup-isbn`. Plus tard viendra celle qui envoie la photo à l'IA. Les Supabase Edge Functions de DEC-01 sont abandonnées.
+  - **Les données :** Supabase. La connexion se fait par e-mail et mot de passe. La table `livres` est protégée par la RLS. Une table de cache, partagée entre tous les utilisateurs, garde chaque ISBN trouvé, pour ne jamais interroger une source deux fois pour le même livre. Le stockage des photos attend la vision à terme.
+  - **Les sources :** d'abord la BnF, puis Open Library, puis la saisie à la main. Inventaire.io et Google Books sont écartés.
+  - **La mesure des sources :** chaque livre enregistré garde trois informations : sa source (`bnf`, `openlibrary` ou `manuel`), les champs que la source n'a pas donnés et que l'utilisateur a remplis (les manques), et les champs qu'elle a donnés et qu'il a modifiés (les erreurs). On les compare à l'écran de confirmation.
+  - **Les doublons :** l'appli prévient, sans jamais bloquer. Deux livres sont des doublons s'ils ont le même titre et le même auteur, sans tenir compte des accents ni des majuscules. Quand l'année d'édition diffère, on le dit.
+  - **Le prêt :** il quitte la V1 et passe en « Later ».
+- **Pourquoi :**
+  - **Le code-barres d'abord :** l'ISBN donne une fiche exacte, sans IA payante, et la V1 est plus courte. La photo d'étagère reste le but du produit. Sa brique la plus utile, la recherche par ISBN, se construit dès maintenant.
+  - **Svelte plutôt que React :** le brief de l'appli desktop proposait React, sans connaître DEC-01. Svelte est la stack de pousse-dehors, que Hortense maîtrise déjà. Elle demande moins de code, et Hortense pourra faire évoluer l'appli elle-même.
+  - **Cloudflare plutôt que Vercel, Netlify ou les Edge Functions :** le site et le code serveur vivent dans le même dépôt et partent dans le même déploiement, sans deuxième outil. La clé de l'IA y restera côté serveur, à la vision à terme. C'est gratuit à cette échelle.
+  - **Le mot de passe plutôt qu'un lien magique ou un code :** c'est le choix d'Hortense. Le lien magique s'ouvre aussi dans le navigateur et non dans la PWA installée, ce qui casse la session sur iPhone.
+  - **La BnF puis Open Library :** Hortense privilégie les sources européennes et libres.
+    - Les métadonnées de la BnF sont sous Licence ouverte depuis 2014 ; on cite la source. On les obtient sans compte ni quota documenté.
+    - Open Library couvre mieux les livres étrangers et donne des couvertures.
+    - Inventaire.io reprend en grande partie la BnF et demande plusieurs appels par livre. Google Books est une source américaine et propriétaire.
+  - **La mesure :** Hortense veut connaître les erreurs et les manques de chaque source pendant l'usage réel. Ils se voient au moment où l'utilisateur corrige la fiche.
+- **Conséquences :**
+  - **La doc :** `PRODUCT.md` (plateforme, solution, hypothèses H2 et H3, KPI, user stories, RM-01, RM-03, RM-08, RM-09, hors périmètre), `PARCOURS.md` (tout le parcours), `BACKLOG.md`, `AGENTS.md`, `README.md`.
+  - **Le brief :** le contenu de `mes-livres-brief.md` est repris dans ces fichiers, puis le brief est supprimé ; il reste dans l'historique git (commit `ad3c26e`).
+  - **Les entrées remplacées :** DEC-01 pour le périmètre de la V1 et les Edge Functions ; DEC-02 et DEC-03 pour la « solution de production à choisir ».
+- **Source :** échange d'Hortense avec Claude dans l'appli desktop, résumé dans le brief de V1 ; puis réponses d'Hortense dans Claude Code, 2026-12-16.
+
+---
+
 ### DEC-04 · 2026-12-16 · Le KPI d'identification ne compte plus l'éditeur
 
 - **Décision :** le KPI d'identification devient « plus de 80 % des livres lisibles sur la photo ont un titre et un auteur justes ». L'éditeur n'en fait plus partie : c'est un bonus, que la recherche dans Open Library pourra compléter (H2).
@@ -16,6 +46,8 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 ---
 
 ### DEC-03 · 2026-12-16 · Résultat du test : l'IA multimodale est retenue
+
+La « prochaine étape » (choisir la solution de production) est tranchée par DEC-05 : la photo d'étagère passe à la vision à terme.
 
 - **Décision :** l'approche par IA multimodale est confirmée (H1). La consigne testée devient la consigne de référence, recopiée dans « Solution retenue » de `PRODUCT.md`. La prochaine étape est de choisir la solution de production.
 - **Pourquoi :** le test a été fait dans l'appli Claude du téléphone, sur 4 étagères d'Hortense.
@@ -30,6 +62,8 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 ---
 
 ### DEC-02 · 2026-12-16 · Abandon de l'OCR, test d'une IA multimodale dans l'appli Claude
+
+« La suite » (la solution de production) est remplacée par DEC-05.
 
 - **Décision :**
   - **Abandon de l'OCR :** on ne teste ni Google Cloud Vision, ni Tesseract.js. On passe directement au plan B, un modèle d'IA multimodal.
@@ -47,7 +81,7 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ### DEC-01 · 2026-12-16 · Lancement du projet
 
-La partie OCR (Google Cloud Vision) est remplacée par DEC-02.
+La partie OCR (Google Cloud Vision) est remplacée par DEC-02. Le périmètre de la V1 et les Supabase Edge Functions sont remplacés par DEC-05.
 
 - **Décision :**
   - **La solution :** une PWA pour téléphone qui constitue la bibliothèque d'une personne à partir de photos de ses étagères. Une fonction serveur lit les tranches par OCR (Google Cloud Vision), puis Open Library complète le titre, l'auteur et l'éditeur. L'utilisateur corrige la liste et la valide.
