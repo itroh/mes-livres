@@ -1,4 +1,4 @@
-// Teste les sources ISBN (H3) : la BnF (notice et couverture), Open Library puis Inventaire.io, sur une liste d'ISBN réels.
+// Teste les sources ISBN (H3) : la BnF (notice et couverture), Inventaire.io puis Open Library (DEC-06), sur une liste d'ISBN réels.
 // Lancer : node scripts/test-isbn.mjs [test-ocr/isbn.txt]
 // Le fichier d'entrée a une ligne par livre : « <photo> <isbn> » ; une ligne commençant par # est ignorée.
 // Écrit test-ocr/resultats-isbn.md : une fiche par livre, à noter à la main (colonne « juste ? » de la cascade), puis le total.
@@ -159,7 +159,7 @@ for (const { photo, isbn } of livres) {
   if (b.notices) b.couverture = await couvertureBnf(isbn);
   const o = await chrono(() => openLibrary(isbn));
   const i = await chrono(() => inventaire(isbn));
-  const f = cascade(b, o, i);
+  const f = cascade(b, i, o);
   for (const [nom, r] of [['bnf', b], ['openlibrary', o], ['inventaire', i], ['cascade', f]]) {
     total[nom].ms += r.ms ?? 0;
     if (!r.notices) continue;
