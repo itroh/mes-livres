@@ -77,7 +77,8 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Pictogramme d'action :** un tracé de 24 px, nu (sans contour ni fond), dans une cible ronde de 44 px qui se teinte au survol ; toujours nommé pour les lecteurs d'écran. En `--color-danger` s'il efface.
 - **Feuille de confirmation :** une `<dialog>` modale qui monte du bas (rayon de 20 px en haut, `--shadow-float`), sur un voile noir à 45 % ; la question en 700 à 19 px, une phrase sur les conséquences, l'action en bouton plein (rouge s'il efface), « Annuler » en lien, qui reçoit le focus.
 - **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut sur fond blanc, bord `--color-field-border`, rayon de 10 px ; jamais de fond gris, qui se lit comme désactivé (DEC-18).
-- **À dessiner :** l'attente (chargement), l'erreur, la fiche à confirmer, la connexion.
+- **Connexion** (DEC-19) : l'aplat porte « Mes livres » (700, 40 px) et la promesse ; dessous, « Se connecter » ou « Créer un compte », les champs, le bouton principal, puis le lien qui bascule de l'un à l'autre.
+- **À dessiner :** l'attente (chargement), l'erreur.
 
 ## Accessibilité
 
