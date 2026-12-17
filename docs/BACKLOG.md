@@ -6,15 +6,14 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **Scanner et confirmer (US-02, US-03, US-04) :** lecture du code-barres (barcode-detector, DEC-10), ISBN tapé en secours, fiche à corriger, doublons signalés, enregistrement de la source et des champs corrigés et manquants (RM-08). Fait quand : un livre scanné entre dans la bibliothèque. L'ISBN tapé et la caméra sont faits ; reste le test sur téléphone.
+- **La bibliothèque (US-07) :** la liste, avec son état vide. Fait quand : les livres ajoutés s'affichent avec couverture, titre, auteur et année.
 
 ## Next
 
-1. **La bibliothèque (US-07) :** la liste, avec son état vide. Fait quand : les livres ajoutés s'affichent avec couverture, titre, auteur et année.
-2. **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
-3. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
-4. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
-5. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
+1. **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
+2. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
+3. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
+4. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
 
 ## Later
 
