@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- B3. L'étagère à cheval : les livres posés sur le bord de l'aplat, comme la couverture sur la fiche. -->
+  <rect width="512" height="512" fill="#fefdfb"/>
+  <rect width="512" height="300" fill="#e6eef5"/>
+  <rect x="132" y="128" width="58" height="236" rx="6" fill="#0d0d0d"/>
+  <rect x="198" y="100" width="70" height="264" rx="6" fill="#0d0d0d"/>
+  <rect x="276" y="146" width="56" height="218" rx="6" fill="#00746d"/>
+  <rect x="340" y="176" width="50" height="196" rx="6" fill="#0d0d0d" transform="rotate(12 390 364)"/>
+  <rect x="116" y="364" width="280" height="14" rx="4" fill="#0d0d0d"/>
+</svg>

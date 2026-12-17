@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- B4. Le serre-livre : un livre couché, deux debout, et un signet qui dépasse. -->
+  <rect width="512" height="512" fill="#e6eef5"/>
+  <rect x="128" y="318" width="168" height="54" rx="6" fill="#0d0d0d"/>
+  <rect x="140" y="270" width="144" height="40" rx="6" fill="#00746d"/>
+  <rect x="306" y="132" width="60" height="240" rx="6" fill="#0d0d0d"/>
+  <path d="M334 132h18v62l-9-8-9 8z" fill="#00746d" transform="translate(0 -26)"/>
+  <rect x="372" y="160" width="40" height="212" rx="6" fill="#0d0d0d" transform="rotate(-8 372 372)"/>
+  <rect x="112" y="372" width="300" height="14" rx="4" fill="#0d0d0d"/>
+</svg>

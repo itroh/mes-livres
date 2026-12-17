@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/epilogue/index.css"><link rel="stylesheet" href="../../src/app.css">
+<style>
+ body{background:oklch(90% .004 100);padding:24px;font-family:var(--font)}
+ .ligne{display:flex;gap:40px;align-items:flex-end}
+ .piste{display:grid;gap:12px;justify-items:center}
+ .piste p{margin:0;font-weight:600;color:var(--color-ink)}
+ .grande{width:200px;height:200px;border-radius:48px;overflow:hidden;box-shadow:0 6px 20px #0002}
+ .accueil{margin-top:28px;width:390px;padding:28px 24px;border-radius:28px;background:linear-gradient(160deg,#3a4a5c,#1d2833);display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;justify-items:center}
+ .app{display:grid;gap:6px;justify-items:center;color:#fff;font:400 12px/1 system-ui}
+ .app img,.app span.i{width:58px;height:58px;border-radius:14px;display:block}
+ .app span.i{background:#ffffff33}
+ .masque{width:150px;height:150px;border-radius:50%;overflow:hidden}
+</style></head><body>
+<div class="ligne">
+ <div class="piste"><img class="grande" src="b1-rayon.svg"><p>B1. Le rayon scanné</p></div>
+ <div class="piste"><img class="grande" src="b2-place.svg"><p>B2. La place vide</p></div>
+ <div class="piste"><img class="grande" src="b3-cheval.svg"><p>B3. L'étagère à cheval</p></div><div class="piste"><img class="grande" src="b4-pile.svg"><p>B4. Couché et debout</p></div>
+ <div class="accueil">
+  <div class="app"><span class="i"></span>Photos</div><div class="app"><img src="b1-rayon.svg">Mes livres</div><div class="app"><span class="i"></span>Météo</div><div class="app"><span class="i"></span>Notes</div>
+  <div class="app"><span class="i"></span>Plans</div><div class="app"><img src="b2-place.svg">Mes livres</div><div class="app"><img src="b4-pile.svg">Mes livres</div><div class="app"><img src="b3-cheval.svg">Mes livres</div>
+ </div>
+</div>
+<p style="margin:20px 0 8px;font-weight:600;color:var(--color-ink)">Découpées en rond, comme sur certains Android :</p>
+<div class="ligne"><img class="masque" src="b1-rayon.svg"><img class="masque" src="b2-place.svg"><img class="masque" src="b3-cheval.svg"><img class="masque" src="b4-pile.svg"></div>
+</body></html>

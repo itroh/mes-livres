@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A. Le livre à cheval sur l'aplat, comme sur la fiche (DEC-18). -->
+  <defs><filter id="o" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/></filter></defs>
+  <rect width="512" height="512" fill="#fefdfb"/>
+  <rect width="512" height="282" fill="#e6eef5"/>
+  <g filter="url(#o)"><rect x="161" y="116" width="190" height="282" rx="10" fill="#0d0d0d"/></g>
+  <rect x="181" y="116" width="6" height="282" fill="#fefdfb" opacity="0.18"/>
+  <path d="M306 116h26v78l-13-11-13 11z" fill="#00746d"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône provisoire (DEC-20) : un signet noir sur l'aplat. La vraie viendra avec le nom définitif. -->
+  <rect width="512" height="512" fill="#e6eef5"/>
+  <path d="M196 0h120v380l-60-56-60 56z" fill="#0d0d0d"/>
+</svg>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Icône : six pistes</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../../src/app.css">
+<style>
+  body { background: oklch(90% .004 100); padding: 24px; font-family: var(--font); }
+  .grille { display: grid; grid-template-columns: repeat(6, 180px); gap: 24px; }
+  .piste { display: grid; gap: 8px; justify-items: center; text-align: center; }
+  .piste svg { width: 180px; height: 180px; border-radius: 40px; box-shadow: 0 6px 20px #0002; }
+  .piste p { margin: 0; font-weight: 600; color: var(--color-ink); font-size: 15px; }
+  .piste small { color: var(--color-muted); font-size: 13px; line-height: 1.3; }
+  .accueil { margin-top: 28px; width: 560px; padding: 24px; border-radius: 28px; background: linear-gradient(160deg,#3a4a5c,#1d2833); display: grid; grid-template-columns: repeat(6,1fr); justify-items: center; }
+  .accueil div { display: grid; gap: 6px; justify-items: center; color: #fff; font: 400 11px/1 system-ui; }
+  .accueil svg { width: 58px; height: 58px; border-radius: 14px; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- 1. Le M en livres : deux dos debout, deux penchés qui se rejoignent. -->
+  <symbol id="i1" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#e6eef5"/>
+    <rect x="118" y="130" width="62" height="252" rx="6" fill="#0d0d0d"/>
+    <rect x="332" y="130" width="62" height="252" rx="6" fill="#0d0d0d"/>
+    <rect x="186" y="122" width="56" height="200" rx="6" fill="#00746d" transform="rotate(-22 214 122)"/>
+    <rect x="270" y="122" width="56" height="200" rx="6" fill="#0d0d0d" transform="rotate(22 298 122)"/>
+  </symbol>
+  <!-- 2. La tranche des pages : vue de côté, elle ressemble à un code-barres. -->
+  <symbol id="i2" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#0d0d0d"/>
+    <rect x="116" y="150" width="280" height="212" rx="14" fill="#fefdfb"/>
+    <g fill="#0d0d0d"><rect x="150" y="176" width="6" height="160"/><rect x="166" y="176" width="3" height="160"/><rect x="178" y="176" width="10" height="160"/><rect x="198" y="176" width="3" height="160"/><rect x="210" y="176" width="6" height="160"/><rect x="226" y="176" width="3" height="160"/><rect x="238" y="176" width="10" height="160"/><rect x="258" y="176" width="3" height="160"/><rect x="270" y="176" width="6" height="160"/><rect x="286" y="176" width="10" height="160"/><rect x="306" y="176" width="3" height="160"/><rect x="318" y="176" width="6" height="160"/><rect x="334" y="176" width="3" height="160"/><rect x="346" y="176" width="10" height="160"/></g>
+    <rect x="116" y="150" width="280" height="14" fill="#00746d"/><rect x="116" y="348" width="280" height="14" fill="#00746d"/>
+  </symbol>
+  <!-- 3. Le signet seul, grand, sur le bleu-vert. -->
+  <symbol id="i3" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#00746d"/>
+    <path d="M196 0h120v380l-60-56-60 56z" fill="#fefdfb"/>
+  </symbol>
+  <!-- 4. Le livre ouvert, vu de dessus. -->
+  <symbol id="i4" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#e6eef5"/>
+    <path d="M256 176c-40-30-96-40-150-34v214c54-6 110 4 150 34z" fill="#fefdfb" stroke="#0d0d0d" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M256 176c40-30 96-40 150-34v214c-54-6-110 4-150 34z" fill="#0d0d0d" stroke="#0d0d0d" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M300 116v86l18-14 18 14v-90z" fill="#00746d"/>
+  </symbol>
+  <!-- 5. Le tampon de bibliothèque. -->
+  <symbol id="i5" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#fefdfb"/>
+    <circle cx="256" cy="256" r="170" fill="none" stroke="#00746d" stroke-width="16"/>
+    <circle cx="256" cy="256" r="140" fill="none" stroke="#00746d" stroke-width="5"/>
+    <text x="256" y="300" text-anchor="middle" font-family="Epilogue Variable" font-weight="700" font-size="150" letter-spacing="-8" fill="#00746d">ml</text>
+  </symbol>
+  <!-- 6. Le nom, en typographie. -->
+  <symbol id="i6" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#0d0d0d"/>
+    <text x="80" y="246" font-family="Epilogue Variable" font-weight="700" font-size="128" letter-spacing="-7" fill="#fefdfb">Mes</text>
+    <text x="80" y="362" font-family="Epilogue Variable" font-weight="700" font-size="128" letter-spacing="-7" fill="#e6eef5">livres</text>
+    <rect x="84" y="392" width="120" height="14" rx="4" fill="#00746d"/>
+  </symbol>
+</svg>
+
+<div class="grille">
+  <div class="piste"><svg><use href="#i1"/></svg><p>1. Le M en livres</p><small>quatre dos qui dessinent l'initiale</small></div>
+  <div class="piste"><svg><use href="#i2"/></svg><p>2. La tranche</p><small>les pages vues de côté font un code-barres</small></div>
+  <div class="piste"><svg><use href="#i3"/></svg><p>3. Le signet</p><small>un seul détail, en grand</small></div>
+  <div class="piste"><svg><use href="#i4"/></svg><p>4. Le livre ouvert</p><small>vu de dessus, avec son signet</small></div>
+  <div class="piste"><svg><use href="#i5"/></svg><p>5. Le tampon</p><small>celui d'une bibliothèque, avec l'initiale</small></div>
+  <div class="piste"><svg><use href="#i6"/></svg><p>6. Le nom</p><small>la typographie de l'appli, seule</small></div>
+</div>
+<div class="accueil">
+  <div><svg><use href="#i1"/></svg>Mes livres</div><div><svg><use href="#i2"/></svg>Mes livres</div><div><svg><use href="#i3"/></svg>Mes livres</div>
+  <div><svg><use href="#i4"/></svg>Mes livres</div><div><svg><use href="#i5"/></svg>Mes livres</div><div><svg><use href="#i6"/></svg>Mes livres</div>
+</div>
+</body></html>

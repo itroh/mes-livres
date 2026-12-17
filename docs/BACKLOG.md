@@ -6,7 +6,7 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête, l'ajout d'un livre, le livre trouvé à confirmer (faits) et la connexion (faite, à valider sur le téléphone) ; reste à dessiner l'attente et l'erreur ; créer l'icône de l'appli. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
+- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête, l'ajout d'un livre, le livre trouvé à confirmer (faits) et la connexion (faite, à valider sur le téléphone) ; l'icône, provisoire (DEC-20, à vérifier : l'appli s'installe sur le téléphone) ; reste à dessiner l'attente et l'erreur. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
 
 ## Next
 
@@ -23,4 +23,4 @@ Dernière revue : 2026-12-17
 - Compléter un livre lu sur sa couverture (année, éditeur manquant) par une recherche dans les catalogues, en prenant garde à ne pas proposer une autre édition (DEC-12). La recherche existe déjà pour l'image (DEC-13, `couvertureParTexte`).
 - Noter l'état d'un livre : neuf, bon ou abîmé.
 - Inventaire d'objets génériques, l'idée de départ (DEC-01).
-- Choisir le nom définitif.
+- **Le nom et l'icône définitifs :** le nom remplace « Mes livres », et l'icône se dessine avec lui (DEC-20). Pistes déjà écartées : `maquettes/icones/`. Pour l'icône, partir des icônes d'applis qu'Hortense aime.

@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-20 · 2026-12-17 · Une icône provisoire, la vraie avec le nom définitif
+
+- **Décision :** l'appli prend une icône provisoire : un signet noir sur l'aplat (`public/icone.svg`), déclinée en PNG de 192, 512 (aussi « maskable ») et 180 px pour l'iPhone par `scripts/icones.mjs`. Le manifeste les déclare, avec l'aplat comme couleur de la barre du téléphone. La vraie icône sera dessinée avec le nom définitif.
+- **Pourquoi :** sans icône, le téléphone ne propose pas d'installer l'appli. Hortense n'a retenu aucune des pistes dessinées (`maquettes/icones/` : le livre à cheval, l'étagère et ses variantes, la tranche, le signet, le livre ouvert, le tampon, le nom). Le nom « Mes livres » est provisoire, et une icône est le visage d'un nom : on les cherchera ensemble.
+- **Conséquences :** `public/` (icônes, manifeste), `index.html`, `scripts/icones.mjs`, `BACKLOG.md` (la carte du nom devient « Le nom et l'icône »).
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-19 · 2026-12-17 · L'aplat sur tous les écrans, le compte derrière un pictogramme
 
 - **Décision :** chaque écran commence par l'aplat de la fiche (DEC-18) : une barre (la navigation à gauche, les pictogrammes à droite), puis le nom de l'écran. L'en-tête de la liste (« Ma bibliothèque », l'e-mail, « Me déconnecter ») ne s'affiche plus que sur la liste, et non plus au-dessus de la fiche ou de l'ajout. Sur la liste, l'aplat porte « Ma bibliothèque » et le nombre de livres ; l'adresse de connexion et « Me déconnecter » passent dans une feuille, ouverte par un pictogramme du compte. L'ajout d'un livre (le viseur à cheval sur l'aplat), le livre trouvé à confirmer (la tête de la fiche en édition) et la connexion (le nom et la promesse sur l'aplat) suivront, écran par écran, d'après `maquettes/harmonisation.html`.
