@@ -3,6 +3,7 @@
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import { mesurer, messageDoublon } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
+  import Couverture from "./Couverture.svelte";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
 
@@ -48,29 +49,10 @@
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
   }
 
-  // Réduite à 1200 px en JPEG : la photo du téléphone pèse plusieurs Mo, l'IA n'en a pas besoin.
-  async function reduire(fichier: File): Promise<string> {
-    const image = await createImageBitmap(fichier);
-    const echelle = Math.min(1, 1200 / Math.max(image.width, image.height));
-    const toile = document.createElement("canvas");
-    toile.width = Math.round(image.width * echelle);
-    toile.height = Math.round(image.height * echelle);
-    toile.getContext("2d")!.drawImage(image, 0, 0, toile.width, toile.height);
-    return toile.toDataURL("image/jpeg", 0.85).split(",")[1];
-  }
-
-  // DEC-12 : la couverture est lue par l'IA côté serveur ; la photo n'est gardée nulle part.
-  async function lireCouverture(e: Event) {
-    const fichier = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (!fichier) return;
+  // DEC-12 : la couverture (JPEG en base64, déjà réduite par Couverture) est lue par l'IA côté serveur ; elle n'est gardée nulle part.
+  async function lireCouverture(image: string) {
     erreur = "";
     attente = "Lecture de la couverture…";
-    const image = await reduire(fichier).catch(() => null);
-    if (!image) {
-      attente = "";
-      erreur = "Cette photo n'a pas pu être ouverte. Réessayez, ou saisissez le livre sans photo.";
-      return;
-    }
     const { data } = await base.auth.getSession();
     const rep = await fetch("/api/couverture", {
       method: "POST",
@@ -119,11 +101,8 @@
 <h2>Ajouter un livre</h2>
 
 {#if !proposition && sansIsbn}
-  <p>Photographiez la couverture : le titre, l'auteur et l'éditeur seront lus pour vous. Vous les vérifierez avant l'ajout.</p>
-  <p>
-    <label for="photo-couverture">Photographier la couverture</label><br />
-    <input id="photo-couverture" type="file" accept="image/*" capture="environment" onchange={lireCouverture} disabled={!!attente} />
-  </p>
+  <p>Le titre, l'auteur et l'éditeur seront lus sur la couverture. Vous les vérifierez avant l'ajout.</p>
+  <Couverture lire={lireCouverture} occupe={!!attente} />
   <p>
     <button type="button" onclick={saisirSansIsbn} disabled={!!attente}>Saisir le livre sans photo</button>
     <button type="button" onclick={() => fermer(false)}>Annuler</button>
