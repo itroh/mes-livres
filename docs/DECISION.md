@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-21 · 2026-12-17 · L'attente et les erreurs : des fantômes, la roue dans le bouton, le rouge pour ce qui échoue
+
+- **Décision :** une liste qui se charge montre des lignes fantômes à la forme des vraies. Une action en cours (enregistrer, ajouter, supprimer, lire une couverture, se connecter) s'affiche dans son bouton : une roue et le mot (« Enregistrement… »), annoncés aux lecteurs d'écran. Une erreur d'écran est un encadré (`src/Alerte.svelte`) : un pictogramme, ce qui s'est passé en gras, le conseil, et « Réessayer » quand on peut réessayer. Une erreur de champ (un ISBN mal tapé) s'affiche sous le champ en cause, avec son bord. Les erreurs sont en rouge (`--color-danger`, fond `--color-danger-soft`) : le rouge signale ce qui efface et ce qui a échoué, ce qui élargit la règle de DEC-18.
+- **Pourquoi :** les chargements et les erreurs n'étaient que des lignes de texte gris, loin du geste, et « rechargez la page » obligeait à quitter l'écran. Hortense a choisi, sur maquette (`maquettes/attente-erreurs.html`), la version rouge plutôt que la neutre : c'est un code que tout le monde connaît ; le pictogramme et le texte portent aussi l'information.
+- **Conséquences :** `src/app.css` (`.roue`, `.fantome`, `.note`, l'erreur de champ, `--color-danger-soft`), `src/Alerte.svelte`, tous les écrans, `DESIGN.md`.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-20 · 2026-12-17 · Une icône provisoire, la vraie avec le nom définitif
 
 - **Décision :** l'appli prend une icône provisoire : un signet noir sur l'aplat (`public/icone.svg`), déclinée en PNG de 192, 512 (aussi « maskable ») et 180 px pour l'iPhone par `scripts/icones.mjs`. Le manifeste les déclare, avec l'aplat comme couleur de la barre du téléphone. La vraie icône sera dessinée avec le nom définitif.

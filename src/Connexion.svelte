@@ -1,6 +1,7 @@
 <script lang="ts">
   import { base } from "./lib/base.ts";
   import { messageErreur } from "./lib/erreurs.ts";
+  import Alerte from "./Alerte.svelte";
 
   let creation = $state(false); // false : se connecter ; true : créer un compte
   let email = $state("");
@@ -48,9 +49,11 @@
     />
     {#if creation}<span id="aide-mdp" class="aide">Au moins 8 caractères.</span>{/if}
   </p>
-  {#if erreur}<p class="message" role="alert">{erreur}</p>{/if}
-  {#if info}<p class="message" role="status">{info}</p>{/if}
-  <button type="submit" class="btn-principal" disabled={envoi}>{creation ? "Créer mon compte" : "Me connecter"}</button>
+  {#if erreur}<Alerte message={erreur} />{/if}
+  {#if info}<p class="note" role="status">{info}</p>{/if}
+  <button type="submit" class="btn-principal" disabled={envoi}>
+    {#if envoi}<span class="roue" aria-hidden="true"></span>{creation ? "Création du compte…" : "Connexion…"}{:else}{creation ? "Créer mon compte" : "Me connecter"}{/if}
+  </button>
 </form>
 
 <p class="bascule">
@@ -67,6 +70,5 @@
   }
   .promesse { margin: 10px 0 0; color: var(--color-ink-2); font-size: 1.125rem; line-height: 1.35; }
   h2 { margin: 0; color: var(--color-ink); font: 700 1.1875rem/1.2 var(--font); }
-  .message { margin: 0; color: var(--color-ink); }
   .bascule { margin: 16px 0 0; text-align: center; }
 </style>

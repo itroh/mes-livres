@@ -4,6 +4,7 @@
   import { memeLivre, mesurerModification } from "./lib/ajout.ts";
   import { effacerCouverture, envoyerCouverture, lireCouverture } from "./lib/couvertures.ts";
   import Couverture from "./Couverture.svelte";
+  import Alerte from "./Alerte.svelte";
 
   let { livre, livres, fermer, ouvrir }: {
     livre: Livre;
@@ -132,6 +133,9 @@
   }
 </script>
 
+<!-- Les lecteurs d'écran entendent l'attente, que les boutons montrent. -->
+<span class="lecteur" role="status">{attente}</span>
+
 {#snippet sansCouverture()}
   <span class="couv-tete couv-absente">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -189,12 +193,14 @@
         <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />
         <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
       </p>
-      {#if attente}<p class="etat" role="status">{attente}</p>{/if}
-      {#if erreur}<p class="etat" role="alert">{erreur}</p>{/if}
+      {#if erreur}<Alerte message={erreur} />{/if}
     </div>
 
     <div class="pied">
-      <button type="submit" class="btn-principal" disabled={!!attente}>Enregistrer</button>
+      <!-- DEC-21 : l'attente s'affiche dans le bouton ; la lecture d'une couverture a la sienne, dans le viseur. -->
+      <button type="submit" class="btn-principal" disabled={!!attente}>
+        {#if attente && !reprendre}<span class="roue" aria-hidden="true"></span>{attente}{:else}Enregistrer{/if}
+      </button>
     </div>
   </form>
 {:else}
@@ -247,10 +253,9 @@
   <dialog class="feuille" bind:this={feuille} aria-labelledby="confirmer-titre" aria-describedby="confirmer-texte">
     <p id="confirmer-titre" class="question">Supprimer « {courant.titre} » de votre bibliothèque ?</p>
     <p id="confirmer-texte">Le livre et sa couverture seront effacés. Ils ne pourront pas être récupérés.</p>
-    {#if attente}<p class="etat" role="status">{attente}</p>{/if}
-    {#if erreur}<p class="etat" role="alert">{erreur}</p>{/if}
+    {#if erreur}<Alerte message={erreur} />{/if}
     <button type="button" class="btn-danger" onclick={supprimer} disabled={!!attente}>
-      {@render picto(CORBEILLE)}Supprimer définitivement
+      {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}{@render picto(CORBEILLE)}Supprimer définitivement{/if}
     </button>
     <!-- svelte-ignore a11y_autofocus : le choix sûr reçoit le focus, pour qu'une touche Entrée n'efface rien -->
     <button type="button" class="btn-lien" onclick={() => feuille?.close()} disabled={!!attente} autofocus>Annuler</button>
@@ -266,7 +271,8 @@
   .titre-ecran:focus, h2:focus { outline: none; }
 
   .texte { min-width: 0; padding-bottom: 2px; }
-  h2 {
+  /* Le titre du livre ; le nom de l'écran garde le style commun (.titre-ecran). */
+  .texte h2 {
     margin: 0; color: var(--color-ink);
     font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; overflow-wrap: break-word;
   }
@@ -294,11 +300,11 @@
     background: var(--color-danger); color: var(--color-paper); font: 600 1rem/1.2 var(--font);
   }
   .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-danger:disabled:has(.roue) { opacity: 0.85; cursor: progress; }
   .btn-danger :global(svg) { width: 20px; height: 20px; }
 
   /* Le mode édition. */
   .actions-couverture { display: grid; justify-items: start; }
   .camera { display: grid; gap: 8px; justify-items: center; padding: 8px 0 16px; }
 
-  .etat { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
 </style>

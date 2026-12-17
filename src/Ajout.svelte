@@ -4,6 +4,7 @@
   import { mesurer, messageDoublon } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
   import Couverture from "./Couverture.svelte";
+  import Alerte from "./Alerte.svelte";
   import { effacerCouverture, envoyerCouverture, lireCouverture as lire } from "./lib/couvertures.ts";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
@@ -16,6 +17,8 @@
   let proposition = $state<Proposition | null>(null);
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   let erreur = $state("");
+  // DEC-21 : un ISBN mal tapé s'affiche sous son champ, et non dans l'encadré d'erreur.
+  let erreurIsbn = $state("");
   let attente = $state("");
   // Le nom de l'écran reçoit le focus à chaque étape, pour les lecteurs d'écran.
   let titre = $state<HTMLElement>();
@@ -35,12 +38,12 @@
     e.preventDefault();
     const isbn = isbn13(saisieIsbn);
     if (isbn) chercher(isbn);
-    else erreur = "Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.";
+    else erreurIsbn = "Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.";
   }
 
   // Appelée par la caméra (Scanner) ou par la saisie, avec un ISBN déjà vérifié.
   async function chercher(isbn: string) {
-    erreur = "";
+    erreur = erreurIsbn = "";
     saisieIsbn = isbn;
     attente = "Recherche du livre…";
     const { data } = await base.auth.getSession();
@@ -123,9 +126,11 @@
 {/snippet}
 
 {#snippet etats()}
-  {#if attente}<p class="etat" role="status">{attente}</p>{/if}
-  {#if erreur}<p class="etat erreur" role="alert">{erreur}</p>{/if}
+  {#if erreur}<div class="alerte-ecran"><Alerte message={erreur} /></div>{/if}
 {/snippet}
+
+<!-- Les lecteurs d'écran entendent l'attente, que les boutons et le viseur montrent (DEC-21). -->
+<span class="lecteur" role="status">{attente}</span>
 
 {#if !proposition && sansIsbn}
   <!-- La couverture lue par l'IA (DEC-12) : le viseur à cheval sur l'aplat (DEC-19). -->
@@ -141,18 +146,29 @@
   <div class="tete tete-cheval" style="--bande: 150px">
     {@render barre()}
     <p class="consigne">Visez le code-barres, au dos du livre.</p>
-    {#if attente}<div class="viseur viseur-attente"><p role="status">{attente}</p></div>{:else}<Scanner lu={chercher} />{/if}
+    {#if attente}<div class="viseur viseur-attente"><p><span class="roue" aria-hidden="true"></span>{attente}</p></div>{:else}<Scanner lu={chercher} />{/if}
   </div>
   <form class="champs" onsubmit={chercherSaisie}>
     <p class="champ">
       <label for="isbn">Ou tapez l'ISBN</label>
-      <input id="isbn" bind:value={saisieIsbn} inputmode="numeric" autocomplete="off" aria-describedby="aide-isbn" required />
+      <input
+        id="isbn" bind:value={saisieIsbn} inputmode="numeric" autocomplete="off" required
+        aria-invalid={erreurIsbn ? "true" : undefined}
+        aria-describedby={erreurIsbn ? "erreur-isbn aide-isbn" : "aide-isbn"}
+        oninput={() => (erreurIsbn = "")}
+      />
+      {#if erreurIsbn}
+        <span id="erreur-isbn" class="erreur-champ" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+          {erreurIsbn}
+        </span>
+      {/if}
       <span id="aide-isbn" class="aide">Les 10 ou 13 chiffres sous le code-barres.</span>
     </p>
-    {#if erreur}<p class="etat erreur" role="alert">{erreur}</p>{/if}
+    {#if erreur}<Alerte message={erreur} />{/if}
     <button type="submit" class="btn-secondaire" disabled={!!attente}>Chercher le livre</button>
   </form>
-  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
+  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = erreurIsbn = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
   <!-- Le livre trouvé, à confirmer (RM-04) : la tête de la fiche en édition. -->
   <form onsubmit={ajouter}>
@@ -195,12 +211,14 @@
         <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
       </p>
       {#if proposition.isbn}<p class="isbn">ISBN {proposition.isbn}</p>{/if}
-      {#if doublon}<p class="doublon" role="status">{doublon}</p>{/if}
+      {#if doublon}<p class="note" role="status">{doublon}</p>{/if}
       {@render etats()}
     </div>
 
     <div class="pied">
-      <button type="submit" class="btn-principal" disabled={!!attente}>{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}</button>
+      <button type="submit" class="btn-principal" disabled={!!attente}>
+        {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}{/if}
+      </button>
     </div>
   </form>
 {/if}
@@ -210,11 +228,8 @@
   .consigne { margin: 0 0 16px; color: var(--color-ink-2); }
   .identite .consigne { margin: 0; padding-bottom: 2px; font-size: 0.9375rem; }
   .viseur-attente { display: grid; place-items: center; }
-  .viseur-attente p { margin: 0; color: var(--color-paper); }
+  .viseur-attente p { display: flex; gap: 10px; align-items: center; margin: 0; color: var(--color-paper); }
   .suite { margin: 16px 0 0; text-align: center; }
-  .etat { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
-  .erreur { color: var(--color-ink); }
+  .alerte-ecran { margin-top: 16px; }
   .isbn { margin: 0; color: var(--color-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-  /* Le doublon (RM-01) : dit en toutes lettres, sur un filet, jamais par la seule couleur. */
-  .doublon { margin: 0; padding: 12px 14px; border-left: 3px solid var(--color-ink); background: var(--color-paper-2); color: var(--color-ink); }
 </style>

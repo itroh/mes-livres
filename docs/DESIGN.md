@@ -33,7 +33,8 @@ Toutes passent par ces jetons CSS, déclarés dans `src/app.css` ; aucune couleu
 | `--color-accent` | `oklch(50% 0.095 188)` | le focus clavier, le survol d'un lien |
 | `--color-accent-soft` / `--color-accent-soft-ink` | `oklch(93% 0.05 190)` / `oklch(27% 0.045 190)` | la pastille du prêt |
 | `--color-aplat` | `oklch(94.5% 0.013 250)` | l'aplat de la tête de fiche (DEC-18), seul grand aplat de l'appli |
-| `--color-danger` | `oklch(50% 0.18 28)` | ce qui efface, et rien d'autre : la corbeille, « Supprimer définitivement » (6,5:1 sur le blanc) |
+| `--color-danger` | `oklch(50% 0.18 28)` | ce qui efface et ce qui a échoué : la corbeille, « Supprimer définitivement », les erreurs (6,5:1 sur le blanc, DEC-21) |
+| `--color-danger-soft` | `oklch(96% 0.02 28)` | le fond d'un encadré d'erreur |
 | `--color-field-border` | `oklch(64% 0 0)` | le bord d'un champ de saisie (3,3:1 sur le blanc) |
 
 Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans teinte : c'est voulu.
@@ -69,7 +70,6 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Pastille du prêt :** « Prêté à Camille », fond `--color-accent-soft`. Le texte porte l'information, pas la couleur.
 - **Bouton secondaire** (`.btn-secondaire`) : contour noir de 1,5 px, fond blanc, 48 px de haut, toute la largeur. Pour une action en second quand l'écran a déjà son bouton principal (« Chercher le livre », à côté du scan).
 - **Viseur** (`.viseur`) : l'image de la caméra, rayon de 12 px, `--shadow-cover`, à cheval sur l'aplat comme une couverture ; 240 px de haut pour le code-barres, 340 px pour une couverture.
-- **Doublon signalé** (RM-01) : la phrase en toutes lettres, sur fond `--color-paper-2`, avec un filet noir de 3 px à gauche ; le bouton principal devient « Ajouter quand même ».
 - **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.
 - **Recherche et tri :** un champ « Titre ou auteur » avec une loupe, et une liste déroulante « Par titre / Par auteur / Par date d'ajout », sur une ligne.
 - **Écran vide :** « Votre bibliothèque est vide. », une phrase, le bouton « Scanner mon premier livre », un lien « Mon livre n'a pas de code-barres ».
@@ -79,7 +79,11 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut sur fond blanc, bord `--color-field-border`, rayon de 10 px ; jamais de fond gris, qui se lit comme désactivé (DEC-18).
 - **Connexion** (DEC-19) : l'aplat porte « Mes livres » (700, 40 px) et la promesse ; dessous, « Se connecter » ou « Créer un compte », les champs, le bouton principal, puis le lien qui bascule de l'un à l'autre.
 - **Icône de l'appli** (DEC-20, provisoire) : un signet noir sur l'aplat, `public/icone.svg`.
-- **À dessiner :** l'attente (chargement), l'erreur.
+- **Attente** (DEC-21) : une liste qui se charge montre quatre lignes fantômes (`.fantome`, qui pulsent, immobiles si le téléphone demande moins d'animations) ; une action en cours, la roue (`.roue`) et le mot dans son bouton, qui reste lisible (opacité de 85 %).
+- **Erreur d'écran** (`src/Alerte.svelte`) : fond `--color-danger-soft`, filet rouge de 3 px à gauche, pictogramme rouge, la première phrase (ce qui s'est passé) en 600, la suite (le conseil) en texte courant, « Réessayer » en bouton secondaire quand on peut réessayer.
+- **Erreur de champ** : le bord du champ en rouge (2 px, `aria-invalid`), et sous lui la phrase en rouge, en 600 à 14 px, avec le pictogramme, reliée au champ par `aria-describedby`.
+- **Note** (`.note`) : pour une information à ne pas manquer, comme un doublon ou un e-mail envoyé ; fond `--color-paper-2`, filet noir de 3 px à gauche.
+- **Doublon signalé** (RM-01) : une note ; le bouton principal devient « Ajouter quand même ».
 
 ## Accessibilité
 

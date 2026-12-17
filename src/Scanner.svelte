@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+  import Alerte from "./Alerte.svelte";
   import { isbn13 } from "./lib/fiche.ts";
 
   let { lu }: { lu: (isbn: string) => void } = $props();
@@ -63,12 +64,8 @@
 </script>
 
 {#if erreur}
-  <p class="erreur" role="alert">{erreur}</p>
+  <Alerte message={erreur} />
 {:else}
   <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
   <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
 {/if}
-
-<style>
-  .erreur { margin: 0; padding: 16px; border-radius: 12px; background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-cover); }
-</style>

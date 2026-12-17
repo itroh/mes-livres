@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Alerte from "./Alerte.svelte";
   // DEC-12 : la couverture se cadre dans la vue caméra, et l'image du moment part à la lecture quand on touche le bouton.
   // image : le JPEG en base64 ; largeur et hauteur servent à situer les coins de la couverture (DEC-14).
   let { lire, occupe }: { lire: (image: string, largeur: number, hauteur: number) => void; occupe: boolean } = $props();
@@ -60,15 +61,19 @@
 
 <div class="couverture-camera">
   {#if erreur}
-    <p class="erreur" role="alert">{erreur}</p>
+    <Alerte message={erreur} />
     <!-- Sans caméra en direct, l'appareil photo du téléphone prend le relais. -->
     <input id="photo-couverture" class="lecteur" type="file" accept="image/*" capture="environment" onchange={lireFichier} disabled={occupe} />
-    <label for="photo-couverture" class="btn-principal">Photographier la couverture</label>
+    <label for="photo-couverture" class="btn-principal">
+      {#if occupe}<span class="roue" aria-hidden="true"></span>Lecture de la couverture…{:else}Photographier la couverture{/if}
+    </label>
   {:else}
     <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
     <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
     <p class="consigne">Cadrez la couverture en entier, puis touchez « Lire la couverture ».</p>
-    <button type="button" class="btn-principal" onclick={lireImage} disabled={!prete || occupe}>Lire la couverture</button>
+    <button type="button" class="btn-principal" onclick={lireImage} disabled={!prete || occupe}>
+      {#if occupe}<span class="roue" aria-hidden="true"></span>Lecture de la couverture…{:else}Lire la couverture{/if}
+    </button>
   {/if}
 </div>
 
@@ -77,7 +82,6 @@
   /* Une couverture est plus haute que large : le viseur aussi. */
   .viseur { height: 340px; object-fit: contain; }
   .consigne { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
-  .erreur { margin: 0; color: var(--color-ink); }
   label.btn-principal { cursor: pointer; }
   input:focus-visible + label { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 </style>

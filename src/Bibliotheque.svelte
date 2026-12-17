@@ -2,6 +2,7 @@
   import { base, type Livre } from "./lib/base.ts";
   import Ajout from "./Ajout.svelte";
   import FicheLivre from "./FicheLivre.svelte";
+  import Alerte from "./Alerte.svelte";
 
   let { email }: { email: string } = $props();
 
@@ -75,7 +76,10 @@
   </dialog>
 
   {#await chargement}
-    <p class="etat" role="status">Chargement de votre bibliothèque…</p>
+    <div role="status">
+      <span class="lecteur">Chargement de votre bibliothèque…</span>
+      {#each [1, 2, 3, 4] as n (n)}<div class="fantome" aria-hidden="true"></div>{/each}
+    </div>
   {:then livres}
     {#if livres.length === 0}
       <section class="vide">
@@ -126,7 +130,9 @@
       </div>
     {/if}
   {:catch}
-    <p class="etat" role="alert">Votre bibliothèque n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.</p>
+    <div class="erreur">
+      <Alerte message="Votre bibliothèque n'a pas pu être chargée. Vérifiez votre connexion." reessayer={() => (chargement = charger())} />
+    </div>
   {/await}
 {/if}
 
@@ -140,7 +146,7 @@
   }
   .nombre { margin: 6px 0 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .adresse { color: var(--color-ink); overflow-wrap: anywhere; }
-  .etat { margin: 16px 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .erreur { padding-top: 20px; }
 
   .livres { margin: 0; padding: 0; list-style: none; }
   .livres li { border-bottom: 1px solid var(--color-rule); }

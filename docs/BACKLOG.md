@@ -6,7 +6,7 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête, l'ajout d'un livre, le livre trouvé à confirmer (faits) et la connexion (faite, à valider sur le téléphone) ; l'icône, provisoire (DEC-20, à vérifier : l'appli s'installe sur le téléphone) ; reste à dessiner l'attente et l'erreur. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
+- (à choisir dans Next, avec Hortense)
 
 ## Next
 

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : l'attente et les erreurs</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  :root { --color-danger-soft: oklch(96% 0.02 28); }
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .planche { display: flex; gap: 20px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; font: 600 15px/1.2 var(--font); color: var(--color-ink); max-width: 330px; }
+  .legende small { display: block; font-weight: 400; color: var(--color-muted); margin-top: 2px; }
+  .ecran { position: relative; width: 330px; height: 700px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 24px; padding: 0 20px; }
+  h1 { margin: 0; color: var(--color-ink); font: 700 30px/1.05 var(--font); letter-spacing: -0.04em; }
+  .sous { margin: 6px 0 0; color: var(--color-muted); font-size: 15px; min-height: 22px; }
+  .compte { width: 24px; height: 24px; }
+
+  /* L'attente d'une liste : des lignes fantômes à la forme des vraies. */
+  .fantome { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--color-rule); }
+  .fantome .c { width: 48px; height: 72px; border-radius: var(--radius-cover); background: var(--color-paper-3); }
+  .fantome .l { height: 12px; border-radius: 6px; background: var(--color-paper-3); margin-top: 4px; }
+  .fantome .l + .l { width: 55%; margin-top: 10px; }
+  .fantome { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+
+  /* L'attente d'une action : dans le bouton, avec une roue. */
+  .roue { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: tour .8s linear infinite; }
+  @keyframes tour { to { transform: rotate(1turn); } }
+  .btn-principal.attend { opacity: 0.85; cursor: progress; }
+
+  /* Le message d'erreur : pictogramme, phrase en gras, conseil, action. */
+  .alerte { display: grid; grid-template-columns: 24px 1fr; gap: 4px 10px; padding: 14px 14px 14px 12px; border-radius: var(--radius-control); }
+  .alerte svg { width: 22px; height: 22px; margin-top: 1px; }
+  .alerte p { margin: 0; grid-column: 2; }
+  .alerte .quoi { color: var(--color-ink); font-weight: 600; grid-column: 2; grid-row: 1; }
+  .alerte svg { grid-column: 1; grid-row: 1; }
+  .alerte .btn-secondaire { grid-column: 2; margin-top: 8px; min-height: 44px; }
+  .neutre { background: var(--color-paper-2); border-left: 3px solid var(--color-ink); }
+  .neutre svg { color: var(--color-ink); }
+  .rouge { background: var(--color-danger-soft); border-left: 3px solid var(--color-danger); }
+  .rouge svg { color: var(--color-danger); }
+
+  /* L'erreur d'un champ : le bord, le pictogramme et la phrase sous le champ. */
+  .champ .input { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); color: var(--color-ink); }
+  .champ.faux .input { border: 2px solid var(--color-danger); }
+  .champ .msg { display: flex; gap: 6px; align-items: flex-start; color: var(--color-danger); font-size: 14px; font-weight: 600; }
+  .champ .msg svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+
+  .pied { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+  .couv { width: 128px; height: 192px; border-radius: var(--radius-cover); background: oklch(42% 0.08 250); box-shadow: var(--shadow-cover); flex: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="alerte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="compte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="planche">
+  <div>
+    <p class="legende">1. La liste se charge<small>Des lignes fantômes, à la forme des vraies.</small></p>
+    <div class="ecran">
+      <div class="tete"><div class="barre"><span></span><span class="picto"><svg class="compte"><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="sous"></p></div>
+      <div class="fantome"><span class="c"></span><div><div class="l"></div><div class="l"></div></div></div>
+      <div class="fantome"><span class="c"></span><div><div class="l"></div><div class="l"></div></div></div>
+      <div class="fantome"><span class="c"></span><div><div class="l"></div><div class="l"></div></div></div>
+      <div class="fantome"><span class="c"></span><div><div class="l"></div><div class="l"></div></div></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">2A. Erreur, version neutre<small>Noir et gris, le rouge reste à ce qui efface.</small></p>
+    <div class="ecran">
+      <div class="tete"><div class="barre"><span></span><span class="picto"><svg class="compte"><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="sous"></p></div>
+      <div style="padding-top:20px">
+        <div class="alerte neutre" role="alert">
+          <svg><use href="#alerte"/></svg>
+          <p class="quoi">Votre bibliothèque n'a pas pu être chargée.</p>
+          <p>Vérifiez votre connexion.</p>
+          <span class="btn-secondaire">Réessayer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">2B. Erreur, version rouge<small>Le rouge signale aussi ce qui a échoué.</small></p>
+    <div class="ecran">
+      <div class="tete"><div class="barre"><span></span><span class="picto"><svg class="compte"><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="sous"></p></div>
+      <div style="padding-top:20px">
+        <div class="alerte rouge" role="alert">
+          <svg><use href="#alerte"/></svg>
+          <p class="quoi">Votre bibliothèque n'a pas pu être chargée.</p>
+          <p>Vérifiez votre connexion.</p>
+          <span class="btn-secondaire">Réessayer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">3. Une action en cours<small>Dans le bouton : la roue et le mot.</small></p>
+    <div class="ecran">
+      <div class="tete tete-cheval">
+        <div class="barre"><span class="titre-ecran">Modifier le livre</span><span class="picto"><svg><use href="#croix"/></svg></span></div>
+        <div class="identite"><span class="couv"></span></div>
+      </div>
+      <div class="champs">
+        <p class="champ"><label>Titre</label><span class="input">Les Bienveillantes</span></p>
+        <p class="champ"><label>Auteur</label><span class="input">Jonathan Littell</span></p>
+      </div>
+      <div class="pied"><span class="btn-principal attend"><span class="roue"></span>Enregistrement…</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">4. Une erreur de champ<small>Sous le champ en cause, avec le bord.</small></p>
+    <div class="ecran">
+      <div class="tete tete-cheval" style="--bande: 150px">
+        <div class="barre"><span class="titre-ecran">Ajouter un livre</span><span class="picto"><svg><use href="#croix"/></svg></span></div>
+        <p style="margin:0 0 16px">Visez le code-barres, au dos du livre.</p>
+        <div class="viseur" style="height:200px"></div>
+      </div>
+      <div class="champs">
+        <p class="champ faux"><label>Ou tapez l'ISBN</label><span class="input">978207078</span>
+          <span class="msg"><svg><use href="#alerte"/></svg>Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.</span></p>
+        <span class="btn-secondaire">Chercher le livre</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
