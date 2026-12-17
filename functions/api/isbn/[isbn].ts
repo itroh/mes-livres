@@ -4,10 +4,10 @@
 import { verifierSession, type EnvSupabase } from "../../../src/lib/session-serveur.ts";
 import { isbn13, chercherFiche, type Fiche } from "../../../src/lib/fiche.ts";
 
-type Contexte = { request: Request; params: Record<string, string | string[]>; env: EnvSupabase };
+type Contexte = { request: Request; params: Record<string, string | string[]>; env: EnvSupabase; waitUntil: (p: Promise<unknown>) => void };
 type EnCache = Pick<Fiche, "fiche" | "sources">;
 
-export async function onRequestGet({ request, params, env }: Contexte): Promise<Response> {
+export async function onRequestGet({ request, params, env, waitUntil }: Contexte): Promise<Response> {
   const isbn = isbn13(String(params.isbn));
   if (!isbn) return Response.json({ erreur: "isbn_invalide" }, { status: 400 });
 
@@ -33,7 +33,7 @@ export async function onRequestGet({ request, params, env }: Contexte): Promise<
   noter("sources");
   for (const [source, ms] of Object.entries(durees)) temps.push(`${source};dur=${ms}`);
   // Une source en panne : on rend la fiche sans la garder, pour ne pas figer une fiche incomplète.
-  if (trouve && complet) await base.from("fiches_isbn").upsert({ isbn, fiche: { fiche, sources } satisfies EnCache });
-  noter("ecriture-cache");
+  // waitUntil : la fiche part tout de suite, le cache s'écrit après la réponse.
+  if (trouve && complet) waitUntil(Promise.resolve(base.from("fiches_isbn").upsert({ isbn, fiche: { fiche, sources } satisfies EnCache })));
   return repondre({ isbn, trouve, fiche, sources });
 }
