@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-13 · 2026-12-17 · L'image d'un livre lu sur sa couverture vient des catalogues
+
+- **Décision :** après la lecture de la couverture (DEC-12), on cherche le livre à la BnF avec le titre (sans ce qui suit « : »), le nom du premier auteur et l'éditeur lus, l'éditeur étant cherché dans toute la notice (« folio » est une collection). On prend le premier des cinq premiers résultats qui a une image : celle de la BnF, sinon celle d'Open Library pour le même ISBN. Son URL est la couverture de la fiche, avec sa source (`bnf` ou `openlibrary`). Sans résultat en 8 secondes, la fiche s'ouvre sans image. La photo prise reste effacée.
+- **Pourquoi :** Hortense a choisi les catalogues plutôt que de garder sa photo ou de faire une recherche d'image inversée (payante, américaine, sans droit clair sur les images). Chercher aussi l'éditeur rapproche de la bonne édition. Sur ses 10 couvertures, 8 images trouvées : 3 à la BnF, 5 à Open Library par l'ISBN de la notice BnF ; la BnF n'a souvent pas d'image pour les éditions anciennes. Séparer le sous-titre dans la lecture a été essayé puis écarté : l'IA a pris un nom d'auteur pour le titre, et « roman » ou « Texte intégral » pour des sous-titres.
+- **Conséquences :** `src/lib/fiche.ts` (`couvertureParTexte`), `functions/api/couverture.ts`, `PRODUCT.md` (US-06, hors périmètre), `BACKLOG.md`. L'image peut être celle d'une autre édition : on la voit avant de confirmer, et la corriger viendra avec la fiche d'un livre.
+- **Source :** choix d'Hortense dans Claude Code, test sur ses 10 couvertures, 2026-12-17.
+
+---
+
 ### DEC-12 · 2026-12-17 · Un livre sans ISBN : la couverture lue par Claude Haiku
 
 - **Décision :** pour un livre sans ISBN, l'appli propose d'abord de lire sa couverture : on la cadre dans la vue caméra, et l'image du moment part à la lecture quand on touche « Lire la couverture » (une photo par fichier en secours). Claude Haiku (`claude-haiku-5-5`) y lit le titre, l'auteur et l'éditeur, par une fonction serveur (`/api/couverture`) ; la clé reste un secret Cloudflare. On garde seulement ce qui est lu : un champ illisible reste vide, et l'année n'est pas cherchée. Ces champs ont la source `ia` (RM-08). La photo est réduite sur le téléphone, envoyée à l'IA, puis gardée nulle part. La saisie sans photo reste possible.

@@ -7,7 +7,7 @@ export const CONSIGNE_COUVERTURE = `Tu lis la photo de la couverture d'un livre.
 Rends le titre, l'auteur et l'éditeur tels qu'ils sont écrits sur la couverture.
 - Plusieurs auteurs : sépare-les par une virgule.
 - Un champ que tu ne lis pas avec certitude reste une chaîne vide. N'invente rien, ne complète pas de mémoire.
-- Si la photo ne montre pas une couverture de livre, rends trois chaînes vides.`;
+- Si la photo ne montre pas une couverture de livre, rends des chaînes vides.`;
 
 export const SCHEMA_COUVERTURE = {
   type: "object",
@@ -16,15 +16,15 @@ export const SCHEMA_COUVERTURE = {
   additionalProperties: false,
 } as const;
 
+const propre = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, 300) : "");
+
 /** Ce que l'IA a rendu, réduit aux champs lus : chaînes nettoyées, vides retirées, longueur bornée. */
 export function nettoyerLecture(brut: unknown): Notice {
-  const notice: Notice = {};
-  if (!brut || typeof brut !== "object") return notice;
+  const fiche: Notice = {};
+  if (!brut || typeof brut !== "object") return fiche;
   for (const champ of ["titre", "auteur", "editeur"] as const) {
-    const valeur = (brut as Record<string, unknown>)[champ];
-    if (typeof valeur !== "string") continue;
-    const propre = valeur.replace(/\s+/g, " ").trim().slice(0, 300);
-    if (propre) notice[champ] = propre;
+    const valeur = propre((brut as Record<string, unknown>)[champ]);
+    if (valeur) fiche[champ] = valeur;
   }
-  return notice;
+  return fiche;
 }

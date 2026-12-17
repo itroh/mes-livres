@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isbn13, lireUnimarc, choisirNotice, cascade, openLibrary } from "./fiche.ts";
+import { isbn13, lireUnimarc, choisirNotice, cascade, openLibrary, requeteParTexte, isbnsDesNotices } from "./fiche.ts";
 
 const sf = (c: string, v: string) => `<mxc:subfield code="${c}">${v}</mxc:subfield>`;
 const df = (tag: string, ...s: string[]) => `<mxc:datafield tag="${tag}" ind1=" " ind2=" ">${s.join("")}</mxc:datafield>`;
@@ -64,4 +64,18 @@ test("openLibrary : lit la réponse, et une panne devient une erreur, pas un « 
   const r = await openLibrary("9780141354965", panne);
   assert.equal(r.notice, null);
   assert.match(r.erreur ?? "", /503/);
+});
+
+test("requeteParTexte (DEC-13) : titre sans sous-titre, nom du premier auteur, éditeur cherché partout", () => {
+  assert.equal(
+    requeteParTexte({ titre: "Toxic Data : Comment les réseaux", auteur: "David Chavalarias, Autre Nom", editeur: "Champs actuel" }),
+    'bib.title all "Toxic Data" and bib.author all "Chavalarias" and bib.anywhere all "Champs actuel"',
+  );
+  assert.equal(requeteParTexte({ titre: 'J\'aurais "adoré"...', auteur: "" }), 'bib.title all "J\'aurais adoré"');
+  assert.equal(requeteParTexte({ auteur: "Zweig" }), null);
+});
+
+test("isbnsDesNotices : dans l'ordre, en 13 chiffres, sans les clés fausses", () => {
+  const xml = record(df("010", sf("a", "2-07-036004-0"))) + record(df("010", sf("a", "2-213-02710-4"))) + record(df("010", sf("a", "978-2-7578-3204-2")));
+  assert.deepEqual(isbnsDesNotices(xml), ["9782070360048", "9782757832042"]);
 });

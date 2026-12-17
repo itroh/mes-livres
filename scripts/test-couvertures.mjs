@@ -6,6 +6,7 @@ import { createWorker } from 'tesseract.js';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from '../src/lib/couverture.ts';
+import { couvertureParTexte, requeteParTexte } from '../src/lib/fiche.ts';
 
 const dossier = process.argv[2] ?? 'test-ocr/couvertures';
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -59,9 +60,12 @@ for (const photo of photos) {
     noteIa = `${r.usage.input_tokens} jetons en entrée, ${r.usage.output_tokens} en sortie, ${cout.toFixed(4)} $`;
   }
 
+  // DEC-13 : l'image du catalogue que l'appli proposerait, cherchée avec ce qui a été lu.
+  const image = lu ? await couvertureParTexte(lu) : undefined;
   sortie.push(`## ${photo}`, '',
     '| Champ | OCR (le plus grand texte) | Claude Haiku | OCR juste ? | Haiku juste ? |', '|---|---|---|---|---|',
     ...['titre', 'auteur', 'editeur'].map((c) => `| ${c} | ${cellule(devine[c])} | ${cellule(lu?.[c])} |  |  |`), '',
+    `Image du catalogue : ${image ? `![](${image.url}) (${image.source})` : 'aucune'}. Recherche : \`${lu ? requeteParTexte(lu) : '—'}\`. Bonne édition ? `, '',
     `Durées : OCR ${(dureeOcr / 1000).toFixed(1)} s (sur ce PC, plus lent sur un téléphone), Haiku ${(dureeIa / 1000).toFixed(1)} s. Haiku : ${noteIa}.`, '',
     '<details><summary>Tout le texte lu par l\'OCR (hauteur en pixels, confiance)</summary>', '',
     ...lignes.map((l) => `- ${l.texte} (${l.hauteur} px, ${l.confiance} %)`), '', '</details>', '');

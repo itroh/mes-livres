@@ -77,20 +77,75 @@ export function choisirNotice(xml: string): Notice | null {
   return notices.reduce<Notice | null>((garde, n) => (!garde || rang(n) < rang(garde) ? n : garde), null);
 }
 
+const sru = (requete: string) =>
+  `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=5&query=${encodeURIComponent(requete)}`;
+
+/** L'image de couverture de la BnF pour cet ISBN, ou undefined. */
+async function couvertureBnf(isbn: string, f: typeof fetch): Promise<string | undefined> {
+  // Un livre sans couverture renvoie une erreur 500 : ce n'est pas une panne (doc du Service Couvertures).
+  const url = `https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`;
+  const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
+  return rep?.ok && rep.headers.get("content-type")?.startsWith("image/") ? url : undefined;
+}
+
 export async function bnf(isbn: string, f: typeof fetch = fetch): Promise<Reponse> {
   try {
-    const q = encodeURIComponent(`bib.fuzzyISBN all "${isbn}"`);
-    const xml = await (await lire(`https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=5&query=${q}`, f)).text();
+    const xml = await (await lire(sru(`bib.fuzzyISBN all "${isbn}"`), f)).text();
     const notice = choisirNotice(xml);
-    if (notice) {
-      // Un livre sans couverture renvoie une erreur 500 : ce n'est pas une panne (doc du Service Couvertures).
-      const url = `https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`;
-      const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
-      if (rep?.ok && rep.headers.get("content-type")?.startsWith("image/")) notice.couverture = url;
-    }
+    const couverture = notice && (await couvertureBnf(isbn, f));
+    if (couverture) notice.couverture = couverture;
     return { notice };
   } catch (e) {
     return { notice: null, erreur: String(e) };
+  }
+}
+
+// --- Couverture d'un livre sans ISBN (DEC-13) ---
+
+// Les mots seuls : les guillemets, deux-points et points de suspension casseraient la requête SRU.
+const mots = (t = "") => t.replace(/[^\p{L}\p{N}'’ -]+/gu, " ").replace(/\s+/g, " ").trim();
+
+/** La requête BnF par titre, auteur et éditeur lus : le titre sans sous-titre, le nom de famille du premier auteur,
+ * l'éditeur cherché partout (« folio » est une collection, pas un éditeur). null sans titre. */
+export function requeteParTexte(lu: Notice): string | null {
+  const titre = mots(lu.titre?.split(/ : |\.\.\.|…/)[0]);
+  if (!titre) return null;
+  const criteres = [`bib.title all "${titre}"`];
+  const nom = mots(lu.auteur?.split(",")[0]).split(" ").at(-1);
+  if (nom) criteres.push(`bib.author all "${nom}"`);
+  const editeur = mots(lu.editeur);
+  if (editeur) criteres.push(`bib.anywhere all "${editeur}"`);
+  return criteres.join(" and ");
+}
+
+/** Les ISBN des notices, dans l'ordre de la réponse ; ceux dont la clé est fausse sont écartés. */
+export function isbnsDesNotices(xml: string): string[] {
+  return xml.split("<srw:record>").slice(1).flatMap((notice) => {
+    const isbn = notice.match(/<mxc:datafield tag="010"[^>]*>[\s\S]*?<mxc:subfield code="a">([^<]+)</)?.[1];
+    const propre = isbn && isbn13(isbn);
+    return propre ? [propre] : [];
+  });
+}
+
+/** L'image d'Open Library pour cet ISBN, ou undefined (default=false : 404 plutôt qu'une image vide). */
+async function couvertureOpenLibrary(isbn: string, f: typeof fetch): Promise<string | undefined> {
+  const url = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+  const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
+  return rep?.ok && rep.headers.get("content-type")?.startsWith("image/") ? url : undefined;
+}
+
+/** DEC-13 : la couverture du premier livre de la BnF qui correspond au titre, à l'auteur et à l'éditeur lus, ou undefined.
+ * L'image vient de la BnF, sinon d'Open Library pour le même ISBN. Ce peut être une autre édition que celle qu'on tient :
+ * l'utilisateur la voit avant de confirmer. */
+export async function couvertureParTexte(lu: Notice, f: typeof fetch = fetch): Promise<{ url: string; source: Source } | undefined> {
+  const requete = requeteParTexte(lu);
+  if (!requete) return;
+  const xml = await lire(sru(requete), f).then((r) => r.text()).catch(() => "");
+  for (const isbn of isbnsDesNotices(xml).slice(0, 5)) {
+    const bnfUrl = await couvertureBnf(isbn, f);
+    if (bnfUrl) return { url: bnfUrl, source: "bnf" };
+    const olUrl = await couvertureOpenLibrary(isbn, f);
+    if (olUrl) return { url: olUrl, source: "openlibrary" };
   }
 }
 

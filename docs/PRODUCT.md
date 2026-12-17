@@ -89,7 +89,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : à la confirmation, un doublon (RM-01) est signalé, avec l'année de l'édition qu'on possède déjà quand elle diffère. On peut toujours ajouter le livre.
 
 **US-06 · Ajouter un livre sans ISBN connu.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux ajouter un livre dont l'ISBN est introuvable ou absent, pour qu'il entre quand même dans ma collection.
-- Critères d'acceptation : sans ISBN, on photographie d'abord la couverture ; le titre, l'auteur et l'éditeur qu'on y lit remplissent la fiche, avec la source `ia` (DEC-12). Ce qui n'est pas lu reste vide. On peut aussi tout saisir à la main : la source est alors `manuel` (RM-08). La photo n'est gardée nulle part.
+- Critères d'acceptation : sans ISBN, on photographie d'abord la couverture ; le titre, l'auteur et l'éditeur qu'on y lit remplissent la fiche, avec la source `ia` (DEC-12). Ce qui n'est pas lu reste vide. Une image de couverture est cherchée dans les catalogues avec ce qui a été lu (DEC-13). On peut aussi tout saisir à la main : la source est alors `manuel` (RM-08). La photo n'est gardée nulle part.
 
 ### Bloc 2 : gérer sa liste
 
@@ -129,7 +129,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 
 Pour la V1 :
 - l'ajout en masse par la photo d'une étagère : c'est la V2 ([`EXPLORATION.md`](EXPLORATION.md)) ;
-- la recherche dans les catalogues d'un livre lu sur sa couverture, pour compléter l'année : prévue pour plus tard (DEC-12) ;
+- la recherche dans les catalogues d'un livre lu sur sa couverture, pour compléter l'année ou l'éditeur : prévue pour plus tard (DEC-12, DEC-13 n'y prend que l'image) ;
 - l'état du livre (neuf, bon, abîmé) : prévu pour plus tard ;
 - l'inventaire d'objets autres que les livres : c'était l'idée de départ, mise de côté (DEC-01) ;
 - les notes, critiques et fonctions sociales : c'est le terrain de Babelio ;

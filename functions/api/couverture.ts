@@ -4,7 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { verifierSession, type EnvSupabase } from "../../src/lib/session-serveur.ts";
 import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from "../../src/lib/couverture.ts";
-import type { Source } from "../../src/lib/fiche.ts";
+import { couvertureParTexte, type Source } from "../../src/lib/fiche.ts";
 
 type Contexte = { request: Request; env: EnvSupabase & { ANTHROPIC_API_KEY: string } };
 
@@ -45,6 +45,13 @@ export async function onRequestPost({ request, env }: Contexte): Promise<Respons
     const fiche = nettoyerLecture(brut);
     const sources: Partial<Record<keyof typeof fiche, Source>> = {};
     for (const champ of Object.keys(fiche) as (keyof typeof fiche)[]) sources[champ] = "ia";
+    // DEC-13 : une image de couverture du catalogue, cherchée avec ce qui a été lu ; sans elle, la fiche reste sans image.
+    // 8 s au plus : passé ce délai, la fiche s'ouvre sans image plutôt que de faire attendre.
+    const imageCatalogue = await Promise.race([couvertureParTexte(fiche), new Promise<undefined>((fin) => setTimeout(fin, 8000))]);
+    if (imageCatalogue) {
+      fiche.couverture = imageCatalogue.url;
+      sources.couverture = imageCatalogue.source;
+    }
     return Response.json({ trouve: !!fiche.titre, fiche, sources });
   } catch (e) {
     if (e instanceof Anthropic.BadRequestError) return Response.json({ erreur: "image_invalide" }, { status: 400 });
