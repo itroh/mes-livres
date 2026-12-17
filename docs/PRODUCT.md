@@ -2,7 +2,7 @@
 
 Ce fichier dit pourquoi le produit existe, pour qui, et ce qu'il fait ou ne fait pas. Un changement de cible, de promesse, de périmètre ou de voix passe d'abord par une entrée de [`DECISION.md`](DECISION.md).
 
-Contexte : « Mes livres » est un nom provisoire. Le projet sert d'exploration et de portfolio à Hortense : il porte sur le scan mobile et la maîtrise de l'IA.
+Contexte : « Mes livres » est un nom provisoire. Le projet sert d'exploration et de portfolio.
 
 ## Plateforme
 
@@ -70,7 +70,6 @@ Toute personne qui veut faire l'état des lieux des livres qu'elle a chez elle, 
 ## Objectifs
 
 - **Pour l'utilisateur :** inventorier sa bibliothèque sans taper les livres un par un. En V1, en scannant leur code-barres ; à terme, à partir de photos d'étagères.
-- **Pour Hortense :** progresser sur le scan mobile et sur la maîtrise de l'IA, et disposer d'un projet présentable dans un portfolio.
 
 ## KPI
 

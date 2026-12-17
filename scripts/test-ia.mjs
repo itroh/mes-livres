@@ -10,7 +10,7 @@ const MODELE = process.env.MODELE ?? 'claude-haiku-5-5';
 const PRIX = { 'claude-haiku-5-5': { entree: 0.1, sortie: 0.5 }, 'claude-sonnet-5-5': { entree: 2, sortie: 10 } }[MODELE];
 if (!PRIX) throw new Error(`Prix inconnu pour ${MODELE} : l'ajouter dans PRIX.`);
 
-// Copie de « La consigne testée » de PRODUCT.md : la garder identique.
+// Copie de « La consigne testée » de docs/PRODUCT.md : la garder identique.
 const CONSIGNE = `Tu inventories des livres à partir d'une photo d'étagère.
 Règles :
 - Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.

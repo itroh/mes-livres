@@ -4,16 +4,16 @@ Ce fichier est lu au début de chaque session. Il tient en moins de 200 lignes :
 
 ## Mes livres en bref
 
-Une PWA pour téléphone qui constitue la bibliothèque d'une personne. En V1, on scanne le code-barres de chaque livre ; à terme, on photographiera ses étagères et une IA reconnaîtra les livres (DEC-05). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio d'Hortense, et le nom est provisoire. Le détail est dans `PRODUCT.md`.
+Une PWA pour téléphone qui constitue la bibliothèque d'une personne. En V1, on scanne le code-barres de chaque livre ; à terme, on photographiera ses étagères et une IA reconnaîtra les livres (DEC-05). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio, et le nom est provisoire. Le détail est dans `docs/PRODUCT.md`.
 
 - **Hors V1 :** la photo d'étagère, le prêt, la photo de couverture, l'emplacement et l'état du livre, le tri et la recherche, les objets génériques, les notes et critiques.
-- **Ton :** le vouvoiement, des phrases courtes, de la réassurance (détail dans `PRODUCT.md`).
+- **Ton :** le vouvoiement, des phrases courtes, de la réassurance (détail dans `docs/PRODUCT.md`).
 
 ## Règles du produit
 
-- **Voix :** le vouvoiement. On dit « livre », jamais « ouvrage ». Le lexique est dans `PARCOURS.md`.
-- **Design :** couleurs, polices et composants viennent de `DESIGN.md`. Réutilise un composant existant avant d'en créer un ; n'invente ni couleur ni police. Tant que `DESIGN.md` ne les définit pas, passe par `/hallmark` et fais valider.
-- **Règles métier :** elles sont dans `PRODUCT.md` (RM-xx) ; le code les applique à un seul endroit (voir la carte du code).
+- **Voix :** le vouvoiement. On dit « livre », jamais « ouvrage ». Le lexique est dans `docs/PARCOURS.md`.
+- **Design :** couleurs, polices et composants viennent de `docs/DESIGN.md`. Réutilise un composant existant avant d'en créer un ; n'invente ni couleur ni police. Tant que `docs/DESIGN.md` ne les définit pas, passe par `/hallmark` et fais valider.
+- **Règles métier :** elles sont dans `docs/PRODUCT.md` (RM-xx) ; le code les applique à un seul endroit (voir la carte du code).
 - **Honnêteté :** une donnée inconnue s'affiche comme inconnue, jamais devinée. Un livre non identifié reste non identifié. Aucun chiffre, témoignage ou source inventé.
 - **Accessibilité :** WCAG 2.2 AA, contraste d'au moins 4,5:1, cibles tactiles d'au moins 44 px, jamais d'information portée par la seule couleur.
 - **Pas de saisie inutile :** on ne fait jamais taper ce qu'un scan ou une photo peut donner.
@@ -69,12 +69,12 @@ Chaque information est écrite à un seul endroit ; partout ailleurs, un lien y 
 
 | Fichier | Ce qu'il contient | À reprendre quand… |
 |---|---|---|
-| [`DECISION.md`](DECISION.md) | les choix tranchés et leurs raisons (DEC-xx) | un choix produit, design ou technique est fait ; on ajoute, on ne réécrit pas |
-| [`BACKLOG.md`](BACKLOG.md) | le backlog, le seul (Now, Next, Later) | une tâche avance, une piste apparaît ; une tâche terminée quitte la liste |
-| [`PRODUCT.md`](PRODUCT.md) | problème, cibles, objectifs, KPI, solution, user stories, règles métier, hors périmètre, marque, principes | la cible, la promesse, une règle métier, le périmètre ou la voix changent ; une hypothèse est confirmée ou écartée |
-| [`PARCOURS.md`](PARCOURS.md) | promesse d'écran, règles UX, étapes, écrans, lexique | une étape ou un écran change, un mot entre au lexique |
-| [`DESIGN.md`](DESIGN.md) | couleurs, polices, composants, accessibilité | une couleur, une police ou un composant change |
+| [`docs/DECISION.md`](docs/DECISION.md) | les choix tranchés et leurs raisons (DEC-xx) | un choix produit, design ou technique est fait ; on ajoute, on ne réécrit pas |
+| [`docs/BACKLOG.md`](docs/BACKLOG.md) | le backlog, le seul (Now, Next, Later) | une tâche avance, une piste apparaît ; une tâche terminée quitte la liste |
+| [`docs/PRODUCT.md`](docs/PRODUCT.md) | problème, cibles, objectifs, KPI, solution, user stories, règles métier, hors périmètre, marque, principes | la cible, la promesse, une règle métier, le périmètre ou la voix changent ; une hypothèse est confirmée ou écartée |
+| [`docs/PARCOURS.md`](docs/PARCOURS.md) | promesse d'écran, règles UX, étapes, écrans, lexique | une étape ou un écran change, un mot entre au lexique |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | couleurs, polices, composants, accessibilité | une couleur, une police ou un composant change |
 | [`README.md`](README.md) | la présentation publique du dépôt | la promesse ou la façon de lancer le projet changent |
 | ce fichier | les règles, la stack, les commandes, la carte du code | une règle, une commande ou un dossier change |
 
-Une décision s'écrit d'abord dans `DECISION.md`, puis dans le fichier qu'elle touche. Rien ne correspond à ce que tu as fait ? Ne touche pas à la doc. Dans Claude Code, `.claude/hooks/doc-reminder.sh` te le rappelle quand du code a changé sans elle.
+Une décision s'écrit d'abord dans `docs/DECISION.md`, puis dans le fichier qu'elle touche. Rien ne correspond à ce que tu as fait ? Ne touche pas à la doc. Dans Claude Code, `.claude/hooks/doc-reminder.sh` te le rappelle quand du code a changé sans elle.

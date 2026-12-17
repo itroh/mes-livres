@@ -14,7 +14,8 @@ code_touche=non
 while IFS= read -r ligne; do
   fichier=${ligne:3}
   case "$fichier" in
-    *.md) case "$fichier" in */*) ;; *) exit 0 ;; esac ;;       # un .md à la racine : la doc suit déjà
+    docs/*) exit 0 ;;                                          # la doc rangée dans docs/ : la doc suit déjà
+    *.md) case "$fichier" in */*) ;; *) exit 0 ;; esac ;;       # un .md à la racine : idem
     .claude/*|.codex/*) ;;                                     # ni code ni doc
     *) code_touche=oui ;;
   esac
