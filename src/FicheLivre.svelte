@@ -133,7 +133,7 @@
 </script>
 
 {#snippet sansCouverture()}
-  <span class="couverture sans-couverture">
+  <span class="couv-tete couv-absente">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
     </svg>
@@ -162,7 +162,7 @@
       {:else}
         <div class="identite">
           {#if imageModifiee}
-            <img class="couverture" src={imageModifiee} alt="Couverture du livre" />
+            <img class="couv-tete" src={imageModifiee} alt="Couverture du livre" />
           {:else}
             {@render sansCouverture()}
           {/if}
@@ -213,7 +213,7 @@
       </div>
       <div class="identite">
         {#if courant.couverture && !sansImage}
-          <img class="couverture" src={courant.couverture} alt="" onerror={() => (sansImage = true)} />
+          <img class="couv-tete" src={courant.couverture} alt="" onerror={() => (sansImage = true)} />
         {:else}
           {@render sansCouverture()}
         {/if}
@@ -260,28 +260,17 @@
 <style>
   /* La tête (aplat, barre, pictogrammes) et la feuille de confirmation sont dans app.css (DEC-18). */
   .retour { display: inline-flex; align-items: center; gap: 4px; }
-  .retour :global(svg), .avec-picto :global(svg) { width: 20px; height: 20px; flex: none; }
+  .retour :global(svg) { width: 20px; height: 20px; flex: none; }
   .pictos { display: flex; gap: 4px; }
   .picto.danger { color: var(--color-danger); }
   .titre-ecran:focus, h2:focus { outline: none; }
 
-  .identite { display: flex; gap: 18px; align-items: flex-end; padding-top: 16px; }
   .texte { min-width: 0; padding-bottom: 2px; }
   h2 {
     margin: 0; color: var(--color-ink);
     font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; overflow-wrap: break-word;
   }
   .auteur { margin: 6px 0 0; font-size: 1.0625rem; overflow-wrap: break-word; }
-
-  .couverture {
-    display: block; flex: none; width: 128px; height: 192px; object-fit: cover;
-    border-radius: var(--radius-cover); background: var(--color-paper-3); box-shadow: var(--shadow-cover);
-  }
-  .sans-couverture {
-    display: grid; place-items: center; color: var(--color-muted); box-shadow: none;
-    background: var(--color-paper); outline: 1px dashed var(--color-muted);
-  }
-  .sans-couverture svg { width: 32px; height: 32px; }
 
   .details { margin: 24px 0 0; }
   .details div {
@@ -309,31 +298,7 @@
 
   /* Le mode édition. */
   .actions-couverture { display: grid; justify-items: start; }
-  .avec-picto { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
-  .discret { color: var(--color-muted); }
   .camera { display: grid; gap: 8px; justify-items: center; padding: 8px 0 16px; }
 
-  .champs { display: grid; gap: 16px; padding-top: 24px; }
-  .champ { display: grid; gap: 4px; margin: 0; }
-  .champ label { color: var(--color-ink); font: 600 0.9375rem/1.2 var(--font); }
-  .champ input {
-    min-height: 48px; padding: 0 12px;
-    border: 1px solid var(--color-field-border); border-radius: var(--radius-control);
-    background: var(--color-paper); color: var(--color-ink); font: inherit;
-  }
-  .champ input:focus-visible { outline-offset: 0; border-color: var(--color-accent); }
-  .champ input.courte { width: 8rem; }
-  .aide { color: var(--color-muted); font-size: 0.875rem; }
-
-  .pied {
-    position: sticky; bottom: 0; margin: 24px -20px 0; padding: 12px 20px 24px;
-    background: var(--color-paper); border-top: 1px solid var(--color-rule);
-  }
-
   .etat { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
-
-  .lecteur {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); white-space: nowrap;
-  }
 </style>

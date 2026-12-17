@@ -67,6 +67,9 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Ligne de livre :** couverture 48 × 72 px à gauche ; titre puis auteur au centre, puis le lieu et la pastille du prêt s'ils sont renseignés ; année à droite. Toute la ligne est un lien vers la fiche (cible d'au moins 44 px).
 - **Couverture manquante :** cadre en pointillé avec une icône de livre barré, et « Pas de couverture » pour les lecteurs d'écran. Une année inconnue s'écrit « Année inconnue ».
 - **Pastille du prêt :** « Prêté à Camille », fond `--color-accent-soft`. Le texte porte l'information, pas la couleur.
+- **Bouton secondaire** (`.btn-secondaire`) : contour noir de 1,5 px, fond blanc, 48 px de haut, toute la largeur. Pour une action en second quand l'écran a déjà son bouton principal (« Chercher le livre », à côté du scan).
+- **Viseur** (`.viseur`) : l'image de la caméra, rayon de 12 px, `--shadow-cover`, à cheval sur l'aplat comme une couverture ; 240 px de haut pour le code-barres, 340 px pour une couverture.
+- **Doublon signalé** (RM-01) : la phrase en toutes lettres, sur fond `--color-paper-2`, avec un filet noir de 3 px à gauche ; le bouton principal devient « Ajouter quand même ».
 - **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.
 - **Recherche et tri :** un champ « Titre ou auteur » avec une loupe, et une liste déroulante « Par titre / Par auteur / Par date d'ajout », sur une ligne.
 - **Écran vide :** « Votre bibliothèque est vide. », une phrase, le bouton « Scanner mon premier livre », un lien « Mon livre n'a pas de code-barres ».

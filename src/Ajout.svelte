@@ -17,6 +17,9 @@
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   let erreur = $state("");
   let attente = $state("");
+  // Le nom de l'écran reçoit le focus à chaque étape, pour les lecteurs d'écran.
+  let titre = $state<HTMLElement>();
+  $effect(() => titre?.focus());
   // DEC-14 : la couverture détourée, gardée en mémoire jusqu'à la confirmation (RM-04), et son aperçu.
   let photo = $state<Blob | null>(null);
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
@@ -110,51 +113,108 @@
   }
 </script>
 
-<h2>Ajouter un livre</h2>
+{#snippet barre()}
+  <div class="barre">
+    <h2 class="titre-ecran" bind:this={titre} tabindex="-1">Ajouter un livre</h2>
+    <button type="button" class="picto" aria-label="Annuler l'ajout" onclick={() => fermer(false)} disabled={!!attente}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+{/snippet}
+
+{#snippet etats()}
+  {#if attente}<p class="etat" role="status">{attente}</p>{/if}
+  {#if erreur}<p class="etat erreur" role="alert">{erreur}</p>{/if}
+{/snippet}
 
 {#if !proposition && sansIsbn}
-  <p>Le titre, l'auteur et l'éditeur seront lus sur la couverture. Vous les vérifierez avant l'ajout.</p>
-  <Couverture lire={lireCouverture} occupe={!!attente} />
-  <p>
-    <button type="button" onclick={saisirSansIsbn} disabled={!!attente}>Saisir le livre sans photo</button>
-    <button type="button" onclick={() => fermer(false)}>Annuler</button>
-  </p>
+  <!-- La couverture lue par l'IA (DEC-12) : le viseur à cheval sur l'aplat (DEC-19). -->
+  <div class="tete tete-cheval" style="--bande: 150px">
+    {@render barre()}
+    <p class="consigne">Le titre, l'auteur et l'éditeur seront lus sur la couverture. Vous les vérifierez avant l'ajout.</p>
+    <Couverture lire={lireCouverture} occupe={!!attente} />
+  </div>
+  {@render etats()}
+  <p class="suite"><button type="button" class="btn-lien" onclick={saisirSansIsbn} disabled={!!attente}>Saisir le livre sans photo</button></p>
 {:else if !proposition}
-  {#if !attente}<Scanner lu={chercher} />{/if}
-  <form onsubmit={chercherSaisie}>
-    <p>
-      <label for="isbn">Ou tapez l'ISBN</label><br />
-      <input id="isbn" bind:value={saisieIsbn} autocomplete="off" aria-describedby="aide-isbn" required />
-      <br /><small id="aide-isbn">Les 10 ou 13 chiffres sous le code-barres, au dos du livre.</small>
+  <!-- Le scan du code-barres (DEC-10), ou l'ISBN tapé. -->
+  <div class="tete tete-cheval" style="--bande: 150px">
+    {@render barre()}
+    <p class="consigne">Visez le code-barres, au dos du livre.</p>
+    {#if attente}<div class="viseur viseur-attente"><p role="status">{attente}</p></div>{:else}<Scanner lu={chercher} />{/if}
+  </div>
+  <form class="champs" onsubmit={chercherSaisie}>
+    <p class="champ">
+      <label for="isbn">Ou tapez l'ISBN</label>
+      <input id="isbn" bind:value={saisieIsbn} inputmode="numeric" autocomplete="off" aria-describedby="aide-isbn" required />
+      <span id="aide-isbn" class="aide">Les 10 ou 13 chiffres sous le code-barres.</span>
     </p>
-    <button type="submit" disabled={!!attente}>Chercher le livre</button>
-    <button type="button" onclick={() => fermer(false)}>Annuler</button>
+    {#if erreur}<p class="etat erreur" role="alert">{erreur}</p>{/if}
+    <button type="submit" class="btn-secondaire" disabled={!!attente}>Chercher le livre</button>
   </form>
-  <p><button type="button" onclick={() => ((sansIsbn = true), (erreur = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
+  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
+  <!-- Le livre trouvé, à confirmer (RM-04) : la tête de la fiche en édition. -->
   <form onsubmit={ajouter}>
-    {#if proposition.lue && proposition.trouve}
-      <p>Vérifiez ce qui a été lu sur la couverture, corrigez-le si besoin, puis ajoutez le livre.</p>
-    {:else if proposition.lue}
-      <p>Le titre n'a pas pu être lu sur la photo. Saisissez le livre à la main.</p>
-    {:else if proposition.trouve}
-      <p>Vérifiez la fiche, corrigez-la si besoin, puis ajoutez le livre.</p>
-    {:else if proposition.isbn}
-      <p>Aucune source ne connaît cet ISBN. Saisissez le livre à la main.</p>
-    {:else}
-      <p>Saisissez le livre à la main. Seul le titre est obligatoire.</p>
-    {/if}
-    {#if apercu || proposition.fiche.couverture}<img src={apercu || proposition.fiche.couverture} alt="Couverture du livre" width="120" />{/if}
-    <p><label for="titre">Titre</label><br /><input id="titre" bind:value={champs.titre} required /></p>
-    <p><label for="auteur">Auteur</label><br /><input id="auteur" bind:value={champs.auteur} /></p>
-    <p><label for="editeur">Éditeur</label><br /><input id="editeur" bind:value={champs.editeur} /></p>
-    <p><label for="annee">Année de l'édition</label><br /><input id="annee" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" /></p>
-    {#if proposition.isbn}<p><small>ISBN {proposition.isbn}</small></p>{/if}
-    {#if doublon}<p role="status">{doublon}</p>{/if}
-    <button type="submit" disabled={!!attente}>{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}</button>
-    <button type="button" onclick={() => fermer(false)}>Annuler</button>
+    <div class="tete tete-cheval">
+      {@render barre()}
+      <div class="identite">
+        {#if apercu || proposition.fiche.couverture}
+          <img class="couv-tete" src={apercu || proposition.fiche.couverture} alt="Couverture du livre" />
+        {:else}
+          <span class="couv-tete couv-absente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
+            </svg>
+            <span class="lecteur">Pas de couverture</span>
+          </span>
+        {/if}
+        <p class="consigne">
+          {#if proposition.lue && proposition.trouve}
+            Vérifiez ce qui a été lu sur la couverture, corrigez-le si besoin.
+          {:else if proposition.lue}
+            Le titre n'a pas pu être lu sur la photo. Saisissez le livre à la main.
+          {:else if proposition.trouve}
+            Vérifiez la fiche, corrigez-la si besoin.
+          {:else if proposition.isbn}
+            Aucune source ne connaît cet ISBN. Saisissez le livre à la main.
+          {:else}
+            Saisissez le livre à la main. Seul le titre est obligatoire.
+          {/if}
+        </p>
+      </div>
+    </div>
+
+    <div class="champs">
+      <p class="champ"><label for="titre">Titre</label><input id="titre" bind:value={champs.titre} required /></p>
+      <p class="champ"><label for="auteur">Auteur</label><input id="auteur" bind:value={champs.auteur} /></p>
+      <p class="champ"><label for="editeur">Éditeur</label><input id="editeur" bind:value={champs.editeur} /></p>
+      <p class="champ">
+        <label for="annee">Année de l'édition</label>
+        <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />
+        <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
+      </p>
+      {#if proposition.isbn}<p class="isbn">ISBN {proposition.isbn}</p>{/if}
+      {#if doublon}<p class="doublon" role="status">{doublon}</p>{/if}
+      {@render etats()}
+    </div>
+
+    <div class="pied">
+      <button type="submit" class="btn-principal" disabled={!!attente}>{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}</button>
+    </div>
   </form>
 {/if}
 
-{#if attente}<p role="status">{attente}</p>{/if}
-{#if erreur}<p role="alert">{erreur}</p>{/if}
+<style>
+  .titre-ecran:focus { outline: none; }
+  .consigne { margin: 0 0 16px; color: var(--color-ink-2); }
+  .identite .consigne { margin: 0; padding-bottom: 2px; font-size: 0.9375rem; }
+  .viseur-attente { display: grid; place-items: center; }
+  .viseur-attente p { margin: 0; color: var(--color-paper); }
+  .suite { margin: 16px 0 0; text-align: center; }
+  .etat { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
+  .erreur { color: var(--color-ink); }
+  .isbn { margin: 0; color: var(--color-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  /* Le doublon (RM-01) : dit en toutes lettres, sur un filet, jamais par la seule couleur. */
+  .doublon { margin: 0; padding: 12px 14px; border-left: 3px solid var(--color-ink); background: var(--color-paper-2); color: var(--color-ink); }
+</style>

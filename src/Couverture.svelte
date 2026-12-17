@@ -58,23 +58,26 @@
   });
 </script>
 
-{#if erreur}
-  <p role="alert">{erreur}</p>
-  <p>
-    <label for="photo-couverture">Photographier la couverture</label><br />
-    <input id="photo-couverture" type="file" accept="image/*" capture="environment" onchange={lireFichier} disabled={occupe} />
-  </p>
-{:else}
-  <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
-  <video bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
-  <p>Cadrez la couverture en entier, puis touchez « Lire la couverture ».</p>
-  <p><button type="button" onclick={lireImage} disabled={!prete || occupe}>Lire la couverture</button></p>
-{/if}
+<div class="couverture-camera">
+  {#if erreur}
+    <p class="erreur" role="alert">{erreur}</p>
+    <!-- Sans caméra en direct, l'appareil photo du téléphone prend le relais. -->
+    <input id="photo-couverture" class="lecteur" type="file" accept="image/*" capture="environment" onchange={lireFichier} disabled={occupe} />
+    <label for="photo-couverture" class="btn-principal">Photographier la couverture</label>
+  {:else}
+    <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
+    <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
+    <p class="consigne">Cadrez la couverture en entier, puis touchez « Lire la couverture ».</p>
+    <button type="button" class="btn-principal" onclick={lireImage} disabled={!prete || occupe}>Lire la couverture</button>
+  {/if}
+</div>
 
 <style>
-  video {
-    width: 100%;
-    max-height: 60vh;
-    object-fit: contain;
-  }
+  .couverture-camera { display: grid; gap: 12px; width: 100%; }
+  /* Une couverture est plus haute que large : le viseur aussi. */
+  .viseur { height: 340px; object-fit: contain; }
+  .consigne { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
+  .erreur { margin: 0; color: var(--color-ink); }
+  label.btn-principal { cursor: pointer; }
+  input:focus-visible + label { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 </style>

@@ -63,17 +63,12 @@
 </script>
 
 {#if erreur}
-  <p role="alert">{erreur}</p>
+  <p class="erreur" role="alert">{erreur}</p>
 {:else}
   <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
-  <video bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
-  <p>Placez le code-barres du livre devant la caméra.</p>
+  <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
 {/if}
 
 <style>
-  video {
-    width: 100%;
-    max-height: 50vh;
-    object-fit: cover;
-  }
+  .erreur { margin: 0; padding: 16px; border-radius: 12px; background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-cover); }
 </style>

@@ -6,7 +6,7 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête (fait, à valider sur le téléphone), puis l'ajout d'un livre, le livre trouvé à confirmer, la connexion ; dessiner l'attente et l'erreur ; créer l'icône de l'appli. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
+- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête (fait), l'ajout d'un livre et le livre trouvé à confirmer (faits, à valider sur le téléphone), puis la connexion ; dessiner l'attente et l'erreur ; créer l'icône de l'appli. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
 
 ## Next
 
