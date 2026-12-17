@@ -1,6 +1,6 @@
 ---
 name: "Mes livres"
-description: "Clair et sobre, pas surchargé : à préciser avec le skill hallmark."
+description: "Outil net : blanc, noir sans teinte, Epilogue, coins doux, filets fins (DEC-15)."
 ---
 
 # Design system : Mes livres
@@ -10,7 +10,8 @@ Ce fichier est la seule source des couleurs, polices et composants. On réutilis
 ## Vue d'ensemble
 
 - **La référence :** l'appli Babelio. On vise des écrans clairs, pas trop chargés.
-- **L'ambiance :** elle doit servir la réassurance (voir la personnalité de marque dans [`PRODUCT.md`](PRODUCT.md)). L'image directrice est à définir.
+- **L'image directrice :** un outil net, comme un bon guichet de bibliothèque : rapide, sûr, sans ornement (DEC-15). Elle sert la réassurance (voir la personnalité de marque dans [`PRODUCT.md`](PRODUCT.md)).
+- **La maquette de référence :** la direction B de [`maquettes/bibliotheque-directions.html`](../maquettes/bibliotheque-directions.html), tirée du thème Ink de `/hallmark`.
 
 **Ce qu'on rejette :**
 - le fouillis (voir les antiréférences de [`PRODUCT.md`](PRODUCT.md)) ;
@@ -18,27 +19,53 @@ Ce fichier est la seule source des couleurs, polices et composants. On réutilis
 
 ## Couleurs
 
-À définir avec le skill `/hallmark`. On n'en utilise aucune avant d'avoir rempli cette section.
+Toutes passent par ces jetons CSS ; aucune couleur écrite en dur ailleurs.
+
+| Jeton | Valeur | Rôle |
+|---|---|---|
+| `--color-paper` | `oklch(99.5% 0.003 100)` | le fond |
+| `--color-paper-2` | `oklch(97% 0.004 100)` | les champs, le survol d'une ligne |
+| `--color-paper-3` | `oklch(94% 0.006 100)` | l'appui sur une ligne, le fond d'une couverture qui charge |
+| `--color-ink` | `oklch(16% 0 0)` | les titres, le bouton principal, le filet du haut de la liste |
+| `--color-ink-2` | `oklch(28% 0 0)` | le texte courant |
+| `--color-muted` | `oklch(44% 0 0)` | le texte secondaire (éditeur, lieu, compteur, « inconnu ») |
+| `--color-rule` | `oklch(89% 0.004 100)` | les filets entre les livres, les bords des champs |
+| `--color-accent` | `oklch(50% 0.095 188)` | le focus clavier, le survol d'un lien |
+| `--color-accent-soft` / `--color-accent-soft-ink` | `oklch(93% 0.05 190)` / `oklch(27% 0.045 190)` | la pastille du prêt |
+
+Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans teinte : c'est voulu.
 
 ## Typographie
 
-À définir.
+- **Une seule police :** Epilogue (Google Fonts), 400, 600 et 700.
+- **Titre d'écran :** 700, 32 px, interlettrage -0,04 em, interligne 1,05.
+- **Titre d'un livre :** 600, 16 px. **Texte courant :** 400, 16 px, interligne 1,5. **Secondaire :** 400, 14 à 15 px, en `--color-muted`.
+- **Chiffres** (année, compteur) : chiffres tabulaires. Jamais de libellé en capitales espacées.
 
 ## Mise en page
 
-Mobile d'abord. Le reste (grille, marges, espacements) est à définir.
+Mobile d'abord, colonne unique, marges latérales de 20 px. Espacements sur une échelle de 4 px (4, 8, 12, 16, 20, 24, 32). L'action principale est en bas de l'écran, à portée de pouce.
 
 ## Profondeur
 
-À définir.
+Plate. Une ombre (`0 20px 40px oklch(20% 0 0 / 0.16)`) seulement sous ce qui flotte : un menu, une boîte de dialogue.
 
 ## Formes
 
-À définir.
+- Rayon de 10 px sur les boutons et les champs, de 4 px sur les couvertures, pastilles entièrement arrondies.
+- Filet de 1 px noir au-dessus d'une liste, filets de 1 px `--color-rule` entre les lignes. Pas de cartes.
 
 ## Composants
 
-Aucun composant n'existe encore, et aucun design system n'est réutilisé.
+Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
+
+- **Ligne de livre :** couverture 48 × 72 px à gauche ; titre puis auteur au centre, puis le lieu et la pastille du prêt s'ils sont renseignés ; année à droite. Toute la ligne est un lien vers la fiche (cible d'au moins 44 px).
+- **Couverture manquante :** cadre en pointillé avec une icône de livre barré, et « Pas de couverture » pour les lecteurs d'écran. Une année inconnue s'écrit « Année inconnue ».
+- **Pastille du prêt :** « Prêté à Camille », fond `--color-accent-soft`. Le texte porte l'information, pas la couleur.
+- **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.
+- **Recherche et tri :** un champ « Titre ou auteur » avec une loupe, et une liste déroulante « Par titre / Par auteur / Par date d'ajout », sur une ligne.
+- **Écran vide :** « Votre bibliothèque est vide. », une phrase, le bouton « Scanner mon premier livre », un lien « Mon livre n'a pas de code-barres ».
+- **À dessiner :** l'attente (chargement), l'erreur, la fiche à confirmer, la fiche d'un livre, la connexion.
 
 ## Accessibilité
 

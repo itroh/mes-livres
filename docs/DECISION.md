@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-15 · 2026-12-17 · Le design : la direction « Outil net »
+
+- **Décision :** l'appli prend la direction B de la planche `maquettes/bibliotheque-directions.html` (thème Ink de `/hallmark`) : fond blanc, noir sans teinte, une seule police (Epilogue), coins doux, filets fins entre les livres. Un bleu-vert sert seulement au focus et à la pastille du prêt ; l'action principale est un bouton noir. La bibliothèque est une liste (petite couverture, titre, auteur, année), pas une grille. Le détail est dans `DESIGN.md`.
+- **Pourquoi :** sur la planche, trois directions dessinaient le même écran avec les vrais livres de test : A « Bibliothèque calme » (Caslon, écru, indigo), B « Outil net », C « Catalogue culturel » (titres condensés, vert). Hortense a choisi l'ambiance d'outil : rapide et sûr, ce qui sert l'efficacité et la réassurance. Elle a choisi la liste parce qu'elle se parcourt mieux et ne dépend pas des couvertures, qui manquent parfois.
+- **Conséquences :** `DESIGN.md` (couleurs, typographie, formes, composants), `BACKLOG.md`. Le style provisoire de `src/*.svelte` sera remplacé.
+- **Source :** choix d'Hortense dans Claude Code sur la planche des trois directions, 2026-12-17.
+
+---
+
 ### DEC-14 · 2026-12-17 · La couverture d'un livre sans ISBN est la photo détourée
 
 - **Décision :** dans la même lecture que le titre (DEC-12), Claude Haiku donne les quatre coins de la couverture, nommés selon le sens de lecture. Le téléphone redresse la couverture (transformation projective), rogne 1,5 % sur chaque bord, étire légèrement le contraste et la réduit à 600 px de haut, en JPEG. Cette image passe avant celle du catalogue (DEC-13), qui ne sert plus que si les coins sont inutilisables. Elle n'est envoyée qu'à la confirmation (RM-04), dans un espace Supabase Storage public en lecture (`couvertures`), sous un nom impossible à deviner (`<propriétaire>/<uuid>.jpg`) ; chacun n'ajoute et ne supprime que ses images. La source de la couverture est `photo`. La photo d'origine n'est gardée nulle part.

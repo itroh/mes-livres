@@ -159,4 +159,3 @@ Pour la V1 :
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : « Ce que les gens font aujourd'hui ».
 - La date d'échéance des KPI : « KPI de la V1 ».
 - Le lieu : proposer les lieux déjà saisis pour ne pas les retaper ? RM-11.
-- Les couleurs et les polices : [`DESIGN.md`](DESIGN.md).

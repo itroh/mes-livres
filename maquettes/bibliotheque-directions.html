@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque : trois directions</title>
+<meta name="description" content="Planche de comparaison : l’écran Bibliothèque de Mes livres dessiné dans trois directions visuelles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&family=Hanken+Grotesk:wght@400;500;600&family=Epilogue:wght@400;600;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Hallmark · shape: app screen · genre: editorial · theme: loom, ink, editorial (planche de comparaison, dealt 1/3 + 2 by choice) · seed app-mobile-biblioth-que-2753·da547b54·2026-12-17·r0
+ * nav: a top bar with the count, search and sort, one bottom action · signature: the shelf as a ruled list, title first · states: full, empty (loading and error listed for later)
+ * axes: light/serif, light/grotesk, light/condensed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, three lists risk reading alike; each direction changes the type of the title, the rule and the shape of the controls, not only the colour */
+/* Hallmark · waive 22 · only the Ink direction block · Ink is the black with no hue by its theme, the hueless ink is what direction B shows */
+/* Hallmark · waive 37 · three theme blocks on one board · each direction keeps two families, the six only meet on this comparison board */
+/* Hallmark · dismissed 3 · three phone screens, not icon tiles, compared side by side */
+/* Hallmark · answered: Loom sets book titles in Libre Caslon Text (same family as its display) so the calm-library direction reads as books, not as a form */
+
+/* ---------- Board (neutral) ---------- */
+:root {
+  --board-paper: oklch(96.5% 0.004 90);
+  --board-ink: oklch(20% 0.005 90);
+  --board-muted: oklch(42% 0.005 90);
+  --board-rule: oklch(86% 0.005 90);
+  --board-focus: oklch(45% 0.14 260);
+  --board-font: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --dur-micro: 120ms;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- Direction A : Loom ---------- */
+[data-theme="loom"] {
+  --color-paper: oklch(95.5% 0.014 85); --color-paper-2: oklch(92% 0.022 84); --color-paper-3: oklch(85% 0.032 80);
+  --color-ink: oklch(21% 0.012 60); --color-ink-2: oklch(31% 0.012 60); --color-muted: oklch(46% 0.014 62);
+  --color-rule: oklch(83% 0.022 84); --color-rule-strong: oklch(21% 0.012 60);
+  --color-accent: oklch(34% 0.115 267); --color-accent-hover: oklch(43% 0.125 267); --color-accent-ink: oklch(95.5% 0.014 85);
+  --color-focus: oklch(43% 0.15 267);
+  --color-tag-bg: transparent; --color-tag-ink: oklch(34% 0.115 267); --color-tag-edge: oklch(34% 0.115 267);
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", ui-serif, Georgia, serif;
+  --font-title: "Libre Caslon Text", ui-serif, Georgia, serif;
+  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-figure: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --display-size: 2.5rem; --display-weight: 400; --display-tracking: -0.01em;
+  --title-size: 1.0625rem; --title-weight: 400; --title-leading: 1.3;
+  --radius-control: 0; --radius-cover: 0; --rule-top: 2px;
+}
+
+/* ---------- Direction B : Ink ---------- */
+[data-theme="ink"] {
+  --color-paper: oklch(99.5% 0.003 100); --color-paper-2: oklch(97% 0.004 100); --color-paper-3: oklch(94% 0.006 100);
+  --color-ink: oklch(16% 0 0); --color-ink-2: oklch(28% 0 0); --color-muted: oklch(44% 0 0);
+  --color-rule: oklch(89% 0.004 100); --color-rule-strong: oklch(16% 0 0);
+  --color-accent: oklch(16% 0 0); --color-accent-hover: oklch(30% 0 0); --color-accent-ink: oklch(99.5% 0.003 100);
+  --color-focus: oklch(50% 0.095 188);
+  --color-tag-bg: oklch(93% 0.05 190); --color-tag-ink: oklch(27% 0.045 190); --color-tag-edge: oklch(93% 0.05 190);
+  --font-display: "Epilogue", ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-display);
+  --font-body: var(--font-display);
+  --font-figure: var(--font-display);
+  --display-size: 2rem; --display-weight: 700; --display-tracking: -0.04em;
+  --title-size: 1rem; --title-weight: 600; --title-leading: 1.3;
+  --radius-control: 10px; --radius-cover: 4px; --rule-top: 1px;
+}
+
+/* ---------- Direction C : Editorial ---------- */
+[data-theme="edito"] {
+  --color-paper: oklch(97% 0.007 86); --color-paper-2: oklch(94% 0.010 86); --color-paper-3: oklch(91% 0.012 84);
+  --color-ink: oklch(16% 0.012 280); --color-ink-2: oklch(29% 0.011 280); --color-muted: oklch(48% 0.010 75);
+  --color-rule: oklch(85% 0.009 85); --color-rule-strong: oklch(16% 0.012 280);
+  --color-accent: oklch(16% 0.012 280); --color-accent-hover: oklch(32% 0.012 280); --color-accent-ink: oklch(97% 0.007 86);
+  --color-focus: oklch(52% 0.135 152);
+  --color-tag-bg: oklch(49% 0.130 152); --color-tag-ink: oklch(98% 0.005 88); --color-tag-edge: oklch(49% 0.130 152);
+  --font-display: "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --font-title: var(--font-display);
+  --font-body: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-figure: var(--font-display);
+  --display-size: 2.75rem; --display-weight: 800; --display-tracking: -0.012em;
+  --title-size: 1.25rem; --title-weight: 700; --title-leading: 1.1;
+  --radius-control: 0; --radius-cover: 0; --rule-top: 4px;
+}
+
+/* ---------- Shared ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+.screen { caret-color: var(--color-accent); scrollbar-color: var(--color-rule) var(--color-paper); }
+.screen ::selection { background: var(--color-paper-3); color: var(--color-ink); }
+body {
+  margin: 0; background: var(--board-paper); color: var(--board-ink);
+  font: 400 1rem/1.5 var(--board-font);
+}
+.board { max-width: 1320px; margin: 0 auto; padding: 48px 24px 80px; }
+.board > header { max-width: 60ch; margin-bottom: 40px; }
+.board h1 { font: 600 2rem/1.15 var(--board-font); margin: 0 0 12px; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.board p { margin: 0 0 8px; color: var(--board-muted); }
+.directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+@media (max-width: 1260px) { .directions { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+.direction { width: min(100%, 390px); }
+.direction h2 { font: 600 1.25rem/1.2 var(--board-font); margin: 0 0 8px; text-wrap: balance; }
+.direction > p { font-size: .9375rem; min-height: 4.5em; margin-bottom: 16px; }
+.frame-label { font: 500 .875rem/1.4 var(--board-font); color: var(--board-muted); margin: 24px 0 8px; }
+
+/* The phone screen: a plain rectangle, no device chrome */
+.screen {
+  width: 100%; height: 780px; display: flex; flex-direction: column;
+  background: var(--color-paper); color: var(--color-ink-2);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.5;
+  border: 1px solid var(--board-rule); overflow: hidden;
+}
+.screen.is-empty { height: 440px; margin-top: 24px; }
+.top { padding: 24px 20px 12px; }
+.top h3 {
+  margin: 0; color: var(--color-ink);
+  font-family: var(--font-display); font-size: var(--display-size); font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking); line-height: 1.05;
+  overflow-wrap: break-word; min-width: 0;
+}
+[data-theme="edito"] .top h3 { font-variation-settings: "wdth" 75, "opsz" 96; }
+.count { margin: 4px 0 0; font-variant-numeric: tabular-nums; color: var(--color-muted); font-size: .9375rem; }
+[data-theme="edito"] .count, [data-theme="edito"] .sort label { font-family: var(--font-display); font-variation-settings: "opsz" 12; font-weight: 500; }
+
+.tools { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; padding: 8px 20px 16px; }
+.field, .sort select {
+  height: 44px; border: 1px solid var(--color-rule); border-radius: var(--radius-control);
+  background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1rem;
+}
+.field { width: 100%; padding: 0 12px 0 40px; background: var(--color-paper) no-repeat 12px 50% / 18px; }
+.search { position: relative; }
+.search svg { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; color: var(--color-muted); pointer-events: none; }
+.field::placeholder { color: var(--color-muted); }
+.sort { display: flex; align-items: center; gap: 8px; }
+.sort label { font-size: .875rem; color: var(--color-muted); }
+.sort { min-width: 0; } .sort select { padding: 0 8px; width: 100%; }
+[data-theme="ink"] .field, [data-theme="ink"] .sort select { background: var(--color-paper-2); }
+.field:hover, .sort select:hover { border-color: var(--color-muted); }
+.field:focus-visible, .sort select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-ink); }
+
+.shelf { flex: 1; overflow-y: auto; margin: 0 20px; padding: 0; list-style: none; border-top: var(--rule-top) solid var(--color-rule-strong); }
+.shelf li { border-bottom: 1px solid var(--color-rule); }
+.book {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: start;
+  padding: 16px 4px; min-height: 44px; color: inherit; text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.book:hover { background: var(--color-paper-2); }
+.book:active { background: var(--color-paper-3); }
+.book:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.cover {
+  width: 48px; height: 72px; border-radius: var(--radius-cover); object-fit: cover; display: block;
+  background: var(--color-paper-3); outline: 1px solid var(--color-rule); outline-offset: -1px;
+}
+.cover-missing {
+  display: grid; place-items: center; color: var(--color-muted);
+  background: var(--color-paper); outline: 1px dashed var(--color-muted);
+}
+.cover-missing svg { width: 22px; height: 22px; }
+.title {
+  margin: 0; color: var(--color-ink);
+  font-family: var(--font-title); font-size: var(--title-size); font-weight: var(--title-weight); line-height: var(--title-leading);
+  overflow-wrap: break-word; min-width: 0;
+}
+[data-theme="edito"] .title { font-variation-settings: "wdth" 75, "opsz" 24; }
+.author { margin: 2px 0 0; font-size: .9375rem; }
+[data-theme="edito"] .author { font-style: italic; }
+.year { font-family: var(--font-figure); font-variant-numeric: tabular-nums lining-nums; font-size: .9375rem; color: var(--color-ink-2); padding-top: 2px; }
+[data-theme="edito"] .year { font-weight: 600; font-variation-settings: "opsz" 12; }
+.unknown { color: var(--color-muted); font-size: .8125rem; font-style: normal; max-width: 7ch; text-align: right; line-height: 1.3; }
+.place { margin: 8px 0 0; font-size: .875rem; color: var(--color-muted); }
+.loan {
+  display: inline-block; margin-top: 8px; padding: 2px 8px; font-size: .8125rem; font-weight: 500;
+  color: var(--color-tag-ink); background: var(--color-tag-bg); border: 1px solid var(--color-tag-edge);
+  border-radius: var(--radius-control);
+}
+[data-theme="ink"] .loan { border-radius: 999px; }
+[data-theme="edito"] .loan { font-family: var(--font-display); font-variation-settings: "opsz" 12; }
+
+.bottom { padding: 12px 20px 20px; border-top: 1px solid var(--color-rule); background: var(--color-paper); }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; white-space: nowrap; height: 52px;
+  border: 0; border-radius: var(--radius-control); cursor: pointer;
+  background: var(--color-accent); color: var(--color-accent-ink);
+  font-family: var(--font-body); font-size: 1rem; font-weight: 600; text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+[data-theme="loom"] .btn { font-weight: 500; }
+[data-theme="edito"] .btn { font-family: var(--font-display); font-variation-settings: "opsz" 12; font-weight: 600; }
+.btn svg { width: 22px; height: 22px; }
+.btn:hover { background: var(--color-accent-hover); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.empty { flex: 1; padding: 32px 20px 24px; }
+.empty-rule { border-top: var(--rule-top) solid var(--color-rule-strong); padding-top: 20px; }
+.empty p { margin: 0 0 8px; }
+.empty .lead { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
+[data-theme="loom"] .empty .lead { font-family: var(--font-title); font-weight: 400; font-size: 1.25rem; }
+[data-theme="edito"] .empty .lead { font-family: var(--font-display); font-variation-settings: "wdth" 75, "opsz" 24; font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.empty .btn { margin-top: 20px; }
+.empty .alt { margin-top: 12px; text-align: center; font-size: .9375rem; }
+.empty .alt a { color: var(--color-ink); text-underline-offset: 3px; }
+.empty .alt a:hover { color: var(--color-accent-hover); }
+.empty .alt a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.note { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--board-rule); font-size: .875rem; color: var(--board-muted); max-width: 80ch; }
+.note a { color: var(--board-ink); }
+.note a:focus-visible, .board a:focus-visible { outline: 2px solid var(--board-focus); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .book, .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-nocover" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M4 4l16 16"/></symbol>
+</svg>
+
+<main class="board">
+  <header>
+    <h1>La bibliothèque, en trois directions</h1>
+    <p>Le même écran et les mêmes livres, habillés trois fois. Choisissez celle qui vous rassure le plus ; on la précisera ensuite.</p>
+  </header>
+
+  <div class="directions">
+
+    <!-- ===================== A ===================== -->
+    <section class="direction" aria-labelledby="dA">
+      <h2 id="dA">A. Bibliothèque calme</h2>
+      <p>Papier écru, titres en Caslon comme dans un livre, un seul bleu indigo pour l’action. Lent et cultivé.</p>
+
+      <div class="screen" data-theme="loom">
+        <div class="top"><h3>Ma bibliothèque</h3><p class="count">8 livres</p></div>
+        <div class="tools">
+          <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr-only" for="qA">Chercher un titre ou un auteur</label><input class="field" id="qA" type="search" placeholder="Titre ou auteur"></div>
+          <div class="sort"><label class="sr-only" for="sA">Trier</label><select id="sA"><option>Par titre</option><option>Par auteur</option><option>Par date d’ajout</option></select></div>
+        </div>
+        <ul class="shelf">
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782413075134&amp;couverture=1"><div><p class="title">Champs de bataille : l’histoire enfouie du remembrement</p><p class="author">Inès Léraud, Pierre Van Hove</p></div><span class="year">2024</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/6c215855092710319a26435023b0c87713eb5817"><div><p class="title">L’affaire tournesol</p><p class="author">Hergé</p></div><span class="year">1981</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/59d188a6fb308868531428fe59eed5fbf120cb37"><div><p class="title">Le monde d’hier</p><p class="author">Stefan Zweig</p><p class="place">Salon, étagère du haut</p></div><span class="year">2016</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/f1879dba13edaffd3cbea922faa862bf5c11bc53"><div><p class="title">Le Parfum : histoire d’un meurtrier</p><p class="author">Patrick Süskind</p><span class="loan">Prêté à Camille</span></div><span class="year">1986</span></a></li>
+          <li><a class="book" href="#"><span class="cover cover-missing"><svg aria-hidden="true"><use href="#i-nocover"/></svg><span class="sr-only">Pas de couverture</span></span><div><p class="title">Les Philo-cognitifs. Ils n’aiment que penser et penser autrement…</p><p class="author">Fanny Nusbaum, Olivier Revol, Dominic Sappey-Marinier</p></div><span class="year unknown">Année inconnue</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/0d2a592c1e978226a11a83dfdb9cd85af75cb5bc"><div><p class="title">Soldados de Salamina</p><p class="author">Javier Cercas</p></div><span class="year">2001</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782352215035&amp;couverture=1"><div><p class="title">The big wall</p><p class="author">Kunihiko Yokomizo, Yoji Kamata</p></div><span class="year">2023</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/13d1af854f70c8c91e959af18ab54fc9222a02bc"><div><p class="title">Watership Down</p><p class="author">Richard George Adams</p></div><span class="year">2014</span></a></li>
+        </ul>
+        <div class="bottom"><button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Ajouter un livre</button></div>
+      </div>
+
+      <div class="screen is-empty" data-theme="loom">
+        <div class="top"><h3>Ma bibliothèque</h3></div>
+        <div class="empty"><div class="empty-rule">
+          <p class="lead">Votre bibliothèque est vide.</p>
+          <p>Scannez le code-barres d’un livre : son titre et son auteur s’affichent seuls.</p>
+          <button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Scanner mon premier livre</button>
+          <p class="alt"><a href="#">Mon livre n’a pas de code-barres</a></p>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===================== B ===================== -->
+    <section class="direction" aria-labelledby="dB">
+      <h2 id="dB">B. Outil net</h2>
+      <p>Blanc, noir sans teinte, une seule police (Epilogue), coins doux. Rapide et sûr, comme un bon guichet de bibliothèque.</p>
+
+      <div class="screen" data-theme="ink">
+        <div class="top"><h3>Ma bibliothèque</h3><p class="count">8 livres</p></div>
+        <div class="tools">
+          <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr-only" for="qB">Chercher un titre ou un auteur</label><input class="field" id="qB" type="search" placeholder="Titre ou auteur"></div>
+          <div class="sort"><label class="sr-only" for="sB">Trier</label><select id="sB"><option>Par titre</option><option>Par auteur</option><option>Par date d’ajout</option></select></div>
+        </div>
+        <ul class="shelf">
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782413075134&amp;couverture=1"><div><p class="title">Champs de bataille : l’histoire enfouie du remembrement</p><p class="author">Inès Léraud, Pierre Van Hove</p></div><span class="year">2024</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/6c215855092710319a26435023b0c87713eb5817"><div><p class="title">L’affaire tournesol</p><p class="author">Hergé</p></div><span class="year">1981</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/59d188a6fb308868531428fe59eed5fbf120cb37"><div><p class="title">Le monde d’hier</p><p class="author">Stefan Zweig</p><p class="place">Salon, étagère du haut</p></div><span class="year">2016</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/f1879dba13edaffd3cbea922faa862bf5c11bc53"><div><p class="title">Le Parfum : histoire d’un meurtrier</p><p class="author">Patrick Süskind</p><span class="loan">Prêté à Camille</span></div><span class="year">1986</span></a></li>
+          <li><a class="book" href="#"><span class="cover cover-missing"><svg aria-hidden="true"><use href="#i-nocover"/></svg><span class="sr-only">Pas de couverture</span></span><div><p class="title">Les Philo-cognitifs. Ils n’aiment que penser et penser autrement…</p><p class="author">Fanny Nusbaum, Olivier Revol, Dominic Sappey-Marinier</p></div><span class="year unknown">Année inconnue</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/0d2a592c1e978226a11a83dfdb9cd85af75cb5bc"><div><p class="title">Soldados de Salamina</p><p class="author">Javier Cercas</p></div><span class="year">2001</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782352215035&amp;couverture=1"><div><p class="title">The big wall</p><p class="author">Kunihiko Yokomizo, Yoji Kamata</p></div><span class="year">2023</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/13d1af854f70c8c91e959af18ab54fc9222a02bc"><div><p class="title">Watership Down</p><p class="author">Richard George Adams</p></div><span class="year">2014</span></a></li>
+        </ul>
+        <div class="bottom"><button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Ajouter un livre</button></div>
+      </div>
+
+      <div class="screen is-empty" data-theme="ink">
+        <div class="top"><h3>Ma bibliothèque</h3></div>
+        <div class="empty"><div class="empty-rule">
+          <p class="lead">Votre bibliothèque est vide.</p>
+          <p>Scannez le code-barres d’un livre : son titre et son auteur s’affichent seuls.</p>
+          <button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Scanner mon premier livre</button>
+          <p class="alt"><a href="#">Mon livre n’a pas de code-barres</a></p>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===================== C ===================== -->
+    <section class="direction" aria-labelledby="dC">
+      <h2 id="dC">C. Catalogue culturel</h2>
+      <p>Titres condensés et serrés comme une table des matières, auteurs en italique, un trait épais, un vert d’imprimeur pour le prêt. Affirmé.</p>
+
+      <div class="screen" data-theme="edito">
+        <div class="top"><h3>Ma bibliothèque</h3><p class="count">8 livres</p></div>
+        <div class="tools">
+          <div class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><label class="sr-only" for="qC">Chercher un titre ou un auteur</label><input class="field" id="qC" type="search" placeholder="Titre ou auteur"></div>
+          <div class="sort"><label class="sr-only" for="sC">Trier</label><select id="sC"><option>Par titre</option><option>Par auteur</option><option>Par date d’ajout</option></select></div>
+        </div>
+        <ul class="shelf">
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782413075134&amp;couverture=1"><div><p class="title">Champs de bataille : l’histoire enfouie du remembrement</p><p class="author">Inès Léraud, Pierre Van Hove</p></div><span class="year">2024</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/6c215855092710319a26435023b0c87713eb5817"><div><p class="title">L’affaire tournesol</p><p class="author">Hergé</p></div><span class="year">1981</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/59d188a6fb308868531428fe59eed5fbf120cb37"><div><p class="title">Le monde d’hier</p><p class="author">Stefan Zweig</p><p class="place">Salon, étagère du haut</p></div><span class="year">2016</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/f1879dba13edaffd3cbea922faa862bf5c11bc53"><div><p class="title">Le Parfum : histoire d’un meurtrier</p><p class="author">Patrick Süskind</p><span class="loan">Prêté à Camille</span></div><span class="year">1986</span></a></li>
+          <li><a class="book" href="#"><span class="cover cover-missing"><svg aria-hidden="true"><use href="#i-nocover"/></svg><span class="sr-only">Pas de couverture</span></span><div><p class="title">Les Philo-cognitifs. Ils n’aiment que penser et penser autrement…</p><p class="author">Fanny Nusbaum, Olivier Revol, Dominic Sappey-Marinier</p></div><span class="year unknown">Année inconnue</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/0d2a592c1e978226a11a83dfdb9cd85af75cb5bc"><div><p class="title">Soldados de Salamina</p><p class="author">Javier Cercas</p></div><span class="year">2001</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=9782352215035&amp;couverture=1"><div><p class="title">The big wall</p><p class="author">Kunihiko Yokomizo, Yoji Kamata</p></div><span class="year">2023</span></a></li>
+          <li><a class="book" href="#"><img class="cover" alt="" src="https://inventaire.io/img/entities/13d1af854f70c8c91e959af18ab54fc9222a02bc"><div><p class="title">Watership Down</p><p class="author">Richard George Adams</p></div><span class="year">2014</span></a></li>
+        </ul>
+        <div class="bottom"><button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Ajouter un livre</button></div>
+      </div>
+
+      <div class="screen is-empty" data-theme="edito">
+        <div class="top"><h3>Ma bibliothèque</h3></div>
+        <div class="empty"><div class="empty-rule">
+          <p class="lead">Votre bibliothèque est vide.</p>
+          <p>Scannez le code-barres d’un livre : son titre et son auteur s’affichent seuls.</p>
+          <button class="btn" type="button"><svg aria-hidden="true"><use href="#i-scan"/></svg>Scanner mon premier livre</button>
+          <p class="alt"><a href="#">Mon livre n’a pas de code-barres</a></p>
+        </div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="note">Les livres, leurs années et leurs couvertures viennent des tests des sources (H3) et des couvertures (DEC-12, DEC-13) ; Les Philo-cognitifs n’a ni couverture ni année trouvées, et l'écran le dit. Le lieu et le prêt sont des exemples, pour voir leur place. Couvertures : BnF et Inventaire.io, affichées, non redistribuées. Restent à dessiner : l’attente pendant le chargement et l’erreur.</p>
+</main>
+</body>
+</html>
