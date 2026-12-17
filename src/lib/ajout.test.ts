@@ -1,0 +1,32 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mesurer, messageDoublon } from "./ajout.ts";
+
+test("mesurer (RM-08) : source gardée, champ corrigé, champ manquant rempli, champ vide laissé vide", () => {
+  const proposee = { titre: "Le parfum", auteur: "Patrick Süskind", editeur: "", annee: "1995", couverture: "https://x/c.jpg" };
+  const sources = { titre: "inventaire", auteur: "inventaire", annee: "inventaire", couverture: "inventaire" } as const;
+  const saisie = { titre: "Le parfum", auteur: "Patrick Süskind", editeur: "Fayard", annee: "1986" };
+  assert.deepEqual(mesurer(proposee, sources, saisie), {
+    sources: { titre: "inventaire", auteur: "inventaire", editeur: "manuel", annee: "manuel", couverture: "inventaire" },
+    champs_manquants: ["editeur"],
+    champs_corriges: ["annee"],
+  });
+  // Rien de trouvé : tout est saisi à la main.
+  assert.deepEqual(mesurer({}, {}, { titre: "Jurassic park", auteur: "", editeur: "", annee: "" }), {
+    sources: { titre: "manuel" },
+    champs_manquants: ["titre"],
+    champs_corriges: [],
+  });
+  // Des espaces en trop ne comptent pas comme une correction.
+  assert.deepEqual(mesurer({ titre: "Maus" }, { titre: "bnf" }, { titre: " Maus " }).champs_corriges, []);
+});
+
+test("messageDoublon (RM-01) : sans majuscules ni accents ; autre édition signalée avec son année", () => {
+  const livres = [{ titre: "L'affaire Tournesol", auteur: "Hergé", annee: 1981 }];
+  assert.equal(messageDoublon(livres, "Maus", "Art Spiegelman", "1998"), null);
+  assert.equal(messageDoublon(livres, "l'affaire tournesol", "HERGE", "1981"), "Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ?");
+  assert.equal(messageDoublon(livres, "L'affaire tournesol", "Hergé", "2013"), "Vous avez déjà ce livre dans une autre édition (1981). Ajouter celle de 2013 ?");
+  assert.equal(messageDoublon(livres, "L'affaire tournesol", "Hergé", ""), "Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ?");
+  // Même auteur, autre titre : pas un doublon.
+  assert.equal(messageDoublon(livres, "Tintin au Tibet", "Hergé", "1960"), null);
+});

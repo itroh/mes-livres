@@ -1,0 +1,97 @@
+<script lang="ts">
+  import { base } from "./lib/base.ts";
+  import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
+  import { mesurer, messageDoublon } from "./lib/ajout.ts";
+
+  let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
+
+  type Proposition = { isbn: string; trouve: boolean; fiche: Notice; sources: Partial<Record<Champ, Source>> };
+
+  let saisieIsbn = $state("");
+  let proposition = $state<Proposition | null>(null);
+  let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
+  let erreur = $state("");
+  let attente = $state("");
+
+  // shortcut: on charge tous les livres pour chercher les doublons ; à revoir au-delà de quelques milliers de livres.
+  let livres = $state<{ titre: string; auteur: string | null; annee: number | null }[]>([]);
+  base.from("livres").select("titre, auteur, annee").then(({ data }) => (livres = data ?? []));
+
+  const doublon = $derived(proposition && champs.titre ? messageDoublon(livres, champs.titre, champs.auteur, champs.annee) : null);
+
+  async function chercher(e: SubmitEvent) {
+    e.preventDefault();
+    erreur = "";
+    const isbn = isbn13(saisieIsbn);
+    if (!isbn) {
+      erreur = "Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.";
+      return;
+    }
+    attente = "Recherche du livre…";
+    const { data } = await base.auth.getSession();
+    const rep = await fetch(`/api/isbn/${isbn}`, { headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } }).catch(() => null);
+    attente = "";
+    if (!rep?.ok) {
+      erreur = rep?.status === 401
+        ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
+        : "La recherche n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
+      return;
+    }
+    proposition = await rep.json();
+    const f = proposition!.fiche;
+    champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
+  }
+
+  async function ajouter(e: SubmitEvent) {
+    e.preventDefault();
+    if (!proposition) return;
+    erreur = "";
+    attente = "Ajout du livre…";
+    const { error } = await base.from("livres").insert({
+      isbn: proposition.isbn,
+      titre: champs.titre.trim(),
+      auteur: champs.auteur.trim() || null,
+      editeur: champs.editeur.trim() || null,
+      annee: Number(champs.annee) || null,
+      couverture: proposition.fiche.couverture || null,
+      ...mesurer(proposition.fiche, proposition.sources, champs),
+    });
+    attente = "";
+    if (error) erreur = "Le livre n'a pas pu être ajouté. Vérifiez votre connexion, puis réessayez.";
+    else fermer(true);
+  }
+</script>
+
+<h2>Ajouter un livre</h2>
+
+{#if !proposition}
+  <form onsubmit={chercher}>
+    <p>
+      <label for="isbn">ISBN</label><br />
+      <input id="isbn" bind:value={saisieIsbn} autocomplete="off" aria-describedby="aide-isbn" required />
+      <br /><small id="aide-isbn">Les 10 ou 13 chiffres sous le code-barres, au dos du livre.</small>
+    </p>
+    <button type="submit" disabled={!!attente}>Chercher le livre</button>
+    <button type="button" onclick={() => fermer(false)}>Annuler</button>
+  </form>
+{:else}
+  <form onsubmit={ajouter}>
+    {#if proposition.trouve}
+      <p>Vérifiez la fiche, corrigez-la si besoin, puis ajoutez le livre.</p>
+    {:else}
+      <p>Aucune source ne connaît cet ISBN. Saisissez le livre à la main.</p>
+    {/if}
+    {#if proposition.fiche.couverture}<img src={proposition.fiche.couverture} alt="Couverture du livre" width="120" />{/if}
+    <p><label for="titre">Titre</label><br /><input id="titre" bind:value={champs.titre} required /></p>
+    <p><label for="auteur">Auteur</label><br /><input id="auteur" bind:value={champs.auteur} /></p>
+    <p><label for="editeur">Éditeur</label><br /><input id="editeur" bind:value={champs.editeur} /></p>
+    <p><label for="annee">Année de l'édition</label><br /><input id="annee" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" /></p>
+    <p><small>ISBN {proposition.isbn}</small></p>
+    {#if doublon}<p role="status">{doublon}</p>{/if}
+    <button type="submit" disabled={!!attente}>{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}</button>
+    <button type="button" onclick={() => fermer(false)}>Annuler</button>
+  </form>
+{/if}
+
+{#if attente}<p role="status">{attente}</p>{/if}
+{#if erreur}<p role="alert">{erreur}</p>{/if}
