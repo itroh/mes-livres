@@ -26,73 +26,131 @@
   }
 </script>
 
-<header>
+<header class="entete">
   <h1>Ma bibliothèque</h1>
-  <p>Compte : {email}. <button type="button" onclick={() => base.auth.signOut()}>Me déconnecter</button></p>
+  <p class="compte">
+    {email}
+    <button type="button" class="btn-lien" onclick={() => base.auth.signOut()}>Me déconnecter</button>
+  </p>
 </header>
+
+{#snippet iconeScan()}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8" />
+  </svg>
+{/snippet}
 
 {#if ajout}
   <Ajout fermer={fermerAjout} />
 {:else}
-  <p><button type="button" onclick={() => (ajout = true)}>Ajouter un livre</button></p>
-
   {#await chargement}
-    <p role="status">Chargement de votre bibliothèque…</p>
+    <p class="etat" role="status">Chargement de votre bibliothèque…</p>
   {:then livres}
     {#if livres.length === 0}
-      <p>Votre bibliothèque est vide. Scannez le code-barres d'un premier livre pour commencer.</p>
+      <section class="vide">
+        <p class="vide-titre">Votre bibliothèque est vide.</p>
+        <p>Scannez le code-barres d'un livre : son titre et son auteur s'affichent seuls.</p>
+        <button type="button" class="btn-principal" onclick={() => (ajout = true)}>
+          {@render iconeScan()}Scanner mon premier livre
+        </button>
+      </section>
     {:else}
-      <p>{livres.length} {livres.length > 1 ? "livres" : "livre"}</p>
+      <p class="nombre">{livres.length} {livres.length > 1 ? "livres" : "livre"}</p>
       <ul class="livres">
         {#each livres as livre (livre.id)}
           <li>
             {#if livre.couverture && !sansImage.has(livre.id)}
               <img
+                class="couverture"
                 src={livre.couverture}
                 alt=""
                 loading="lazy"
                 onerror={() => (sansImage = new Set(sansImage).add(livre.id))}
               />
             {:else}
-              <span class="sans-couverture">Pas de couverture</span>
+              <span class="couverture sans-couverture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
+                </svg>
+                <span class="lecteur">Pas de couverture</span>
+              </span>
             {/if}
-            <div>
-              <strong>{livre.titre}</strong>
-              {#if livre.auteur}<br />{livre.auteur}{:else}<br /><span>Auteur inconnu</span>{/if}
-              {#if livre.annee}<br /><small>{livre.annee}</small>{/if}
+            <div class="texte">
+              <p class="titre">{livre.titre}</p>
+              <p class="auteur">{#if livre.auteur}{livre.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
             </div>
+            {#if livre.annee}
+              <span class="annee">{livre.annee}</span>
+            {:else}
+              <span class="annee inconnu">Année inconnue</span>
+            {/if}
           </li>
         {/each}
       </ul>
+      <div class="action">
+        <button type="button" class="btn-principal" onclick={() => (ajout = true)}>
+          {@render iconeScan()}Ajouter un livre
+        </button>
+      </div>
     {/if}
   {:catch}
-    <p role="alert">Votre bibliothèque n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.</p>
+    <p class="etat" role="alert">Votre bibliothèque n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.</p>
   {/await}
 {/if}
 
 <style>
-  .livres {
-    list-style: none;
-    padding: 0;
+  .entete { padding: 24px 0 8px; }
+  h1 {
+    margin: 0;
+    color: var(--color-ink);
+    font: 700 2rem/1.05 var(--font);
+    letter-spacing: -0.04em;
+    overflow-wrap: break-word;
   }
+  .compte {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px;
+    margin: 4px 0 0; color: var(--color-muted); font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  .compte .btn-lien { font-size: 0.875rem; }
+  .nombre, .etat { margin: 8px 0 16px; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+
+  .livres { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-ink); }
   .livres li {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    padding: 0.75rem 0;
+    display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: start;
+    padding: 16px 4px; border-bottom: 1px solid var(--color-rule);
   }
-  .livres img,
-  .sans-couverture {
-    flex: none;
-    width: 3.5rem;
-    height: 5.25rem;
-    object-fit: cover;
+  .couverture {
+    display: block; width: 48px; height: 72px; object-fit: cover;
+    border-radius: var(--radius-cover); background: var(--color-paper-3);
+    outline: 1px solid var(--color-rule); outline-offset: -1px;
   }
   .sans-couverture {
-    display: flex;
-    align-items: center;
-    text-align: center;
-    border: 1px dashed currentColor;
-    font-size: 0.7rem;
+    display: grid; place-items: center; color: var(--color-muted);
+    background: var(--color-paper); outline: 1px dashed var(--color-muted);
+  }
+  .sans-couverture svg { width: 22px; height: 22px; }
+  .texte { min-width: 0; }
+  .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+  .auteur { margin: 2px 0 0; font-size: 0.9375rem; overflow-wrap: break-word; }
+  .annee { padding-top: 2px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .annee.inconnu { max-width: 7ch; text-align: right; font-size: 0.8125rem; line-height: 1.3; }
+  .inconnu { color: var(--color-muted); }
+
+  /* Le bouton d'ajout reste à portée de pouce, en bas de l'écran. */
+  .action {
+    position: sticky; bottom: 0;
+    margin: 0 -20px; padding: 12px 20px 20px;
+    background: var(--color-paper); border-top: 1px solid var(--color-rule);
+  }
+
+  .vide { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--color-ink); }
+  .vide p { margin: 0 0 8px; }
+  .vide-titre { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
+  .vide .btn-principal { margin-top: 20px; }
+
+  .lecteur {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
   }
 </style>

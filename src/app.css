@@ -1,0 +1,63 @@
+/* Les jetons de DESIGN.md (direction « Outil net », DEC-15) : aucune couleur ni police en dur ailleurs. */
+:root {
+  --color-paper: oklch(99.5% 0.003 100);
+  --color-paper-2: oklch(97% 0.004 100);
+  --color-paper-3: oklch(94% 0.006 100);
+  --color-ink: oklch(16% 0 0);
+  --color-ink-2: oklch(28% 0 0);
+  --color-muted: oklch(44% 0 0);
+  --color-rule: oklch(89% 0.004 100);
+  --color-accent: oklch(50% 0.095 188);
+  --color-accent-soft: oklch(93% 0.05 190);
+  --color-accent-soft-ink: oklch(27% 0.045 190);
+  --font: "Epilogue Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 10px;
+  --radius-cover: 4px;
+  --shadow-float: 0 20px 40px oklch(20% 0 0 / 0.16);
+  --dur-micro: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font: 400 1rem/1.5 var(--font);
+  caret-color: var(--color-accent);
+}
+
+::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Le bouton principal : noir, un seul par écran (DESIGN.md, Composants). */
+.btn-principal {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 52px; padding: 0 20px;
+  border: 0; border-radius: var(--radius-control); cursor: pointer;
+  background: var(--color-ink); color: var(--color-paper);
+  font: 600 1rem/1.2 var(--font);
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn-principal:hover { background: var(--color-ink-2); }
+.btn-principal:active { transform: translateY(1px); }
+.btn-principal:focus-visible { outline-offset: 3px; }
+.btn-principal:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-principal svg { width: 22px; height: 22px; flex: none; }
+
+/* Un lien qui a l'air d'un lien, pour les actions secondaires. */
+.btn-lien {
+  min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--color-ink); font: inherit;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.btn-lien:hover { color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-principal { transition: none; }
+  .btn-principal:active { transform: none; }
+}

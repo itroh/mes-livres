@@ -25,7 +25,7 @@
   main {
     max-width: 40rem;
     margin: 0 auto;
-    padding: 1rem;
+    padding: 0 20px;
   }
   :global(button, input) {
     min-height: 44px;

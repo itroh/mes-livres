@@ -19,7 +19,7 @@ Ce fichier est la seule source des couleurs, polices et composants. On réutilis
 
 ## Couleurs
 
-Toutes passent par ces jetons CSS ; aucune couleur écrite en dur ailleurs.
+Toutes passent par ces jetons CSS, déclarés dans `src/app.css` ; aucune couleur écrite en dur ailleurs.
 
 | Jeton | Valeur | Rôle |
 |---|---|---|
@@ -37,7 +37,7 @@ Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans tei
 
 ## Typographie
 
-- **Une seule police :** Epilogue (Google Fonts), 400, 600 et 700.
+- **Une seule police :** Epilogue, 400, 600 et 700, servie par l'appli (`@fontsource-variable/epilogue`) et non par Google Fonts : rien ne part chez Google, et la police reste là hors ligne.
 - **Titre d'écran :** 700, 32 px, interlettrage -0,04 em, interligne 1,05.
 - **Titre d'un livre :** 600, 16 px. **Texte courant :** 400, 16 px, interligne 1,5. **Secondaire :** 400, 14 à 15 px, en `--color-muted`.
 - **Chiffres** (année, compteur) : chiffres tabulaires. Jamais de libellé en capitales espacées.

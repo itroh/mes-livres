@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
+    "@fontsource-variable/epilogue": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "barcode-detector": "^3.2.6",
     "zxing-wasm": "3.1.9"
