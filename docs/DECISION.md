@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-19 · 2026-12-17 · L'aplat sur tous les écrans, le compte derrière un pictogramme
+
+- **Décision :** chaque écran commence par l'aplat de la fiche (DEC-18) : une barre (la navigation à gauche, les pictogrammes à droite), puis le nom de l'écran. L'en-tête de la liste (« Ma bibliothèque », l'e-mail, « Me déconnecter ») ne s'affiche plus que sur la liste, et non plus au-dessus de la fiche ou de l'ajout. Sur la liste, l'aplat porte « Ma bibliothèque » et le nombre de livres ; l'adresse de connexion et « Me déconnecter » passent dans une feuille, ouverte par un pictogramme du compte. L'ajout d'un livre (le viseur à cheval sur l'aplat), le livre trouvé à confirmer (la tête de la fiche en édition) et la connexion (le nom et la promesse sur l'aplat) suivront, écran par écran, d'après `maquettes/harmonisation.html`.
+- **Pourquoi :** Hortense aimait la fiche redessinée, mais voyait le reste de l'appli décroché de l'aplat, et l'en-tête de la liste casser le rendu de la fiche. Une seule tête pour tous les écrans rend l'appli cohérente et dit toujours où l'on est. L'adresse de connexion ne sert qu'à se déconnecter : elle n'a pas à occuper la tête.
+- **Conséquences :** `src/app.css` (la tête, la barre, le pictogramme d'action et la feuille deviennent communs), `src/Bibliotheque.svelte`, `src/FicheLivre.svelte`, `DESIGN.md` (tête d'écran, feuille du compte), `PARCOURS.md` (②), `BACKLOG.md` (la carte du design passe en Now). Le filet noir au-dessus de la liste disparaît : l'aplat la délimite.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-18 · 2026-12-17 · La fiche d'un livre redessinée : un aplat, la couverture qui déborde, des pictogrammes
 
 - **Décision :** la tête de la fiche repose sur un aplat bleuté très clair (`--color-aplat`, couleur fixe), et la couverture (128 × 192 px, avec une ombre) est posée à cheval sur son bord, le titre et l'auteur à côté. « Modifier » et « Supprimer » deviennent un crayon et une corbeille nus (sans contour, 44 px, nommés pour les lecteurs d'écran), dans la barre du haut, en face de « Ma bibliothèque ». La corbeille est rouge (`--color-danger`) et ouvre une feuille qui monte du bas, au-dessus d'un voile : la question, « Supprimer définitivement » en rouge, « Annuler » en lien, qui reçoit le focus. Le mode édition reprend la même tête (« Modifier le livre », une croix pour annuler) ; « Reprendre la photo » et « Retirer la couverture » sont à côté de la couverture, « Enregistrer » en bas. Les champs de saisie passent sur fond blanc, avec un bord gris moyen (`--color-field-border`, 3,3:1).

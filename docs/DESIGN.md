@@ -56,12 +56,14 @@ Plate. Une ombre (`--shadow-float`) seulement sous ce qui flotte : un menu, une 
 ## Formes
 
 - Rayon de 10 px sur les boutons et les champs, de 4 px sur les couvertures, pastilles entièrement arrondies.
-- Filet de 1 px noir au-dessus d'une liste, filets de 1 px `--color-rule` entre les lignes. Pas de cartes.
+- Filets de 1 px `--color-rule` entre les lignes. Pas de cartes. L'aplat de la tête délimite le haut de l'écran (DEC-19).
 
 ## Composants
 
 Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 
+- **Tête d'écran** (DEC-19, classes `.tete`, `.barre`, `.titre-ecran` de `src/app.css`) : sur chaque écran, l'aplat pleine largeur ; la barre de 56 px (navigation à gauche, pictogrammes à droite), puis le nom de l'écran. Sur la liste, « Ma bibliothèque » (titre d'écran, 32 px) et le nombre de livres en `--color-muted` ; le pictogramme du compte à droite. Avec `.tete-cheval`, l'aplat s'arrête à 176 px pour qu'une couverture ou un viseur soit posé à cheval sur son bord.
+- **Feuille du compte :** « Mon compte », « Votre adresse de connexion : … », « Me déconnecter » en bouton principal, « Fermer » en lien, qui reçoit le focus.
 - **Ligne de livre :** couverture 48 × 72 px à gauche ; titre puis auteur au centre, puis le lieu et la pastille du prêt s'ils sont renseignés ; année à droite. Toute la ligne est un lien vers la fiche (cible d'au moins 44 px).
 - **Couverture manquante :** cadre en pointillé avec une icône de livre barré, et « Pas de couverture » pour les lecteurs d'écran. Une année inconnue s'écrit « Année inconnue ».
 - **Pastille du prêt :** « Prêté à Camille », fond `--color-accent-soft`. Le texte porte l'information, pas la couleur.

@@ -147,7 +147,7 @@
 
 {#if mode === "modifier"}
   <form class="modifier" onsubmit={enregistrer}>
-    <div class="tete">
+    <div class="tete tete-cheval">
       <div class="barre">
         <h2 class="titre-ecran" bind:this={titre} tabindex="-1">Modifier le livre</h2>
         <button type="button" class="picto" aria-label="Annuler les modifications" onclick={() => ((mode = "voir"), (erreur = ""))} disabled={!!attente}>
@@ -199,7 +199,7 @@
   </form>
 {:else}
   <article class="fiche">
-    <div class="tete">
+    <div class="tete tete-cheval">
       <div class="barre">
         <button type="button" class="btn-lien retour" onclick={() => fermer(change)}>
           {@render picto(RETOUR)}Ma bibliothèque
@@ -258,26 +258,11 @@
 {/if}
 
 <style>
-  /* La tête de fiche (DEC-18) : la barre et le haut de la couverture sur l'aplat, la couverture à cheval sur son bord. */
-  .tete {
-    margin: 0 -20px; padding: 0 20px;
-    background: linear-gradient(var(--color-aplat) 0 var(--bande), transparent 0);
-    --bande: 176px;
-  }
-  .barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; margin-right: -12px; }
+  /* La tête (aplat, barre, pictogrammes) et la feuille de confirmation sont dans app.css (DEC-18). */
   .retour { display: inline-flex; align-items: center; gap: 4px; }
   .retour :global(svg), .avec-picto :global(svg) { width: 20px; height: 20px; flex: none; }
   .pictos { display: flex; gap: 4px; }
-  .picto {
-    width: 44px; height: 44px; display: grid; place-items: center;
-    border: 0; border-radius: 50%; background: none; color: var(--color-ink); cursor: pointer;
-    transition: background-color var(--dur-micro) var(--ease-out);
-  }
-  .picto:hover { background: color-mix(in oklch, var(--color-ink) 7%, transparent); }
-  .picto:active { background: color-mix(in oklch, var(--color-ink) 12%, transparent); }
-  .picto :global(svg) { width: 24px; height: 24px; }
   .picto.danger { color: var(--color-danger); }
-  .titre-ecran { margin: 0; color: var(--color-ink); font: 700 1.0625rem/1.2 var(--font); }
   .titre-ecran:focus, h2:focus { outline: none; }
 
   .identite { display: flex; gap: 18px; align-items: flex-end; padding-top: 16px; }
@@ -314,17 +299,6 @@
   .doublon { margin: 16px 0 0; font-size: 0.9375rem; }
   .doublon .btn-lien { margin-left: 4px; font-size: 0.9375rem; }
 
-  /* La feuille de confirmation : elle monte du bas, au-dessus d'un voile. */
-  .feuille {
-    inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 40rem; max-height: 90dvh;
-    padding: 24px 20px 28px; border: 0; border-radius: 20px 20px 0 0;
-    background: var(--color-paper); color: var(--color-ink-2); box-shadow: var(--shadow-float);
-  }
-  .feuille[open] { display: grid; gap: 12px; animation: monter 200ms var(--ease-out); }
-  .feuille::backdrop { background: color-mix(in oklch, var(--color-ink) 45%, transparent); }
-  .feuille p { margin: 0; }
-  .question { color: var(--color-ink); font: 700 1.1875rem/1.25 var(--font); }
-  .feuille .btn-lien { justify-self: center; }
   .btn-danger {
     display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;
     min-height: 52px; padding: 0 20px; border: 0; border-radius: var(--radius-control); cursor: pointer;
@@ -332,8 +306,6 @@
   }
   .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-danger :global(svg) { width: 20px; height: 20px; }
-  @keyframes monter { from { transform: translateY(24px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .feuille[open] { animation: none; } }
 
   /* Le mode édition. */
   .actions-couverture { display: grid; justify-items: start; }

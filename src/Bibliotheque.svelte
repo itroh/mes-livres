@@ -22,6 +22,8 @@
   let ajout = $state(false);
   // La fiche ouverte (PARCOURS ⑥), ou null pour la liste.
   let ouvert = $state<Livre | null>(null);
+  // La feuille du compte : l'adresse de connexion et « Me déconnecter » (DEC-19).
+  let compte = $state<HTMLDialogElement>();
 
   function fermerFiche(change: boolean) {
     ouvert = null;
@@ -33,14 +35,6 @@
     if (ajoute) chargement = charger();
   }
 </script>
-
-<header class="entete">
-  <h1>Ma bibliothèque</h1>
-  <p class="compte">
-    {email}
-    <button type="button" class="btn-lien" onclick={() => base.auth.signOut()}>Me déconnecter</button>
-  </p>
-</header>
 
 {#snippet iconeScan()}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -57,6 +51,29 @@
     {/key}
   {/await}
 {:else}
+  <header class="tete">
+    <div class="barre">
+      <span></span>
+      <button type="button" class="picto" aria-label="Mon compte" onclick={() => compte?.showModal()}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21c1-4 4-6 8-6s7 2 8 6" />
+        </svg>
+      </button>
+    </div>
+    <h1>Ma bibliothèque</h1>
+    {#await chargement then livres}
+      {#if livres.length > 0}<p class="nombre">{livres.length} {livres.length > 1 ? "livres" : "livre"}</p>{/if}
+    {/await}
+  </header>
+
+  <dialog class="feuille" bind:this={compte} aria-labelledby="compte-titre">
+    <p id="compte-titre" class="question">Mon compte</p>
+    <p>Votre adresse de connexion : <strong class="adresse">{email}</strong></p>
+    <button type="button" class="btn-principal" onclick={() => base.auth.signOut()}>Me déconnecter</button>
+    <!-- svelte-ignore a11y_autofocus : le choix qui ne change rien reçoit le focus -->
+    <button type="button" class="btn-lien" onclick={() => compte?.close()} autofocus>Fermer</button>
+  </dialog>
+
   {#await chargement}
     <p class="etat" role="status">Chargement de votre bibliothèque…</p>
   {:then livres}
@@ -69,7 +86,6 @@
         </button>
       </section>
     {:else}
-      <p class="nombre">{livres.length} {livres.length > 1 ? "livres" : "livre"}</p>
       <ul class="livres">
         {#each livres as livre (livre.id)}
           <li>
@@ -115,7 +131,6 @@
 {/if}
 
 <style>
-  .entete { padding: 24px 0 8px; }
   h1 {
     margin: 0;
     color: var(--color-ink);
@@ -123,15 +138,11 @@
     letter-spacing: -0.04em;
     overflow-wrap: break-word;
   }
-  .compte {
-    display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px;
-    margin: 4px 0 0; color: var(--color-muted); font-size: 0.875rem;
-    overflow-wrap: anywhere;
-  }
-  .compte .btn-lien { font-size: 0.875rem; }
-  .nombre, .etat { margin: 8px 0 16px; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .nombre { margin: 6px 0 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .adresse { color: var(--color-ink); overflow-wrap: anywhere; }
+  .etat { margin: 16px 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 
-  .livres { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-ink); }
+  .livres { margin: 0; padding: 0; list-style: none; }
   .livres li { border-bottom: 1px solid var(--color-rule); }
   /* Toute la ligne ouvre la fiche du livre (DESIGN.md, Ligne de livre). */
   .ligne {
@@ -166,7 +177,7 @@
     background: var(--color-paper); border-top: 1px solid var(--color-rule);
   }
 
-  .vide { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--color-ink); }
+  .vide { padding-top: 24px; }
   .vide p { margin: 0 0 8px; }
   .vide-titre { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
   .vide .btn-principal { margin-top: 20px; }

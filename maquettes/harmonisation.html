@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : l'aplat sur tous les écrans</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .planche { display: flex; gap: 24px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; font: 600 15px/1.2 var(--font); color: var(--color-ink); max-width: 390px; }
+  .legende small { display: block; font-weight: 400; color: var(--color-muted); margin-top: 2px; }
+  .ecran { position: relative; width: 390px; height: 844px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 28px; padding: 0 20px; }
+
+  /* La tête commune : l'aplat, la barre, le titre de l'écran. */
+  .tete { margin: 0 -20px; padding: 0 20px 20px; background: var(--color-aplat); }
+  .tete.cheval { padding-bottom: 0; background: linear-gradient(var(--color-aplat) 0 var(--bande, 176px), transparent 0); }
+  .barre { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin-right: -12px; }
+  .barre .vide { flex: 1; }
+  .lien { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .lien svg { width: 20px; height: 20px; flex: none; }
+  .picto { width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-ink); }
+  .picto svg { width: 24px; height: 24px; }
+  .titre-ecran { margin: 0; color: var(--color-ink); font: 700 17px/1.2 var(--font); }
+  h1 { margin: 0; color: var(--color-ink); font: 700 32px/1.05 var(--font); letter-spacing: -0.04em; }
+  .sous-titre { margin: 6px 0 0; color: var(--color-muted); font-size: 15px; }
+
+  /* La liste */
+  .livres { margin: 0; padding: 0; list-style: none; }
+  .livres li { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--color-rule); }
+  .mini { width: 48px; height: 72px; border-radius: var(--radius-cover); }
+  .livres .t { margin: 0; color: var(--color-ink); font-weight: 600; }
+  .livres .a { margin: 0; font-size: 15px; }
+  .livres .an { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+  .btn-principal svg { width: 22px; height: 22px; }
+
+  /* L'ajout : le viseur à cheval sur l'aplat, comme la couverture sur la fiche. */
+  .viseur { position: relative; height: 230px; border-radius: 12px; background: oklch(28% 0.01 250); box-shadow: var(--shadow-cover); display: grid; place-items: center; }
+  .viseur .cadre { width: 220px; height: 110px; border: 2px solid oklch(98% 0 0 / 0.9); border-radius: 8px; }
+  .viseur p { position: absolute; bottom: 12px; margin: 0; color: oklch(98% 0 0); font-size: 14px; }
+  .champ { display: grid; gap: 4px; margin: 0; }
+  .champ label { color: var(--color-ink); font: 600 15px/1.2 var(--font); }
+  .champ .input { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+  .champ .input.vide { color: var(--color-muted); }
+  .aide { color: var(--color-muted); font-size: 14px; }
+  .pile { display: grid; gap: 16px; padding-top: 24px; }
+  .bouton-contour { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--radius-control); border: 1.5px solid var(--color-ink); color: var(--color-ink); font-weight: 600; }
+
+  /* La fiche à confirmer : la tête de la fiche en édition. */
+  .identite { display: flex; gap: 18px; align-items: flex-end; padding-top: 16px; }
+  .couv { width: 128px; height: 192px; flex: none; padding: 14px 12px; display: grid; align-content: space-between; border-radius: var(--radius-cover); box-shadow: var(--shadow-cover); font: 700 15px/1.15 var(--font); background: oklch(42% 0.08 250); color: oklch(97% 0.01 250); }
+  .couv small { font-weight: 400; font-size: 11px; }
+  .consigne { margin: 0; padding-bottom: 2px; font-size: 15px; }
+  .source { margin: 0; color: var(--color-muted); font-size: 14px; }
+
+  /* La connexion : l'aplat porte le nom et la promesse. */
+  .accueil { padding: 72px 0 28px; }
+  .accueil h1 { font-size: 40px; }
+  .accueil .promesse { margin: 10px 0 0; color: var(--color-ink-2); font-size: 18px; line-height: 1.35; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="compte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
+  <symbol id="loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+</svg>
+
+<div class="planche">
+  <div>
+    <p class="legende">1. La liste<small>L'e-mail et « Me déconnecter » passent derrière le pictogramme du compte.</small></p>
+    <div class="ecran">
+      <div class="tete">
+        <div class="barre"><span class="vide"></span><span class="picto" aria-label="Mon compte"><svg><use href="#compte"/></svg></span></div>
+        <h1>Ma bibliothèque</h1>
+        <p class="sous-titre">12 livres</p>
+      </div>
+      <ul class="livres">
+        <li><span class="mini" style="background:oklch(42% 0.08 250)"></span><div><p class="t">Les Bienveillantes</p><p class="a">Jonathan Littell</p></div><span class="an">2006</span></li>
+        <li><span class="mini" style="background:oklch(55% 0.17 30)"></span><div><p class="t">Jurassic Park</p><p class="a">Michael Crichton</p></div><span class="an">1992</span></li>
+        <li><span class="mini" style="background:oklch(98% 0.005 90);outline:1px solid var(--color-rule)"></span><div><p class="t">L'Étranger</p><p class="a">Albert Camus</p></div><span class="an">1972</span></li>
+        <li><span class="mini" style="background:oklch(70% 0.1 150)"></span><div><p class="t">Philo-cognitifs</p><p class="a">Fanny Nusbaum</p></div><span class="an">2019</span></li>
+      </ul>
+      <div class="pied"><span class="btn-principal"><svg><use href="#scan"/></svg>Ajouter un livre</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">2. Ajouter un livre<small>Le viseur à cheval sur l'aplat, comme la couverture sur la fiche.</small></p>
+    <div class="ecran">
+      <div class="tete cheval" style="--bande:150px">
+        <div class="barre"><span class="titre-ecran">Ajouter un livre</span><span class="picto" aria-label="Annuler"><svg><use href="#croix"/></svg></span></div>
+        <p class="consigne" style="margin:0 0 16px">Visez le code-barres, au dos du livre.</p>
+        <div class="viseur"><span class="cadre"></span><p>Recherche du code-barres…</p></div>
+      </div>
+      <div class="pile">
+        <p class="champ"><label>Ou tapez l'ISBN</label><span class="input vide"></span><span class="aide">Les 10 ou 13 chiffres sous le code-barres.</span></p>
+        <span class="bouton-contour">Chercher le livre</span>
+        <span class="lien" style="justify-self:center">Mon livre n'a pas d'ISBN</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">3. Le livre trouvé, à confirmer<small>La même tête que la fiche en édition.</small></p>
+    <div class="ecran">
+      <div class="tete cheval">
+        <div class="barre"><span class="titre-ecran">Ajouter un livre</span><span class="picto" aria-label="Annuler"><svg><use href="#croix"/></svg></span></div>
+        <div class="identite">
+          <div class="couv">Les Bienveillantes<small>Jonathan Littell</small></div>
+          <div><p class="consigne">Vérifiez la fiche, corrigez-la si besoin.</p></div>
+        </div>
+      </div>
+      <div class="pile">
+        <p class="champ"><label>Titre</label><span class="input">Les Bienveillantes</span></p>
+        <p class="champ"><label>Auteur</label><span class="input">Jonathan Littell</span></p>
+        <p class="champ"><label>Éditeur</label><span class="input">Gallimard</span></p>
+        <p class="champ"><label>Année de l'édition</label><span class="input" style="width:8rem">2006</span></p>
+      </div>
+      <div class="pied"><span class="btn-principal">Ajouter à ma bibliothèque</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">4. La connexion<small>L'aplat porte le nom et la promesse.</small></p>
+    <div class="ecran">
+      <div class="tete">
+        <div class="accueil">
+          <h1>Mes livres</h1>
+          <p class="promesse">Votre bibliothèque, sans rien saisir.</p>
+        </div>
+      </div>
+      <div class="pile">
+        <p class="titre-ecran" style="font-size:19px">Se connecter</p>
+        <p class="champ"><label>E-mail</label><span class="input vide"></span></p>
+        <p class="champ"><label>Mot de passe</label><span class="input vide"></span></p>
+        <span class="btn-principal">Me connecter</span>
+        <span class="lien" style="justify-self:center">Créer un compte</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

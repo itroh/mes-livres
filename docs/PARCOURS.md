@@ -42,7 +42,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 - **On demande :** au besoin, un titre ou un auteur à chercher, et l'ordre de tri (titre, auteur, date d'ajout).
 - **On renvoie :** la liste des livres, avec pour chacun sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. La première fois, la liste est vide et propose de scanner un premier livre.
 - **Mots bannis :** à définir.
-- **Sortie :** vers ③ (ajouter un livre) ou vers ⑥ (un livre de la liste).
+- **Sortie :** vers ③ (ajouter un livre) ou vers ⑥ (un livre de la liste). Le pictogramme du compte ouvre une feuille avec l'adresse de connexion et « Me déconnecter » (DEC-19).
 - **User stories :** US-07, US-10.
 
 ## ③ Scanner un livre

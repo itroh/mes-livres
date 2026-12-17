@@ -6,15 +6,14 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12), avec sa couverture détourée dans Supabase Storage (DEC-14). Fait quand : une correction ou une suppression se voit dans la liste.
+- **Le design, appliqué (DEC-15, DEC-19) :** l'aplat sur tous les écrans, d'après `maquettes/harmonisation.html` : la liste et son en-tête (fait, à valider sur le téléphone), puis l'ajout d'un livre, le livre trouvé à confirmer, la connexion ; dessiner l'attente et l'erreur ; créer l'icône de l'appli. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur le téléphone.
 
 ## Next
 
 1. **Le lieu et le prêt (US-11, US-05) :** deux champs facultatifs, à l'ajout et sur la fiche (RM-11, RM-03). Change le modèle de données : colonnes à faire valider par Hortense. Fait quand : la liste montre où un livre est rangé et à qui il est prêté.
 2. **Chercher et trier (US-10) :** par titre ou auteur, sans tenir compte des majuscules ni des accents ; tri par titre, auteur ou date d'ajout. Fait quand : on retrouve un livre dans la liste en quelques lettres.
 3. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
-4. **Le design, appliqué (DEC-15) :** reprendre la direction « Outil net » de `DESIGN.md` dans `src/`, en commençant par la bibliothèque ; dessiner les écrans qui manquent (fiche à confirmer, fiche d'un livre, connexion, attente, erreur) ; créer l'icône de l'appli. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : chaque écran suit `DESIGN.md` et l'appli s'installe sur l'écran d'accueil.
-5. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
+4. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
 
 ## Later
 
