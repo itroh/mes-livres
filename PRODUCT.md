@@ -152,7 +152,7 @@ En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir l
 - **RM-07 (vision à terme) :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
 - **RM-08 :** chaque livre enregistré garde, pour chaque champ, la source qui l'a donné (`bnf`, `inventaire`, `openlibrary` ou `manuel`). Il garde aussi les champs qu'aucune source n'a donnés et que l'utilisateur a remplis, et les champs donnés qu'il a modifiés.
 - **RM-09 :** la fiche d'un ISBN est cherchée à la BnF, puis dans Inventaire, puis dans Open Library. Chaque champ, couverture comprise, vient de la première source qui le donne. Si aucune source ne connaît l'ISBN, il est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.
-- **RM-10 :** l'année affichée est l'année de l'édition qui correspond à l'ISBN, pas celle de l'impression de l'exemplaire. Elle est modifiable comme les autres champs.
+- **RM-10 :** l'année affichée est l'année de l'édition qui correspond à l'ISBN, pas celle de l'impression de l'exemplaire. Elle est optionnelle et modifiable comme les autres champs ; elle sert surtout au message de doublon (RM-01). Quand la BnF ne répond pas à temps, elle peut venir d'une autre source et différer (DEC-09).
 
 ## Hors périmètre
 

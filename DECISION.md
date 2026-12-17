@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-09 · 2026-12-17 · On n'attend pas la BnF plus de 6 secondes
+
+- **Décision :** chaque source a 6 secondes pour répondre. Si la BnF ne répond pas à temps, la fiche vient d'Inventaire et d'Open Library, sans mention particulière à l'écran ; elle n'entre pas dans le cache, et la BnF sera de nouveau interrogée au prochain scan de ce livre. L'année de l'édition est optionnelle : elle sert surtout au message de doublon (RM-01), et elle reste affichée dans la liste pour l'instant.
+- **Pourquoi :** le 2026-12-17, la BnF a mis 7 à 15 secondes à répondre, quel que soit le format, alors qu'elle répondait en 0,1 à 2,5 secondes la veille. Attendre 15 secondes par livre scanné est trop long. Sans la BnF, la fiche reste juste pour le titre et l'auteur ; seuls l'éditeur ou l'année peuvent différer (Le Parfum : 1995 au lieu de 1986), et l'utilisateur les corrige à la confirmation. Les options écartées : attendre jusqu'à 15 secondes, ou afficher « La BnF n'a pas répondu ».
+- **Conséquences :** `PRODUCT.md` (RM-10), `AGENTS.md` (sources ISBN). Aucun changement de code : `src/lib/fiche.ts` appliquait déjà cette règle.
+- **Source :** test de la fonction `lookup-isbn` et choix d'Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-08 · 2026-12-16 · Quelle notice garder quand la BnF en renvoie plusieurs
 
 - **Décision :** parmi les notices que la BnF renvoie pour un ISBN, on garde celle dont l'année d'édition est la plus ancienne. À année égale, on garde la première ; une notice sans année passe après les autres. L'année reste modifiable à l'écran de confirmation (RM-10).
