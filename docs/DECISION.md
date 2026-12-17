@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-12 · 2026-12-17 · Un livre sans ISBN : la couverture lue par Claude Haiku
+
+- **Décision :** pour un livre sans ISBN, l'appli propose d'abord de photographier sa couverture. Claude Haiku (`claude-haiku-5-5`) y lit le titre, l'auteur et l'éditeur, par une fonction serveur (`/api/couverture`) ; la clé reste un secret Cloudflare. On garde seulement ce qui est lu : un champ illisible reste vide, et l'année n'est pas cherchée. Ces champs ont la source `ia` (RM-08). La photo est réduite sur le téléphone, envoyée à l'IA, puis gardée nulle part. La saisie sans photo reste possible.
+- **Pourquoi :** sans ISBN, il fallait tout taper, ce qui contredit la promesse. Claude Haiku a déjà été testé sur les étagères d'Hortense (86 % des livres identifiés) et coûte moins d'un millième de dollar par couverture. Mistral, européen, a été envisagé puis écarté par Hortense. Chercher l'année et l'éditeur dans les catalogues par le titre risquerait de donner une autre édition : c'est remis à plus tard.
+- **Conséquences :** `PRODUCT.md` (US-06, RM-08, hors périmètre), `PARCOURS.md` (⑤), `BACKLOG.md`, `AGENTS.md` (carte du code, secrets). Nouveau secret Cloudflare `ANTHROPIC_API_KEY`, et la même ligne dans `.dev.vars` en local.
+- **Source :** demande et choix d'Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-11 · 2026-12-17 · Trois blocs : ajouter un livre, gérer sa liste, ajouter en masse
 
 - **Décision :** le produit tient en trois blocs. (1) Ajouter un livre, un par un : scan du code-barres, ISBN tapé, ou saisie à la main. (2) Gérer sa liste : la voir, chercher et trier, modifier et supprimer un livre, noter son lieu (texte libre) et son prêt (« prêté à » ou « prêté par » une personne, ou rien). (3) Ajouter en masse par la photo d'une étagère, encore à dégrossir. La V1 réunit les blocs 1 et 2 ; le bloc 3 est la V2. Le contenu exploratoire (tests de l'IA, hypothèses, consigne de la photo, outils de test) quitte `PRODUCT.md` et `AGENTS.md` pour `EXPLORATION.md`.

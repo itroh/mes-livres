@@ -1,0 +1,54 @@
+// POST /api/couverture : lit le titre, l'auteur et l'éditeur sur la photo d'une couverture (DEC-12), pour une personne connectée.
+// Corps : { image: "<JPEG en base64>" }. La photo n'est gardée nulle part : elle part à l'IA, puis elle est oubliée.
+// Variables de Cloudflare Pages : SUPABASE_URL, et les secrets SUPABASE_SECRET_KEY et ANTHROPIC_API_KEY.
+import Anthropic from "@anthropic-ai/sdk";
+import { verifierSession, type EnvSupabase } from "../../src/lib/session-serveur.ts";
+import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from "../../src/lib/couverture.ts";
+import type { Source } from "../../src/lib/fiche.ts";
+
+type Contexte = { request: Request; env: EnvSupabase & { ANTHROPIC_API_KEY: string } };
+
+// L'appli réduit la photo à 1200 px avant l'envoi (moins de 500 Ko) : au-delà, la requête n'est pas la nôtre.
+const TAILLE_MAX = 2_000_000;
+
+export async function onRequestPost({ request, env }: Contexte): Promise<Response> {
+  const base = await verifierSession(request, env);
+  if (base instanceof Response) return base;
+
+  const corps = (await request.json().catch(() => null)) as { image?: unknown } | null;
+  const image = corps?.image;
+  if (typeof image !== "string" || !image || image.length > TAILLE_MAX) {
+    return Response.json({ erreur: "image_invalide" }, { status: 400 });
+  }
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  try {
+    const reponse = await client.messages.create({
+      model: MODELE_COUVERTURE,
+      max_tokens: 2000,
+      output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA_COUVERTURE } },
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
+            { type: "text", text: CONSIGNE_COUVERTURE },
+          ],
+        },
+      ],
+    });
+    const texte = reponse.stop_reason === "end_turn" ? reponse.content.find((b) => b.type === "text")?.text : undefined;
+    let brut: unknown = null;
+    try {
+      brut = texte ? JSON.parse(texte) : null;
+    } catch {}
+    const fiche = nettoyerLecture(brut);
+    const sources: Partial<Record<keyof typeof fiche, Source>> = {};
+    for (const champ of Object.keys(fiche) as (keyof typeof fiche)[]) sources[champ] = "ia";
+    return Response.json({ trouve: !!fiche.titre, fiche, sources });
+  } catch (e) {
+    if (e instanceof Anthropic.BadRequestError) return Response.json({ erreur: "image_invalide" }, { status: 400 });
+    if (e instanceof Anthropic.RateLimitError) return Response.json({ erreur: "trop_de_demandes" }, { status: 429 });
+    return Response.json({ erreur: "lecture_impossible" }, { status: 502 });
+  }
+}

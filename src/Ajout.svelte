@@ -6,9 +6,11 @@
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
 
-  type Proposition = { isbn: string; trouve: boolean; fiche: Notice; sources: Partial<Record<Champ, Source>> };
+  // lue : la fiche vient de la photo de la couverture (DEC-12).
+  type Proposition = { isbn: string; trouve: boolean; fiche: Notice; sources: Partial<Record<Champ, Source>>; lue?: boolean };
 
   let saisieIsbn = $state("");
+  let sansIsbn = $state(false);
   let proposition = $state<Proposition | null>(null);
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   let erreur = $state("");
@@ -46,6 +48,47 @@
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
   }
 
+  // Réduite à 1200 px en JPEG : la photo du téléphone pèse plusieurs Mo, l'IA n'en a pas besoin.
+  async function reduire(fichier: File): Promise<string> {
+    const image = await createImageBitmap(fichier);
+    const echelle = Math.min(1, 1200 / Math.max(image.width, image.height));
+    const toile = document.createElement("canvas");
+    toile.width = Math.round(image.width * echelle);
+    toile.height = Math.round(image.height * echelle);
+    toile.getContext("2d")!.drawImage(image, 0, 0, toile.width, toile.height);
+    return toile.toDataURL("image/jpeg", 0.85).split(",")[1];
+  }
+
+  // DEC-12 : la couverture est lue par l'IA côté serveur ; la photo n'est gardée nulle part.
+  async function lireCouverture(e: Event) {
+    const fichier = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!fichier) return;
+    erreur = "";
+    attente = "Lecture de la couverture…";
+    const image = await reduire(fichier).catch(() => null);
+    if (!image) {
+      attente = "";
+      erreur = "Cette photo n'a pas pu être ouverte. Réessayez, ou saisissez le livre sans photo.";
+      return;
+    }
+    const { data } = await base.auth.getSession();
+    const rep = await fetch("/api/couverture", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ image }),
+    }).catch(() => null);
+    attente = "";
+    if (!rep?.ok) {
+      erreur = rep?.status === 401
+        ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
+        : "La couverture n'a pas pu être lue. Réessayez, ou saisissez le livre sans photo.";
+      return;
+    }
+    const lu: Omit<Proposition, "isbn" | "lue"> = await rep.json();
+    proposition = { ...lu, isbn: "", lue: true };
+    champs = { titre: lu.fiche.titre ?? "", auteur: lu.fiche.auteur ?? "", editeur: lu.fiche.editeur ?? "", annee: "" };
+  }
+
   // US-06 : un livre sans code-barres (ancien, hors commerce) se saisit à la main, sans ISBN.
   function saisirSansIsbn() {
     erreur = "";
@@ -75,7 +118,17 @@
 
 <h2>Ajouter un livre</h2>
 
-{#if !proposition}
+{#if !proposition && sansIsbn}
+  <p>Photographiez la couverture : le titre, l'auteur et l'éditeur seront lus pour vous. Vous les vérifierez avant l'ajout.</p>
+  <p>
+    <label for="photo-couverture">Photographier la couverture</label><br />
+    <input id="photo-couverture" type="file" accept="image/*" capture="environment" onchange={lireCouverture} disabled={!!attente} />
+  </p>
+  <p>
+    <button type="button" onclick={saisirSansIsbn} disabled={!!attente}>Saisir le livre sans photo</button>
+    <button type="button" onclick={() => fermer(false)}>Annuler</button>
+  </p>
+{:else if !proposition}
   {#if !attente}<Scanner lu={chercher} />{/if}
   <form onsubmit={chercherSaisie}>
     <p>
@@ -86,10 +139,14 @@
     <button type="submit" disabled={!!attente}>Chercher le livre</button>
     <button type="button" onclick={() => fermer(false)}>Annuler</button>
   </form>
-  <p><button type="button" onclick={saisirSansIsbn} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
+  <p><button type="button" onclick={() => ((sansIsbn = true), (erreur = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
   <form onsubmit={ajouter}>
-    {#if proposition.trouve}
+    {#if proposition.lue && proposition.trouve}
+      <p>Vérifiez ce qui a été lu sur la couverture, corrigez-le si besoin, puis ajoutez le livre.</p>
+    {:else if proposition.lue}
+      <p>Le titre n'a pas pu être lu sur la photo. Saisissez le livre à la main.</p>
+    {:else if proposition.trouve}
       <p>Vérifiez la fiche, corrigez-la si besoin, puis ajoutez le livre.</p>
     {:else if proposition.isbn}
       <p>Aucune source ne connaît cet ISBN. Saisissez le livre à la main.</p>
