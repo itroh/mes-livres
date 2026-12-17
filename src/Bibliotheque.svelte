@@ -16,6 +16,8 @@
       });
 
   let chargement = $state(charger());
+  // Une couverture qui ne se charge pas (lien mort, source en panne) est traitée comme absente.
+  let sansImage = $state(new Set<string>());
   let ajout = $state(false);
 
   function fermerAjout(ajoute: boolean) {
@@ -38,15 +40,27 @@
     <p role="status">Chargement de votre bibliothèque…</p>
   {:then livres}
     {#if livres.length === 0}
-      <p>Votre bibliothèque est vide. Ajoutez un premier livre avec son ISBN pour commencer.</p>
+      <p>Votre bibliothèque est vide. Scannez le code-barres d'un premier livre pour commencer.</p>
     {:else}
-      <ul>
+      <p>{livres.length} {livres.length > 1 ? "livres" : "livre"}</p>
+      <ul class="livres">
         {#each livres as livre (livre.id)}
           <li>
-            {#if livre.couverture}<img src={livre.couverture} alt="" width="48" />{/if}
-            <strong>{livre.titre}</strong>
-            {#if livre.auteur}, {livre.auteur}{/if}
-            {#if livre.annee} ({livre.annee}){/if}
+            {#if livre.couverture && !sansImage.has(livre.id)}
+              <img
+                src={livre.couverture}
+                alt=""
+                loading="lazy"
+                onerror={() => (sansImage = new Set(sansImage).add(livre.id))}
+              />
+            {:else}
+              <span class="sans-couverture">Pas de couverture</span>
+            {/if}
+            <div>
+              <strong>{livre.titre}</strong>
+              {#if livre.auteur}<br />{livre.auteur}{:else}<br /><span>Auteur inconnu</span>{/if}
+              {#if livre.annee}<br /><small>{livre.annee}</small>{/if}
+            </div>
           </li>
         {/each}
       </ul>
@@ -55,3 +69,30 @@
     <p role="alert">Votre bibliothèque n'a pas pu être chargée. Vérifiez votre connexion, puis rechargez la page.</p>
   {/await}
 {/if}
+
+<style>
+  .livres {
+    list-style: none;
+    padding: 0;
+  }
+  .livres li {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0.75rem 0;
+  }
+  .livres img,
+  .sans-couverture {
+    flex: none;
+    width: 3.5rem;
+    height: 5.25rem;
+    object-fit: cover;
+  }
+  .sans-couverture {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    border: 1px dashed currentColor;
+    font-size: 0.7rem;
+  }
+</style>
