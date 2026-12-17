@@ -51,7 +51,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 - **On demande :** le code-barres du livre devant la caméra, ou l'ISBN tapé à la main si la lecture échoue.
 - **On renvoie :** une attente pendant la recherche (RM-09), puis la fiche trouvée.
 - **Mots bannis :** à définir.
-- **Sortie :** vers ④ si une fiche est trouvée. Si l'ISBN est introuvable, on le dit et on propose ⑤, avec l'ISBN déjà rempli.
+- **Sortie :** vers ④ si une fiche est trouvée. Si l'ISBN est introuvable, on le dit et on propose ⑤, avec l'ISBN déjà rempli. Un livre sans ISBN passe directement en ⑤ (« Mon livre n'a pas d'ISBN »).
 - **User stories :** US-02.
 
 ## ④ Confirmer la fiche
@@ -90,7 +90,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 | Connexion | à définir | ① | `src/Connexion.svelte` |
 | Bibliothèque (accueil) | à définir | ② | `src/Bibliotheque.svelte` |
 | Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte`, `src/Scanner.svelte` (caméra) |
-| Saisie à la main | à définir | ⑤ | à définir |
+| Saisie à la main | à définir | ⑤ | `src/Ajout.svelte` (la même fiche, vide) |
 | Fiche d'un livre | à définir | ⑥ | à définir |
 
 ## Ce qui n'est pas dans le parcours, volontairement

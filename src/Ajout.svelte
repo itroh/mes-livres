@@ -46,13 +46,20 @@
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
   }
 
+  // US-06 : un livre sans code-barres (ancien, hors commerce) se saisit à la main, sans ISBN.
+  function saisirSansIsbn() {
+    erreur = "";
+    proposition = { isbn: "", trouve: false, fiche: {}, sources: {} };
+    champs = { titre: "", auteur: "", editeur: "", annee: "" };
+  }
+
   async function ajouter(e: SubmitEvent) {
     e.preventDefault();
     if (!proposition) return;
     erreur = "";
     attente = "Ajout du livre…";
     const { error } = await base.from("livres").insert({
-      isbn: proposition.isbn,
+      isbn: proposition.isbn || null,
       titre: champs.titre.trim(),
       auteur: champs.auteur.trim() || null,
       editeur: champs.editeur.trim() || null,
@@ -79,19 +86,22 @@
     <button type="submit" disabled={!!attente}>Chercher le livre</button>
     <button type="button" onclick={() => fermer(false)}>Annuler</button>
   </form>
+  <p><button type="button" onclick={saisirSansIsbn} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
   <form onsubmit={ajouter}>
     {#if proposition.trouve}
       <p>Vérifiez la fiche, corrigez-la si besoin, puis ajoutez le livre.</p>
-    {:else}
+    {:else if proposition.isbn}
       <p>Aucune source ne connaît cet ISBN. Saisissez le livre à la main.</p>
+    {:else}
+      <p>Saisissez le livre à la main. Seul le titre est obligatoire.</p>
     {/if}
     {#if proposition.fiche.couverture}<img src={proposition.fiche.couverture} alt="Couverture du livre" width="120" />{/if}
     <p><label for="titre">Titre</label><br /><input id="titre" bind:value={champs.titre} required /></p>
     <p><label for="auteur">Auteur</label><br /><input id="auteur" bind:value={champs.auteur} /></p>
     <p><label for="editeur">Éditeur</label><br /><input id="editeur" bind:value={champs.editeur} /></p>
     <p><label for="annee">Année de l'édition</label><br /><input id="annee" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" /></p>
-    <p><small>ISBN {proposition.isbn}</small></p>
+    {#if proposition.isbn}<p><small>ISBN {proposition.isbn}</small></p>{/if}
     {#if doublon}<p role="status">{doublon}</p>{/if}
     <button type="submit" disabled={!!attente}>{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}</button>
     <button type="button" onclick={() => fermer(false)}>Annuler</button>
