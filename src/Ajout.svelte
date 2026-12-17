@@ -2,6 +2,7 @@
   import { base } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import { mesurer, messageDoublon } from "./lib/ajout.ts";
+  import Scanner from "./Scanner.svelte";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
 
@@ -19,14 +20,17 @@
 
   const doublon = $derived(proposition && champs.titre ? messageDoublon(livres, champs.titre, champs.auteur, champs.annee) : null);
 
-  async function chercher(e: SubmitEvent) {
+  function chercherSaisie(e: SubmitEvent) {
     e.preventDefault();
-    erreur = "";
     const isbn = isbn13(saisieIsbn);
-    if (!isbn) {
-      erreur = "Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.";
-      return;
-    }
+    if (isbn) chercher(isbn);
+    else erreur = "Cet ISBN n'est pas valide. Vérifiez les 10 ou 13 chiffres sous le code-barres.";
+  }
+
+  // Appelée par la caméra (Scanner) ou par la saisie, avec un ISBN déjà vérifié.
+  async function chercher(isbn: string) {
+    erreur = "";
+    saisieIsbn = isbn;
     attente = "Recherche du livre…";
     const { data } = await base.auth.getSession();
     const rep = await fetch(`/api/isbn/${isbn}`, { headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } }).catch(() => null);
@@ -65,9 +69,10 @@
 <h2>Ajouter un livre</h2>
 
 {#if !proposition}
-  <form onsubmit={chercher}>
+  {#if !attente}<Scanner lu={chercher} />{/if}
+  <form onsubmit={chercherSaisie}>
     <p>
-      <label for="isbn">ISBN</label><br />
+      <label for="isbn">Ou tapez l'ISBN</label><br />
       <input id="isbn" bind:value={saisieIsbn} autocomplete="off" aria-describedby="aide-isbn" required />
       <br /><small id="aide-isbn">Les 10 ou 13 chiffres sous le code-barres, au dos du livre.</small>
     </p>

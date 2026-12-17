@@ -77,7 +77,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 |---|---|---|---|
 | Connexion | à définir | ① | `src/Connexion.svelte` |
 | Bibliothèque (accueil) | à définir | ② | `src/Bibliotheque.svelte` |
-| Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte` |
+| Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte`, `src/Scanner.svelte` (caméra) |
 | Saisie à la main | à définir | ⑤ | à définir |
 
 ## Ce qui n'est pas dans le parcours, volontairement

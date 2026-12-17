@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-10 · 2026-12-17 · La lecture du code-barres : barcode-detector
+
+- **Décision :** la caméra lit le code-barres avec `barcode-detector`, qui reproduit le lecteur standard du navigateur (`BarcodeDetector`) grâce à ZXing-C++ compilé en WebAssembly (`zxing-wasm`). Le module de lecture (environ 1 Mo) est servi par notre site, pas par le serveur tiers prévu par défaut (jsDelivr). L'ISBN tapé à la main reste possible.
+- **Pourquoi :** Safari sur iPhone n'a pas de lecteur de code-barres. Parmi les bibliothèques gratuites (ZXing en JavaScript, html5-qrcode, Quagga2, barcode-detector), c'est la plus précise et la plus récente, et elle suit le standard du web : le jour où Safari aura son lecteur, on pourra la retirer sans réécrire l'écran. L'image de la caméra reste sur le téléphone. Les lecteurs payants (Scandit, Dynamsoft, STRICH) sont écartés, faute de budget.
+- **Conséquences :** `AGENTS.md` (stack, carte du code), l'écran d'ajout.
+- **Source :** comparaison des bibliothèques et choix d'Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-09 · 2026-12-17 · On n'attend pas la BnF plus de 6 secondes
 
 - **Décision :** chaque source a 6 secondes pour répondre. Si la BnF ne répond pas à temps, la fiche vient d'Inventaire et d'Open Library, sans mention particulière à l'écran ; elle n'entre pas dans le cache, et la BnF sera de nouveau interrogée au prochain scan de ce livre. L'année de l'édition est optionnelle : elle sert surtout au message de doublon (RM-01), et elle reste affichée dans la liste pour l'instant.

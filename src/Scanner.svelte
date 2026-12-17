@@ -1,0 +1,79 @@
+<script module lang="ts">
+  import { BarcodeDetector, prepareZXingModule } from "barcode-detector/ponyfill";
+  import lecteurWasm from "zxing-wasm/reader/zxing_reader.wasm?url";
+
+  // Le module de lecture vient de notre site, pas de jsDelivr (DEC-10).
+  prepareZXingModule({ overrides: { locateFile: (path, prefix) => (path.endsWith(".wasm") ? lecteurWasm : prefix + path) } });
+</script>
+
+<script lang="ts">
+  import { isbn13 } from "./lib/fiche.ts";
+
+  let { lu }: { lu: (isbn: string) => void } = $props();
+
+  let video = $state<HTMLVideoElement>();
+  let erreur = $state("");
+
+  $effect(() => {
+    if (!video) return;
+    const ecran = video;
+    let flux: MediaStream | undefined;
+    let fini = false;
+    let minuteur: ReturnType<typeof setTimeout>;
+    const arreter = () => flux?.getTracks().forEach((piste) => piste.stop());
+    const detecteur = new BarcodeDetector({ formats: ["ean_13"] });
+
+    async function chercherCode() {
+      if (fini) return;
+      const codes = await detecteur.detect(ecran).catch(() => []);
+      // Un EAN-13 qui n'est pas un ISBN (978 ou 979) est ignoré : on continue de chercher.
+      const isbn = codes.map((c) => isbn13(c.rawValue)).find(Boolean);
+      if (isbn) {
+        fini = true;
+        arreter();
+        lu(isbn);
+      } else minuteur = setTimeout(chercherCode, 150);
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      erreur = "Ce navigateur n'a pas accès à la caméra. Tapez l'ISBN ci-dessous.";
+      return;
+    }
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .then(async (f) => {
+        flux = f;
+        if (fini) return arreter();
+        ecran.srcObject = f;
+        await ecran.play();
+        chercherCode();
+      })
+      .catch((e: DOMException) => {
+        erreur = e.name === "NotAllowedError"
+          ? "L'accès à la caméra est refusé. Autorisez-le dans les réglages du navigateur, ou tapez l'ISBN ci-dessous."
+          : "La caméra n'a pas pu démarrer. Tapez l'ISBN ci-dessous.";
+      });
+
+    return () => {
+      fini = true;
+      clearTimeout(minuteur);
+      arreter();
+    };
+  });
+</script>
+
+{#if erreur}
+  <p role="alert">{erreur}</p>
+{:else}
+  <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
+  <video bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
+  <p>Placez le code-barres du livre devant la caméra.</p>
+{/if}
+
+<style>
+  video {
+    width: 100%;
+    max-height: 50vh;
+    object-fit: cover;
+  }
+</style>

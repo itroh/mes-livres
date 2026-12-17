@@ -6,7 +6,7 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **Scanner et confirmer (US-02, US-03, US-04) :** lecture du code-barres (ZXing), ISBN tapé en secours, fiche à corriger, doublons signalés, enregistrement de la source et des champs corrigés et manquants (RM-08). Fait quand : un livre scanné entre dans la bibliothèque. On commence par l'ISBN tapé à la main, puis la caméra.
+- **Scanner et confirmer (US-02, US-03, US-04) :** lecture du code-barres (barcode-detector, DEC-10), ISBN tapé en secours, fiche à corriger, doublons signalés, enregistrement de la source et des champs corrigés et manquants (RM-08). Fait quand : un livre scanné entre dans la bibliothèque. L'ISBN tapé et la caméra sont faits ; reste le test sur téléphone.
 
 ## Next
 
