@@ -11,19 +11,19 @@ Dernière revue : 2026-12-17
 ## Next
 
 1. **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
-2. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
-3. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
-4. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
+2. **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12). Fait quand : une correction ou une suppression se voit dans la liste.
+3. **Le lieu et le prêt (US-11, US-05) :** deux champs facultatifs, à l'ajout et sur la fiche (RM-11, RM-03). Change le modèle de données : colonnes à faire valider par Hortense. Fait quand : la liste montre où un livre est rangé et à qui il est prêté.
+4. **Chercher et trier (US-10) :** par titre ou auteur, sans tenir compte des majuscules ni des accents ; tri par titre, auteur ou date d'ajout. Fait quand : on retrouve un livre dans la liste en quelques lettres.
+5. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
+6. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
+7. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
 
 ## Later
 
-- La photo d'étagère analysée par l'IA, la vision à terme (DEC-05) : compter et identifier les livres, marquer sur la photo ceux à scanner, puis ajouter ou corriger un cadre à la main.
-- Le prêt (US-05, RM-03).
+- **V2, l'ajout en masse :** photographier une étagère, et une IA reconnaît les livres. À dégrossir : voir [`EXPLORATION.md`](EXPLORATION.md).
 - Un service d'envoi d'e-mails dédié (Resend, offre gratuite) avant d'ouvrir l'appli à d'autres personnes : l'envoi par défaut de Supabase est limité à quelques messages par heure.
 - La connexion avec Google.
 - Ajouter un livre à l'unité en photographiant sa couverture.
-- Le tri et la recherche dans la bibliothèque, l'édition avancée d'un livre.
-- Noter l'emplacement d'un livre (pièce, étagère).
 - Noter l'état d'un livre : neuf, bon ou abîmé.
 - Inventaire d'objets génériques, l'idée de départ (DEC-01).
 - Choisir le nom définitif.

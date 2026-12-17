@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-11 · 2026-12-17 · Trois blocs : ajouter un livre, gérer sa liste, ajouter en masse
+
+- **Décision :** le produit tient en trois blocs. (1) Ajouter un livre, un par un : scan du code-barres, ISBN tapé, ou saisie à la main. (2) Gérer sa liste : la voir, chercher et trier, modifier et supprimer un livre, noter son lieu (texte libre) et son prêt (« prêté à » ou « prêté par » une personne, ou rien). (3) Ajouter en masse par la photo d'une étagère, encore à dégrossir. La V1 réunit les blocs 1 et 2 ; le bloc 3 est la V2. Le contenu exploratoire (tests de l'IA, hypothèses, consigne de la photo, outils de test) quitte `PRODUCT.md` et `AGENTS.md` pour `EXPLORATION.md`.
+- **Pourquoi :** le début du projet était exploratoire ; le produit est maintenant clair. Le lieu et le prêt répondent aux douleurs de départ (savoir où est un livre, et chez qui), pour deux champs simples. Le prêt reste sans dates ni relances (RM-03).
+- **Conséquences :** `PRODUCT.md` (solution, US-05 et US-07 à US-11, RM-03, RM-11, RM-12, hors périmètre), `PARCOURS.md` (② et l'étape ⑥, la fiche d'un livre), `BACKLOG.md`, `EXPLORATION.md` (nouveau), `AGENTS.md`, `README.md`. Remplace, dans DEC-05, le passage du prêt en « Later », et dans DEC-01, l'emplacement hors de la V1. Le modèle de données (colonnes du lieu et du prêt) reste à valider.
+- **Source :** demande d'Hortense de rationaliser la doc, Claude Code, 2026-12-17.
+
+---
+
 ### DEC-10 · 2026-12-17 · La lecture du code-barres : barcode-detector
 
 - **Décision :** la caméra lit le code-barres avec `barcode-detector`, qui reproduit le lecteur standard du navigateur (`BarcodeDetector`) grâce à ZXing-C++ compilé en WebAssembly (`zxing-wasm`). Le module de lecture (environ 1 Mo) est servi par notre site, pas par le serveur tiers prévu par défaut (jsDelivr). L'ISBN tapé à la main reste possible.
@@ -88,7 +97,7 @@ L'ordre des sources et l'écart d'Inventaire.io sont remplacés par DEC-06.
   - **Les sources :** d'abord la BnF, puis Open Library, puis la saisie à la main. Inventaire.io et Google Books sont écartés.
   - **La mesure des sources :** chaque livre enregistré garde trois informations : sa source (`bnf`, `openlibrary` ou `manuel`), les champs que la source n'a pas donnés et que l'utilisateur a remplis (les manques), et les champs qu'elle a donnés et qu'il a modifiés (les erreurs). On les compare à l'écran de confirmation.
   - **Les doublons :** l'appli prévient, sans jamais bloquer. Deux livres sont des doublons s'ils ont le même titre et le même auteur, sans tenir compte des accents ni des majuscules. Quand l'année d'édition diffère, on le dit.
-  - **Le prêt :** il quitte la V1 et passe en « Later ».
+  - **Le prêt :** il quitte la V1 et passe en « Later » (remplacé par DEC-11 : il revient en V1, comme simple statut).
 - **Pourquoi :**
   - **Le code-barres d'abord :** l'ISBN donne une fiche exacte, sans IA payante, et la V1 est plus courte. La photo d'étagère reste le but du produit. Sa brique la plus utile, la recherche par ISBN, se construit dès maintenant.
   - **Svelte plutôt que React :** le brief de l'appli desktop proposait React, sans connaître DEC-01. Svelte est la stack de pousse-dehors, que Hortense maîtrise déjà. Elle demande moins de code, et Hortense pourra faire évoluer l'appli elle-même.
@@ -166,7 +175,7 @@ La partie OCR (Google Cloud Vision) est remplacée par DEC-02. Le périmètre de
   - **Open Library plutôt que Google Books :** la base est ouverte et ne demande pas de clé.
   - **Svelte plutôt que React :** c'est la stack de pousse-dehors, déjà maîtrisée. React aurait été plus parlant dans un portfolio, mais plus verbeux.
   - **En ligne plutôt que seulement sur le téléphone :** on retrouve sa collection sur plusieurs appareils, au prix d'une connexion. Hortense a déjà un compte Supabase.
-  - **L'emplacement et l'état hors de la V1 :** on garde la V1 au plus court.
+  - **L'emplacement et l'état hors de la V1 :** on garde la V1 au plus court (l'emplacement : remplacé par DEC-11, il revient en V1 comme « lieu »).
 - **Conséquences :** `PRODUCT.md`, `DESIGN.md`, `PARCOURS.md`, `BACKLOG.md`, `AGENTS.md`.
 - **Source :** entretien de lancement, 2026-12-16.
 

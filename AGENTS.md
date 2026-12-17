@@ -4,9 +4,9 @@ Ce fichier est lu au début de chaque session. Il tient en moins de 200 lignes :
 
 ## Mes livres en bref
 
-Une PWA pour téléphone qui constitue la bibliothèque d'une personne. En V1, on scanne le code-barres de chaque livre ; à terme, on photographiera ses étagères et une IA reconnaîtra les livres (DEC-05). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio, et le nom est provisoire. Le détail est dans `docs/PRODUCT.md`.
+Une PWA pour téléphone qui constitue la bibliothèque d'une personne, en trois blocs (DEC-11) : (1) ajouter un livre, un par un, par le scan de son code-barres, son ISBN tapé ou une saisie à la main ; (2) gérer sa liste : chercher, trier, modifier, supprimer, noter le lieu et le prêt ; (3) ajouter en masse par la photo d'une étagère, analysée par une IA. La V1 réunit les blocs 1 et 2 ; le bloc 3 est la V2, à dégrossir (`docs/EXPLORATION.md`). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio, et le nom est provisoire. Le détail est dans `docs/PRODUCT.md`.
 
-- **Hors V1 :** la photo d'étagère, le prêt, la photo de couverture, l'emplacement et l'état du livre, le tri et la recherche, les objets génériques, les notes et critiques.
+- **Hors V1 :** la photo d'étagère (V2), la photo de couverture, l'état du livre, les dates et relances de prêt, les objets génériques, les notes et critiques.
 - **Ton :** le vouvoiement, des phrases courtes, de la réassurance (détail dans `docs/PRODUCT.md`).
 
 ## Règles du produit
@@ -38,7 +38,7 @@ Une PWA pour téléphone qui constitue la bibliothèque d'une personne. En V1, o
   - **Inventaire.io :** `https://inventaire.io/api/entities/by-uris?uris=isbn:<isbn>` donne l'édition (titre `wdt:P1476`, année `wdt:P577`, éditeur `wdt:P123`, image) ; l'œuvre (`wdt:P629`) donne les auteurs (`wdt:P50`), dont on demande ensuite le nom. Données CC0. Lecture seule : jamais `autocreate`.
   - **Open Library :** `https://openlibrary.org/api/books?bibkeys=ISBN:<isbn>&format=json&jscmd=data`. Ses auteurs mêlent parfois les traducteurs. Faible volume seulement, avec un lien de courtoisie vers Open Library.
   - **Couvertures :** elles appartiennent aux éditeurs. On les affiche, on ne les redistribue pas.
-- **Données personnelles :** l'e-mail de connexion ; à terme, les photos et les noms des personnes liées aux prêts. Les photos seront supprimées une fois la liste validée (RM-05). La base légale est l'exécution du service.
+- **Données personnelles :** l'e-mail de connexion et les noms des personnes liées aux prêts (texte libre) ; en V2, les photos. Les photos seront supprimées une fois la liste validée (RM-05). La base légale est l'exécution du service.
 - **Secrets :** dans `.env`, jamais committé (`.gitignore`). Jamais de clé en dur dans le code. L'URL et la clé publique de Supabase vont dans `.env`. La clé de service de Supabase et une clé d'API d'IA restent côté serveur (secrets Cloudflare), jamais dans le navigateur.
 
 ```bash
@@ -53,10 +53,7 @@ Une tâche n'est finie que si `npm run check` passe.
 
 | Pour… | Regarde… |
 |---|---|
-| les photos de test d'Hortense (vision à terme) | `test-ocr/photos/` (non versionné) |
-| tester un modèle d'IA par l'API sur ces photos | `scripts/test-ia.mjs` : clé `ANTHROPIC_API_KEY` dans `.env`, lancer `node --env-file=.env scripts/test-ia.mjs [texte du nom des photos]` (autre modèle : variable `MODELE`, prix à ajouter dans `PRIX`), résultats dans `test-ocr/resultats-<modèle>.md` |
-| chercher ces résultats dans Open Library (H2) | `node scripts/completer-openlibrary.mjs test-ocr/resultats-<modèle>.md` : propositions dans `test-ocr/openlibrary-<fichier>.json`, à charger dans la page de notation ; lent (plusieurs secondes par livre) |
-| noter ces résultats et calculer les KPI | `scripts/noter-test.html`, à ouvrir dans le navigateur : charger le fichier de résultats et les photos, noter chaque ligne, télécharger le bilan |
+| les outils de test de la photo d'étagère (V2) | `docs/EXPLORATION.md`, « Les outils de test » |
 | tester les sources ISBN (H3) | `node scripts/test-isbn.mjs [test-ocr/isbn.txt]` : une ligne « photo isbn » par livre en entrée ; avec le code de `src/lib/fiche.ts`, fiches BnF, Inventaire et Open Library côte à côte, puis la fiche de la cascade et la source de chaque champ, dans `test-ocr/resultats-isbn.md`, avec une colonne « juste ? » à remplir |
 | l'appli | `src/` : `App.svelte` (session), `Connexion.svelte` (e-mail et mot de passe), `Bibliotheque.svelte` (la liste), `Ajout.svelte` (ISBN, fiche à confirmer, doublon, enregistrement), `Scanner.svelte` (caméra et lecture du code-barres, DEC-10) ; `src/lib/base.ts` (client Supabase), `src/lib/erreurs.ts` (messages d'erreur), `src/lib/fiche.ts` (ISBN et sources : la cascade, RM-09), `src/lib/ajout.ts` (mesure RM-08, doublons RM-01). Tests : `src/**/*.test.ts`, lancés par `npm test` |
 | la base | `supabase/schema.sql` : tables `livres` (RLS : chacun les siens) et `fiches_isbn` (cache, fermé au navigateur), à coller dans Supabase > SQL Editor |
@@ -71,6 +68,7 @@ Chaque information est écrite à un seul endroit ; partout ailleurs, un lien y 
 |---|---|---|
 | [`docs/DECISION.md`](docs/DECISION.md) | les choix tranchés et leurs raisons (DEC-xx) | un choix produit, design ou technique est fait ; on ajoute, on ne réécrit pas |
 | [`docs/BACKLOG.md`](docs/BACKLOG.md) | le backlog, le seul (Now, Next, Later) | une tâche avance, une piste apparaît ; une tâche terminée quitte la liste |
+| [`docs/EXPLORATION.md`](docs/EXPLORATION.md) | les premiers tests, les hypothèses, la V2 à dégrossir et ses outils de test | un test sur la photo d'étagère avance, une hypothèse change de statut |
 | [`docs/PRODUCT.md`](docs/PRODUCT.md) | problème, cibles, objectifs, KPI, solution, user stories, règles métier, hors périmètre, marque, principes | la cible, la promesse, une règle métier, le périmètre ou la voix changent ; une hypothèse est confirmée ou écartée |
 | [`docs/PARCOURS.md`](docs/PARCOURS.md) | promesse d'écran, règles UX, étapes, écrans, lexique | une étape ou un écran change, un mot entre au lexique |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | couleurs, polices, composants, accessibilité | une couleur, une police ou un composant change |

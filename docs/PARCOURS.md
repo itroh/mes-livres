@@ -12,17 +12,20 @@ Ce fichier décrit les étapes, les écrans et les mots de l'interface. Une éta
 - **Rien sans validation.** La fiche trouvée reste une proposition tant que l'utilisateur ne l'a pas confirmée.
 - **L'inconnu se montre.** Un champ que la source ne donne pas reste vide, jamais deviné. Un ISBN introuvable est annoncé comme tel.
 - **Prévenir, jamais bloquer.** Un doublon est signalé, et on peut toujours ajouter le livre.
+- **Une saisie courte.** Le lieu et le prêt sont facultatifs : on les note à l'ajout ou plus tard.
 - **Pas de fouillis.** Le titre et l'auteur d'abord. L'éditeur et l'édition restent en retrait.
 
 ## Vue d'ensemble
 
 ```
-① Se connecter  →  ② Voir sa bibliothèque  →  ③ Scanner un livre  →  ④ Confirmer la fiche  →  ② 
-                                                        ↓ ISBN introuvable
-                                                ⑤ Saisir le livre à la main  →  ②
+① Se connecter  →  ② Voir sa bibliothèque  →  ③ Scanner un livre  →  ④ Confirmer la fiche  →  ②
+                         │                              ↓ ISBN introuvable
+                         │                      ⑤ Saisir le livre à la main  →  ②
+                         ↓ un livre de la liste
+                 ⑥ La fiche d'un livre (modifier, supprimer)  →  ②
 ```
 
-La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La navigation détaillée (onglets, retours) est à définir.
+La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modification ou suppression. L'ajout en masse par photo (V2) n'est pas encore dans le parcours : voir [`EXPLORATION.md`](EXPLORATION.md). La navigation détaillée (onglets, retours) est à définir.
 
 ## ① Se connecter
 
@@ -36,11 +39,11 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 ## ② Voir sa bibliothèque
 
 - **But :** savoir ce qu'on possède.
-- **On demande :** rien.
-- **On renvoie :** la liste des livres, avec pour chacun sa couverture, son titre, son auteur et son année d'édition. La première fois, la liste est vide et propose de scanner un premier livre.
+- **On demande :** au besoin, un titre ou un auteur à chercher, et l'ordre de tri (titre, auteur, date d'ajout).
+- **On renvoie :** la liste des livres, avec pour chacun sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. La première fois, la liste est vide et propose de scanner un premier livre.
 - **Mots bannis :** à définir.
-- **Sortie :** vers ③ (scanner un livre).
-- **User stories :** US-07.
+- **Sortie :** vers ③ (ajouter un livre) ou vers ⑥ (un livre de la liste).
+- **User stories :** US-07, US-10.
 
 ## ③ Scanner un livre
 
@@ -54,7 +57,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 ## ④ Confirmer la fiche
 
 - **But :** avoir une fiche juste avant de l'enregistrer.
-- **On demande :** les corrections éventuelles, puis la confirmation.
+- **On demande :** les corrections éventuelles, le lieu et le prêt si on veut les noter, puis la confirmation.
 - **On renvoie :** le titre, l'auteur, la couverture, l'éditeur et l'« Année de l'édition » (RM-10). Les champs vides le restent, et tous sont modifiables. Si le livre est déjà dans la bibliothèque (RM-01), un message le dit :
   - même année d'édition : « Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ? » ;
   - autre année : « Vous avez déjà ce livre dans une autre édition (2012). Ajouter celle de 2019 ? ».
@@ -65,11 +68,20 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 ## ⑤ Saisir le livre à la main
 
 - **But :** ajouter un livre que les sources ne connaissent pas.
-- **On demande :** le titre, l'auteur, l'éditeur, l'année et l'ISBN (facultatif).
+- **On demande :** le titre, l'auteur, l'éditeur, l'année et l'ISBN (facultatif), puis, si on veut, le lieu et le prêt.
 - **On renvoie :** la même vérification des doublons qu'en ④.
 - **Mots bannis :** à définir.
 - **Sortie :** vers ② après la confirmation.
 - **User stories :** US-06, US-04.
+
+## ⑥ La fiche d'un livre
+
+- **But :** corriger un livre, noter où il est et à qui il est prêté, ou le retirer.
+- **On demande :** les champs à modifier : titre, auteur, éditeur, année, lieu (RM-11), prêt (« prêté à » ou « prêté par », puis le nom, RM-03). Ou la suppression, qui demande une confirmation (RM-12).
+- **On renvoie :** la fiche complète, avec la couverture.
+- **Mots bannis :** à définir.
+- **Sortie :** vers ② après l'enregistrement ou la suppression.
+- **User stories :** US-08, US-09, US-11, US-05.
 
 ## Les écrans
 
@@ -79,11 +91,12 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 | Bibliothèque (accueil) | à définir | ② | `src/Bibliotheque.svelte` |
 | Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte`, `src/Scanner.svelte` (caméra) |
 | Saisie à la main | à définir | ⑤ | à définir |
+| Fiche d'un livre | à définir | ⑥ | à définir |
 
 ## Ce qui n'est pas dans le parcours, volontairement
 
-- La photo d'étagère analysée par l'IA, et le prêt : voir « Hors périmètre » dans [`PRODUCT.md`](PRODUCT.md) (DEC-05).
-- L'emplacement et l'état du livre, l'édition avancée, le tri et la recherche : voir « Hors périmètre » dans [`PRODUCT.md`](PRODUCT.md).
+- L'ajout en masse par photo (V2) : voir [`EXPLORATION.md`](EXPLORATION.md).
+- L'état du livre, les dates et relances de prêt : voir « Hors périmètre » dans [`PRODUCT.md`](PRODUCT.md).
 - Les notes et critiques : voir DEC-01.
 
 ## À tester avec de vrais utilisateurs
@@ -98,5 +111,6 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout. La na
 | livre | ouvrage |
 | bibliothèque, collection | à définir |
 | scanner (le code-barres) | à définir |
-| photographier (l'étagère, à terme) | à définir |
-| prêté à, prêté par (à terme) | en retard |
+| lieu | à définir |
+| photographier (l'étagère, V2) | à définir |
+| prêté à, prêté par | en retard |
