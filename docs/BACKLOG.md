@@ -6,17 +6,16 @@ Dernière revue : 2026-12-17
 
 ## Now
 
-- **La bibliothèque (US-07) :** la liste, avec son état vide. Fait quand : les livres ajoutés s'affichent avec couverture, titre, auteur et année.
+- **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
 
 ## Next
 
-1. **La saisie à la main (US-06).** Fait quand : un ISBN introuvable mène à un livre enregistré avec la source `manuel`.
-2. **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12). Fait quand : une correction ou une suppression se voit dans la liste.
-3. **Le lieu et le prêt (US-11, US-05) :** deux champs facultatifs, à l'ajout et sur la fiche (RM-11, RM-03). Change le modèle de données : colonnes à faire valider par Hortense. Fait quand : la liste montre où un livre est rangé et à qui il est prêté.
-4. **Chercher et trier (US-10) :** par titre ou auteur, sans tenir compte des majuscules ni des accents ; tri par titre, auteur ou date d'ajout. Fait quand : on retrouve un livre dans la liste en quelques lettres.
-5. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
-6. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
-7. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
+1. **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12). Fait quand : une correction ou une suppression se voit dans la liste.
+2. **Le lieu et le prêt (US-11, US-05) :** deux champs facultatifs, à l'ajout et sur la fiche (RM-11, RM-03). Change le modèle de données : colonnes à faire valider par Hortense. Fait quand : la liste montre où un livre est rangé et à qui il est prêté.
+3. **Chercher et trier (US-10) :** par titre ou auteur, sans tenir compte des majuscules ni des accents ; tri par titre, auteur ou date d'ajout. Fait quand : on retrouve un livre dans la liste en quelques lettres.
+4. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.
+5. **Le design (DESIGN.md) :** couleurs, polices et icône de l'appli, avec `/hallmark`, à faire valider par Hortense. L'icône manque au manifeste : sans elle, le téléphone ne propose pas d'installer la PWA. Fait quand : DESIGN.md est rempli et l'appli s'installe sur l'écran d'accueil.
+6. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
 
 ## Later
 
