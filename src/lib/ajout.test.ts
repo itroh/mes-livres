@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mesurer, messageDoublon } from "./ajout.ts";
+import { mesurer, messageDoublon, memeLivre, mesurerModification } from "./ajout.ts";
 
 test("mesurer (RM-08) : source gardée, champ corrigé, champ manquant rempli, champ vide laissé vide", () => {
   const proposee = { titre: "Le parfum", auteur: "Patrick Süskind", editeur: "", annee: "1995", couverture: "https://x/c.jpg" };
@@ -29,4 +29,21 @@ test("messageDoublon (RM-01) : sans majuscules ni accents ; autre édition signa
   assert.equal(messageDoublon(livres, "L'affaire tournesol", "Hergé", ""), "Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ?");
   // Même auteur, autre titre : pas un doublon.
   assert.equal(messageDoublon(livres, "Tintin au Tibet", "Hergé", "1960"), null);
+});
+
+test("memeLivre (RM-01) : même titre et même auteur, sans majuscules ni accents", () => {
+  assert.equal(memeLivre({ titre: "Le Parfum", auteur: "Patrick SÜSKIND" }, { titre: "le parfum", auteur: "Patrick Suskind" }), true);
+  assert.equal(memeLivre({ titre: "Le Parfum", auteur: "Süskind" }, { titre: "Le Parfum", auteur: null }), false);
+});
+
+test("mesurerModification (RM-08, US-08) : champ modifié en « manuel », correction comptée une fois, champ vidé sans source", () => {
+  const livre = {
+    titre: "Le parfum", auteur: "Patrick Süskind", editeur: "Fayard", annee: 1986,
+    sources: { titre: "bnf", auteur: "bnf", editeur: "manuel", annee: "bnf", couverture: "photo" } as const,
+    champs_corriges: ["annee"],
+  };
+  assert.deepEqual(mesurerModification(livre, { titre: "Le Parfum", auteur: "Patrick Süskind", editeur: "", annee: "1985" }), {
+    sources: { titre: "manuel", auteur: "bnf", annee: "manuel", couverture: "photo" },
+    champs_corriges: ["annee", "titre"],
+  });
 });

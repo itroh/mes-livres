@@ -40,3 +40,31 @@ export function messageDoublon(livres: LivreConnu[], titre: string, auteur: stri
   }
   return "Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ?";
 }
+
+/** RM-01 : deux livres sont le même livre s'ils ont le même titre et le même auteur, sans majuscules ni accents. */
+export const memeLivre = (a: { titre: string; auteur: string | null }, b: { titre: string; auteur: string | null }) =>
+  normal(a.titre) === normal(b.titre) && normal(a.auteur) === normal(b.auteur);
+
+type Enregistre = Partial<Record<(typeof CHAMPS_SAISIS)[number], string | number | null>> & {
+  sources: Partial<Record<Champ, Source | "manuel">> | null;
+  champs_corriges: string[] | null;
+};
+
+/**
+ * RM-08, sur la fiche d'un livre (US-08) : un champ modifié prend la source « manuel », un champ vidé perd la sienne.
+ * Un champ qui venait d'une source (pas « manuel ») et qu'on modifie compte parmi les champs corrigés.
+ */
+export function mesurerModification(livre: Enregistre, saisie: Notice) {
+  const sources = { ...(livre.sources ?? {}) };
+  const champs_corriges = new Set(livre.champs_corriges ?? []);
+  for (const champ of CHAMPS_SAISIS) {
+    const avant = String(livre[champ] ?? "").trim();
+    const apres = (saisie[champ] ?? "").trim();
+    if (avant === apres) continue;
+    const venaitDUneSource = avant && sources[champ] && sources[champ] !== "manuel";
+    if (venaitDUneSource) champs_corriges.add(champ);
+    if (apres) sources[champ] = "manuel";
+    else delete sources[champ];
+  }
+  return { sources, champs_corriges: [...champs_corriges] };
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { base, type Livre } from "./lib/base.ts";
   import Ajout from "./Ajout.svelte";
+  import FicheLivre from "./FicheLivre.svelte";
 
   let { email }: { email: string } = $props();
 
@@ -8,7 +9,7 @@
   const charger = () =>
     base
       .from("livres")
-      .select("id, titre, auteur, annee, couverture")
+      .select("id, isbn, titre, auteur, editeur, annee, couverture, ajoute_le, sources, champs_corriges")
       .order("ajoute_le", { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error;
@@ -19,6 +20,13 @@
   // Une couverture qui ne se charge pas (lien mort, source en panne) est traitée comme absente.
   let sansImage = $state(new Set<string>());
   let ajout = $state(false);
+  // La fiche ouverte (PARCOURS ⑥), ou null pour la liste.
+  let ouvert = $state<Livre | null>(null);
+
+  function fermerFiche(change: boolean) {
+    ouvert = null;
+    if (change) chargement = charger();
+  }
 
   function fermerAjout(ajoute: boolean) {
     ajout = false;
@@ -42,6 +50,12 @@
 
 {#if ajout}
   <Ajout fermer={fermerAjout} />
+{:else if ouvert}
+  {#await chargement then livres}
+    {#key ouvert.id}
+      <FicheLivre livre={ouvert} {livres} fermer={fermerFiche} ouvrir={(autre) => (ouvert = autre)} />
+    {/key}
+  {/await}
 {:else}
   {#await chargement}
     <p class="etat" role="status">Chargement de votre bibliothèque…</p>
@@ -59,6 +73,7 @@
       <ul class="livres">
         {#each livres as livre (livre.id)}
           <li>
+            <button type="button" class="ligne" onclick={() => (ouvert = livre)}>
             {#if livre.couverture && !sansImage.has(livre.id)}
               <img
                 class="couverture"
@@ -84,6 +99,7 @@
             {:else}
               <span class="annee inconnu">Année inconnue</span>
             {/if}
+            </button>
           </li>
         {/each}
       </ul>
@@ -116,10 +132,16 @@
   .nombre, .etat { margin: 8px 0 16px; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 
   .livres { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-ink); }
-  .livres li {
+  .livres li { border-bottom: 1px solid var(--color-rule); }
+  /* Toute la ligne ouvre la fiche du livre (DESIGN.md, Ligne de livre). */
+  .ligne {
     display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: start;
-    padding: 16px 4px; border-bottom: 1px solid var(--color-rule);
+    width: 100%; min-height: 44px; padding: 16px 4px;
+    border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out);
   }
+  .ligne:hover { background: var(--color-paper-2); }
+  .ligne:active { background: var(--color-paper-3); }
   .couverture {
     display: block; width: 48px; height: 72px; object-fit: cover;
     border-radius: var(--radius-cover); background: var(--color-paper-3);

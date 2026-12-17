@@ -100,10 +100,10 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : on cherche un livre par son titre ou son auteur ; la recherche ignore les majuscules et les accents. On trie la liste par titre, par auteur ou par date d'ajout.
 
 **US-08 · Modifier un livre.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux modifier un livre déjà enregistré, pour corriger une erreur ou noter un changement.
-- Critères d'acceptation : depuis la fiche du livre, on modifie chaque champ, le lieu et le prêt compris. Un champ de la fiche modifié prend la source `manuel` (RM-08).
+- Critères d'acceptation : depuis la fiche du livre, on modifie le titre, l'auteur, l'éditeur, l'année, le lieu et le prêt ; la couverture se reprend en photo ou se retire (DEC-17). Un champ de la fiche modifié prend la source `manuel` (RM-08).
 
 **US-09 · Supprimer un livre.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux retirer un livre de ma collection, pour qu'elle reste juste quand je m'en sépare.
-- Critères d'acceptation : depuis la fiche du livre, la suppression demande une confirmation (RM-12).
+- Critères d'acceptation : depuis la fiche du livre, la suppression demande une confirmation ; « Annuler » ne change rien, et la confirmation efface le livre et sa couverture détourée (RM-12).
 
 **US-11 · Noter où un livre est rangé.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux noter où chaque livre est rangé, pour le retrouver chez moi.
 - Critères d'acceptation : le lieu est un texte libre et facultatif (RM-11), renseigné à l'ajout ou plus tard.

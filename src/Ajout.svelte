@@ -4,8 +4,7 @@
   import { mesurer, messageDoublon } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
   import Couverture from "./Couverture.svelte";
-  import { detourer } from "./lib/photo.ts";
-  import type { Coins } from "./lib/detourage.ts";
+  import { effacerCouverture, envoyerCouverture, lireCouverture as lire } from "./lib/couvertures.ts";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
 
@@ -60,21 +59,14 @@
   async function lireCouverture(image: string, largeur: number, hauteur: number) {
     erreur = "";
     attente = "Lecture de la couverture…";
-    const { data } = await base.auth.getSession();
-    const rep = await fetch("/api/couverture", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ image, largeur, hauteur }),
-    }).catch(() => null);
+    const lecture = await lire(image, largeur, hauteur);
     attente = "";
-    if (!rep?.ok) {
-      erreur = rep?.status === 401
-        ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
-        : "La couverture n'a pas pu être lue. Réessayez, ou saisissez le livre sans photo.";
+    if (typeof lecture === "string") {
+      erreur = lecture;
       return;
     }
-    const { coins, ...lu }: Omit<Proposition, "isbn" | "lue"> & { coins?: Coins } = await rep.json();
-    photo = coins ? await detourer(image, coins).catch(() => null) : null;
+    const { photo: detouree, ...lu } = lecture;
+    photo = detouree;
     proposition = { ...lu, isbn: "", lue: true };
     champs = { titre: lu.fiche.titre ?? "", auteur: lu.fiche.auteur ?? "", editeur: lu.fiche.editeur ?? "", annee: "" };
   }
@@ -94,16 +86,11 @@
     const fiche = { ...proposition.fiche };
     const sources = { ...proposition.sources };
     // DEC-14 : la photo détourée part dans Supabase Storage seulement maintenant, et passe avant l'image du catalogue.
-    let chemin = "";
-    if (photo) {
-      const { data } = await base.auth.getSession();
-      chemin = `${data.session?.user.id}/${crypto.randomUUID()}.jpg`;
-      const { error: refus } = await base.storage.from("couvertures").upload(chemin, photo, { contentType: "image/jpeg" });
-      if (refus) chemin = ""; // sans photo, le livre garde l'image du catalogue s'il en a une
-      else {
-        fiche.couverture = base.storage.from("couvertures").getPublicUrl(chemin).data.publicUrl;
-        sources.couverture = "photo";
-      }
+    // Sans photo envoyée, le livre garde l'image du catalogue s'il en a une.
+    const envoyee = photo ? await envoyerCouverture(photo) : null;
+    if (envoyee) {
+      fiche.couverture = envoyee;
+      sources.couverture = "photo";
     }
     const { error } = await base.from("livres").insert({
       isbn: proposition.isbn || null,
@@ -117,7 +104,7 @@
     attente = "";
     if (error) {
       // Pas de photo orpheline : sans livre, l'image envoyée est retirée.
-      if (chemin) await base.storage.from("couvertures").remove([chemin]);
+      await effacerCouverture(envoyee);
       erreur = "Le livre n'a pas pu être ajouté. Vérifiez votre connexion, puis réessayez.";
     } else fermer(true);
   }

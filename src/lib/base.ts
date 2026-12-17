@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Champ, Source } from "./fiche.ts";
 
 // L'URL et la clé publiable sont faites pour être visibles dans le navigateur :
 // ce sont les règles de la base (supabase/schema.sql) qui protègent les livres de chacun.
@@ -10,8 +11,14 @@ export const base = createClient(url, cle);
 
 export type Livre = {
   id: string;
+  isbn: string | null;
   titre: string;
   auteur: string | null;
+  editeur: string | null;
   annee: number | null;
   couverture: string | null;
+  ajoute_le: string;
+  // RM-08 : la source de chaque champ et les champs corrigés, mis à jour quand on modifie le livre (US-08).
+  sources: Partial<Record<Champ, Source | "manuel">> | null;
+  champs_corriges: string[] | null;
 };

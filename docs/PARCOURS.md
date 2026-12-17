@@ -77,10 +77,10 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ⑥ La fiche d'un livre
 
 - **But :** corriger un livre, noter où il est et à qui il est prêté, ou le retirer.
-- **On demande :** les champs à modifier : titre, auteur, éditeur, année, lieu (RM-11), prêt (« prêté à » ou « prêté par », puis le nom, RM-03). Ou la suppression, qui demande une confirmation (RM-12).
-- **On renvoie :** la fiche complète, avec la couverture.
+- **On renvoie :** la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01), avec « Voir cet exemplaire » (DEC-17). Le lieu et le prêt s'y ajouteront (US-11, US-05).
+- **On demande :** « Modifier » : la couverture (« Reprendre la photo », détourée comme à l'ajout, ou « Retirer la couverture »), le titre, l'auteur, l'éditeur, l'année, puis « Enregistrer » ; plus tard le lieu (RM-11) et le prêt (RM-03). Ou « Supprimer ce livre » : « Supprimer « titre » de votre bibliothèque ? », avec « Supprimer définitivement » ou « Annuler », qui ne change rien (RM-12).
 - **Mots bannis :** à définir.
-- **Sortie :** vers ② après l'enregistrement ou la suppression.
+- **Sortie :** l'enregistrement revient à la fiche, à jour ; la suppression et « Ma bibliothèque » reviennent à ②.
 - **User stories :** US-08, US-09, US-11, US-05.
 
 ## Les écrans
@@ -91,7 +91,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 | Bibliothèque (accueil) | à définir | ② | `src/Bibliotheque.svelte` |
 | Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte`, `src/Scanner.svelte` (caméra) |
 | Saisie à la main | à définir | ⑤ | `src/Ajout.svelte` (la même fiche), `src/Couverture.svelte` (caméra de la couverture) |
-| Fiche d'un livre | à définir | ⑥ | à définir |
+| Fiche d'un livre | à définir | ⑥ | `src/FicheLivre.svelte` |
 
 ## Ce qui n'est pas dans le parcours, volontairement
 

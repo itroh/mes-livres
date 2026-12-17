@@ -19,3 +19,9 @@ export async function detourer(jpegBase64: string, coins: Coins): Promise<Blob |
   sortie.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(droit.data), droit.width, droit.height), 0, 0);
   return new Promise((fin) => sortie.toBlob(fin, "image/jpeg", 0.8));
 }
+
+/** Le chemin d'une couverture détourée dans l'espace « couvertures » d'après son adresse publique, ou null si l'image vient d'ailleurs (catalogue). */
+export function cheminPhoto(url: string | null | undefined): string | null {
+  const m = url?.match(/\/storage\/v1\/object\/public\/couvertures\/([^?#]+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}

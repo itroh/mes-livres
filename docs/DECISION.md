@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-17 · 2026-12-17 · La fiche d'un livre : récapitulatif, modifier, supprimer
+
+- **Décision :** toute la ligne d'un livre ouvre sa fiche. Elle montre la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01) est signalé, avec un lien vers sa fiche. Deux actions : « Modifier » ouvre l'édition de la couverture, du titre, de l'auteur, de l'éditeur et de l'année ; la couverture se reprend en photo (détourée, DEC-14) ou se retire. « Supprimer ce livre » demande une confirmation : « Annuler » ne change rien et reçoit le focus ; « Supprimer définitivement » efface le livre et sa couverture détourée. Le lieu et le prêt prendront place sur la fiche avec leur carte (US-11, US-05). Un champ modifié prend la source `manuel` ; s'il venait d'une source, il compte parmi les champs corrigés (RM-08).
+- **Pourquoi :** demande d'Hortense, qui a retenu en plus l'ISBN et la date d'ajout (ils distinguent deux éditions), le lien vers l'autre exemplaire et la place du lieu et du prêt. La source de chaque champ n'est pas affichée : utile à la mesure, c'est du fouillis à l'écran. On garde « Année de l'édition » (RM-10) plutôt qu'« année de publication ». La photo et le retrait suffisent pour la couverture : pas de nouvelle recherche dans le catalogue.
+- **Conséquences :** `src/FicheLivre.svelte`, `src/Bibliotheque.svelte`, `src/lib/ajout.ts` (`memeLivre`, `mesurerModification`), `src/lib/couvertures.ts`, `PARCOURS.md` (⑥), `PRODUCT.md` (US-08, US-09), `DESIGN.md` (la fiche d'un livre), `AGENTS.md`. La fiche est composée avec les jetons et composants de DEC-15, à valider sur le téléphone.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-16 · 2026-12-17 · Une fiche rendue dès que la cascade est jouée
 
 - **Décision :** les trois sources partent toujours en même temps, mais la fiche est rendue dès que les sources déjà revenues, prises dans l'ordre de la cascade (BnF, Inventaire, Open Library), remplissent les cinq champs ; on n'attend pas les suivantes. Une telle fiche entre dans le cache si les sources attendues ont toutes répondu. Les 6 secondes de DEC-09 valent pour toute la source, et plus pour chacun de ses appels : Inventaire en fait trois à la suite, la BnF deux. La couverture BnF est demandée en même temps que la notice. La fonction `GET /api/isbn` renvoie un en-tête `Server-Timing` : la session, le cache, les sources et chaque source. Elle écrit le cache après avoir répondu (`waitUntil`).

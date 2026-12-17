@@ -65,7 +65,9 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.
 - **Recherche et tri :** un champ « Titre ou auteur » avec une loupe, et une liste déroulante « Par titre / Par auteur / Par date d'ajout », sur une ligne.
 - **Écran vide :** « Votre bibliothèque est vide. », une phrase, le bouton « Scanner mon premier livre », un lien « Mon livre n'a pas de code-barres ».
-- **À dessiner :** l'attente (chargement), l'erreur, la fiche à confirmer, la fiche d'un livre, la connexion.
+- **Fiche d'un livre** (DEC-17, à valider sur le téléphone) : lien « Ma bibliothèque » en haut ; filet noir, couverture 120 × 180 px, titre 700 à 24 px, auteur ; liste de détails en lignes à filets (libellé en `--color-muted` à gauche, valeur à droite), l'ISBN et la date d'ajout en plus petit ; « Modifier » en bouton principal, « Supprimer ce livre » en lien. La confirmation de suppression remplace ces actions, sous un filet noir : la question en 600, « Supprimer définitivement » en bouton principal, « Annuler » en lien.
+- **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut, fond `--color-paper-2`, bord `--color-rule`, rayon de 10 px.
+- **À dessiner :** l'attente (chargement), l'erreur, la fiche à confirmer, la connexion.
 
 ## Accessibilité
 
