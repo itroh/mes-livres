@@ -6,3 +6,6 @@ dist/
 test-ocr/
 .dev.vars
 .wrangler/
+
+# Données de langue de Tesseract (scripts/test-couvertures.mjs), téléchargées au premier lancement
+*.traineddata
