@@ -10,10 +10,14 @@
   --color-accent: oklch(50% 0.095 188);
   --color-accent-soft: oklch(93% 0.05 190);
   --color-accent-soft-ink: oklch(27% 0.045 190);
+  --color-aplat: oklch(94.5% 0.013 250);
+  --color-danger: oklch(50% 0.18 28);
+  --color-field-border: oklch(64% 0 0);
   --font: "Epilogue Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-control: 10px;
   --radius-cover: 4px;
   --shadow-float: 0 20px 40px oklch(20% 0 0 / 0.16);
+  --shadow-cover: 0 10px 24px oklch(20% 0 0 / 0.22);
   --dur-micro: 120ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

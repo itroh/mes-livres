@@ -16,7 +16,9 @@
   // svelte-ignore state_referenced_locally
   let courant = $state(livre);
   let change = $state(false);
-  let mode = $state<"voir" | "modifier" | "supprimer">("voir");
+  let mode = $state<"voir" | "modifier">("voir");
+  // La confirmation de suppression (RM-12) : une feuille modale, qui garde le focus et se ferme par Échap.
+  let feuille = $state<HTMLDialogElement>();
   let erreur = $state("");
   let attente = $state("");
   let sansImage = $state(false);
@@ -107,6 +109,14 @@
     mode = "voir";
   }
 
+  // Les tracés des pictogrammes (24 × 24).
+  const RETOUR = "M15 5l-7 7 7 7";
+  const CRAYON = "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
+  const CORBEILLE = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
+  const CROIX = "M6 6l12 12M18 6L6 18";
+  const PHOTO = "M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0";
+  const SANS_COUVERTURE = "M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16";
+
   async function supprimer() {
     erreur = "";
     attente = "Suppression…";
@@ -131,58 +141,88 @@
   </span>
 {/snippet}
 
-<p class="retour">
-  <button type="button" class="btn-lien" onclick={() => fermer(change)} disabled={!!attente}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-    Ma bibliothèque
-  </button>
-</p>
+{#snippet picto(chemin: string)}
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={chemin} /></svg>
+{/snippet}
 
 {#if mode === "modifier"}
   <form class="modifier" onsubmit={enregistrer}>
-    <h2 bind:this={titre} tabindex="-1">Modifier le livre</h2>
-
-    <div class="bloc-couverture">
-      {#if imageModifiee}
-        <img class="couverture" src={imageModifiee} alt="Couverture du livre" />
-      {:else}
-        {@render sansCouverture()}
-      {/if}
-      <div class="actions-couverture">
-        <button type="button" class="btn-lien" onclick={() => (reprendre = !reprendre)} disabled={!!attente}>
-          {reprendre ? "Ne pas reprendre la photo" : "Reprendre la photo"}
+    <div class="tete">
+      <div class="barre">
+        <h2 class="titre-ecran" bind:this={titre} tabindex="-1">Modifier le livre</h2>
+        <button type="button" class="picto" aria-label="Annuler les modifications" onclick={() => ((mode = "voir"), (erreur = ""))} disabled={!!attente}>
+          {@render picto(CROIX)}
         </button>
-        {#if imageModifiee}
-          <button type="button" class="btn-lien" onclick={() => ((retirer = true), (photo = null), (reprendre = false))} disabled={!!attente}>
-            Retirer la couverture
-          </button>
-        {/if}
       </div>
+      {#if reprendre}
+        <div class="camera">
+          <Couverture lire={lire} occupe={!!attente} />
+          <button type="button" class="btn-lien" onclick={() => (reprendre = false)} disabled={!!attente}>Ne pas reprendre la photo</button>
+        </div>
+      {:else}
+        <div class="identite">
+          {#if imageModifiee}
+            <img class="couverture" src={imageModifiee} alt="Couverture du livre" />
+          {:else}
+            {@render sansCouverture()}
+          {/if}
+          <div class="actions-couverture">
+            <button type="button" class="btn-lien avec-picto" onclick={() => (reprendre = true)} disabled={!!attente}>
+              {@render picto(PHOTO)}{imageModifiee ? "Reprendre la photo" : "Prendre une photo"}
+            </button>
+            {#if imageModifiee}
+              <button type="button" class="btn-lien avec-picto discret" onclick={() => ((retirer = true), (photo = null))} disabled={!!attente}>
+                {@render picto(SANS_COUVERTURE)}Retirer la couverture
+              </button>
+            {/if}
+          </div>
+        </div>
+      {/if}
     </div>
-    {#if reprendre}<Couverture lire={lire} occupe={!!attente} />{/if}
 
-    <p class="champ"><label for="titre">Titre</label><input id="titre" bind:value={champs.titre} required /></p>
-    <p class="champ"><label for="auteur">Auteur</label><input id="auteur" bind:value={champs.auteur} /></p>
-    <p class="champ"><label for="editeur">Éditeur</label><input id="editeur" bind:value={champs.editeur} /></p>
-    <p class="champ">
-      <label for="annee">Année de l'édition</label>
-      <input id="annee" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" />
-    </p>
+    <div class="champs">
+      <p class="champ"><label for="titre">Titre</label><input id="titre" bind:value={champs.titre} required /></p>
+      <p class="champ"><label for="auteur">Auteur</label><input id="auteur" bind:value={champs.auteur} /></p>
+      <p class="champ"><label for="editeur">Éditeur</label><input id="editeur" bind:value={champs.editeur} /></p>
+      <p class="champ">
+        <label for="annee">Année de l'édition</label>
+        <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />
+        <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
+      </p>
+      {#if attente}<p class="etat" role="status">{attente}</p>{/if}
+      {#if erreur}<p class="etat" role="alert">{erreur}</p>{/if}
+    </div>
 
-    <div class="action">
+    <div class="pied">
       <button type="submit" class="btn-principal" disabled={!!attente}>Enregistrer</button>
-      <button type="button" class="btn-lien" onclick={() => ((mode = "voir"), (erreur = ""))} disabled={!!attente}>Annuler</button>
     </div>
   </form>
 {:else}
   <article class="fiche">
-    {#if courant.couverture && !sansImage}
-      <img class="couverture" src={courant.couverture} alt="" onerror={() => (sansImage = true)} />
-    {:else}
-      {@render sansCouverture()}
-    {/if}
-    <h2 bind:this={titre} tabindex="-1">{courant.titre}</h2>
-    <p class="auteur">{#if courant.auteur}{courant.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
+    <div class="tete">
+      <div class="barre">
+        <button type="button" class="btn-lien retour" onclick={() => fermer(change)}>
+          {@render picto(RETOUR)}Ma bibliothèque
+        </button>
+        <span class="pictos">
+          <button type="button" class="picto" aria-label="Modifier le livre" onclick={modifier}>{@render picto(CRAYON)}</button>
+          <button type="button" class="picto danger" aria-label="Supprimer le livre" onclick={() => ((erreur = ""), feuille?.showModal())}>
+            {@render picto(CORBEILLE)}
+          </button>
+        </span>
+      </div>
+      <div class="identite">
+        {#if courant.couverture && !sansImage}
+          <img class="couverture" src={courant.couverture} alt="" onerror={() => (sansImage = true)} />
+        {:else}
+          {@render sansCouverture()}
+        {/if}
+        <div class="texte">
+          <h2 bind:this={titre} tabindex="-1">{courant.titre}</h2>
+          <p class="auteur">{#if courant.auteur}{courant.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
+        </div>
+      </div>
+    </div>
 
     <dl class="details">
       <div><dt>Éditeur</dt><dd>{#if courant.editeur}{courant.editeur}{:else}<span class="inconnu">Inconnu</span>{/if}</dd></div>
@@ -204,57 +244,66 @@
     {/if}
   </article>
 
-  {#if mode === "supprimer"}
-    <div class="confirmation" role="alertdialog" aria-labelledby="confirmer-titre" aria-describedby="confirmer-texte">
-      <p id="confirmer-titre" class="confirmer-titre">Supprimer « {courant.titre} » de votre bibliothèque ?</p>
-      <p id="confirmer-texte">Le livre et sa couverture seront effacés. Ils ne pourront pas être récupérés.</p>
-      <button type="button" class="btn-principal" onclick={supprimer} disabled={!!attente}>Supprimer définitivement</button>
-      <!-- svelte-ignore a11y_autofocus : le choix sûr reçoit le focus, pour qu'une touche Entrée n'efface rien -->
-      <button type="button" class="btn-lien" onclick={() => (mode = "voir")} disabled={!!attente} autofocus>Annuler</button>
-    </div>
-  {:else}
-    <div class="action">
-      <button type="button" class="btn-principal" onclick={modifier}>Modifier</button>
-      <button type="button" class="btn-lien" onclick={() => ((mode = "supprimer"), (erreur = ""))}>Supprimer ce livre</button>
-    </div>
-  {/if}
+  <dialog class="feuille" bind:this={feuille} aria-labelledby="confirmer-titre" aria-describedby="confirmer-texte">
+    <p id="confirmer-titre" class="question">Supprimer « {courant.titre} » de votre bibliothèque ?</p>
+    <p id="confirmer-texte">Le livre et sa couverture seront effacés. Ils ne pourront pas être récupérés.</p>
+    {#if attente}<p class="etat" role="status">{attente}</p>{/if}
+    {#if erreur}<p class="etat" role="alert">{erreur}</p>{/if}
+    <button type="button" class="btn-danger" onclick={supprimer} disabled={!!attente}>
+      {@render picto(CORBEILLE)}Supprimer définitivement
+    </button>
+    <!-- svelte-ignore a11y_autofocus : le choix sûr reçoit le focus, pour qu'une touche Entrée n'efface rien -->
+    <button type="button" class="btn-lien" onclick={() => feuille?.close()} disabled={!!attente} autofocus>Annuler</button>
+  </dialog>
 {/if}
 
-{#if attente}<p class="etat" role="status">{attente}</p>{/if}
-{#if erreur}<p class="etat" role="alert">{erreur}</p>{/if}
-
 <style>
-  .retour { margin: 16px 0 8px; }
-  .retour .btn-lien { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
-  .retour svg { width: 20px; height: 20px; }
-
-  .fiche { padding-top: 20px; border-top: 1px solid var(--color-ink); }
-  h2 {
-    margin: 20px 0 0;
-    color: var(--color-ink);
-    font: 700 1.5rem/1.15 var(--font);
-    letter-spacing: -0.02em;
-    overflow-wrap: break-word;
+  /* La tête de fiche (DEC-18) : la barre et le haut de la couverture sur l'aplat, la couverture à cheval sur son bord. */
+  .tete {
+    margin: 0 -20px; padding: 0 20px;
+    background: linear-gradient(var(--color-aplat) 0 var(--bande), transparent 0);
+    --bande: 176px;
   }
-  h2:focus { outline: none; }
-  .auteur { margin: 4px 0 0; font-size: 1.0625rem; overflow-wrap: break-word; }
+  .barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; margin-right: -12px; }
+  .retour { display: inline-flex; align-items: center; gap: 4px; }
+  .retour :global(svg), .avec-picto :global(svg) { width: 20px; height: 20px; flex: none; }
+  .pictos { display: flex; gap: 4px; }
+  .picto {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: none; color: var(--color-ink); cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out);
+  }
+  .picto:hover { background: color-mix(in oklch, var(--color-ink) 7%, transparent); }
+  .picto:active { background: color-mix(in oklch, var(--color-ink) 12%, transparent); }
+  .picto :global(svg) { width: 24px; height: 24px; }
+  .picto.danger { color: var(--color-danger); }
+  .titre-ecran { margin: 0; color: var(--color-ink); font: 700 1.0625rem/1.2 var(--font); }
+  .titre-ecran:focus, h2:focus { outline: none; }
+
+  .identite { display: flex; gap: 18px; align-items: flex-end; padding-top: 16px; }
+  .texte { min-width: 0; padding-bottom: 2px; }
+  h2 {
+    margin: 0; color: var(--color-ink);
+    font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; overflow-wrap: break-word;
+  }
+  .auteur { margin: 6px 0 0; font-size: 1.0625rem; overflow-wrap: break-word; }
 
   .couverture {
-    display: block; width: 120px; height: 180px; object-fit: cover;
-    border-radius: var(--radius-cover); background: var(--color-paper-3);
-    outline: 1px solid var(--color-rule); outline-offset: -1px;
+    display: block; flex: none; width: 128px; height: 192px; object-fit: cover;
+    border-radius: var(--radius-cover); background: var(--color-paper-3); box-shadow: var(--shadow-cover);
   }
   .sans-couverture {
-    display: grid; place-items: center; color: var(--color-muted);
+    display: grid; place-items: center; color: var(--color-muted); box-shadow: none;
     background: var(--color-paper); outline: 1px dashed var(--color-muted);
   }
   .sans-couverture svg { width: 32px; height: 32px; }
 
-  .details { margin: 20px 0 0; border-top: 1px solid var(--color-rule); }
+  .details { margin: 24px 0 0; }
   .details div {
     display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 12px;
     padding: 12px 0; border-bottom: 1px solid var(--color-rule);
   }
+  .details div:first-child { border-top: 1px solid var(--color-rule); }
   .details dt { color: var(--color-muted); font-size: 0.9375rem; }
   .details dd { margin: 0; overflow-wrap: anywhere; }
   .details .retrait dt, .details .retrait dd { font-size: 0.875rem; }
@@ -265,25 +314,51 @@
   .doublon { margin: 16px 0 0; font-size: 0.9375rem; }
   .doublon .btn-lien { margin-left: 4px; font-size: 0.9375rem; }
 
-  .action, .confirmation { display: grid; gap: 8px; justify-items: center; margin-top: 24px; }
-  .confirmation { padding-top: 20px; border-top: 1px solid var(--color-ink); justify-items: stretch; }
-  .confirmation p { margin: 0; }
-  .confirmer-titre { color: var(--color-ink); font-weight: 600; }
-  .confirmation .btn-lien { justify-self: center; }
+  /* La feuille de confirmation : elle monte du bas, au-dessus d'un voile. */
+  .feuille {
+    inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 40rem; max-height: 90dvh;
+    padding: 24px 20px 28px; border: 0; border-radius: 20px 20px 0 0;
+    background: var(--color-paper); color: var(--color-ink-2); box-shadow: var(--shadow-float);
+  }
+  .feuille[open] { display: grid; gap: 12px; animation: monter 200ms var(--ease-out); }
+  .feuille::backdrop { background: color-mix(in oklch, var(--color-ink) 45%, transparent); }
+  .feuille p { margin: 0; }
+  .question { color: var(--color-ink); font: 700 1.1875rem/1.25 var(--font); }
+  .feuille .btn-lien { justify-self: center; }
+  .btn-danger {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;
+    min-height: 52px; padding: 0 20px; border: 0; border-radius: var(--radius-control); cursor: pointer;
+    background: var(--color-danger); color: var(--color-paper); font: 600 1rem/1.2 var(--font);
+  }
+  .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-danger :global(svg) { width: 20px; height: 20px; }
+  @keyframes monter { from { transform: translateY(24px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .feuille[open] { animation: none; } }
 
-  .modifier h2 { margin: 0 0 20px; padding-top: 20px; border-top: 1px solid var(--color-ink); }
-  .bloc-couverture { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 12px; }
+  /* Le mode édition. */
   .actions-couverture { display: grid; justify-items: start; }
+  .avec-picto { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+  .discret { color: var(--color-muted); }
+  .camera { display: grid; gap: 8px; justify-items: center; padding: 8px 0 16px; }
 
-  .champ { display: grid; gap: 4px; margin: 0 0 16px; }
-  .champ label { color: var(--color-ink); font-weight: 600; font-size: 0.9375rem; }
+  .champs { display: grid; gap: 16px; padding-top: 24px; }
+  .champ { display: grid; gap: 4px; margin: 0; }
+  .champ label { color: var(--color-ink); font: 600 0.9375rem/1.2 var(--font); }
   .champ input {
     min-height: 48px; padding: 0 12px;
-    border: 1px solid var(--color-rule); border-radius: var(--radius-control);
-    background: var(--color-paper-2); color: var(--color-ink); font: inherit;
+    border: 1px solid var(--color-field-border); border-radius: var(--radius-control);
+    background: var(--color-paper); color: var(--color-ink); font: inherit;
+  }
+  .champ input:focus-visible { outline-offset: 0; border-color: var(--color-accent); }
+  .champ input.courte { width: 8rem; }
+  .aide { color: var(--color-muted); font-size: 0.875rem; }
+
+  .pied {
+    position: sticky; bottom: 0; margin: 24px -20px 0; padding: 12px 20px 24px;
+    background: var(--color-paper); border-top: 1px solid var(--color-rule);
   }
 
-  .etat { margin: 16px 0; color: var(--color-muted); font-size: 0.9375rem; }
+  .etat { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
 
   .lecteur {
     position: absolute; width: 1px; height: 1px; overflow: hidden;

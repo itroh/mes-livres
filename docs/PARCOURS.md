@@ -78,7 +78,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 
 - **But :** corriger un livre, noter où il est et à qui il est prêté, ou le retirer.
 - **On renvoie :** la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01), avec « Voir cet exemplaire » (DEC-17). Le lieu et le prêt s'y ajouteront (US-11, US-05).
-- **On demande :** « Modifier » : la couverture (« Reprendre la photo », détourée comme à l'ajout, ou « Retirer la couverture »), le titre, l'auteur, l'éditeur, l'année, puis « Enregistrer » ; plus tard le lieu (RM-11) et le prêt (RM-03). Ou « Supprimer ce livre » : « Supprimer « titre » de votre bibliothèque ? », avec « Supprimer définitivement » ou « Annuler », qui ne change rien (RM-12).
+- **On demande :** le crayon, « Modifier le livre » (DEC-18) : la couverture (« Reprendre la photo », détourée comme à l'ajout, ou « Retirer la couverture »), le titre, l'auteur, l'éditeur, l'année, puis « Enregistrer » ; plus tard le lieu (RM-11) et le prêt (RM-03). Ou la corbeille : une feuille demande « Supprimer « titre » de votre bibliothèque ? », avec « Supprimer définitivement » ou « Annuler », qui ne change rien (RM-12).
 - **Mots bannis :** à définir.
 - **Sortie :** l'enregistrement revient à la fiche, à jour ; la suppression et « Ma bibliothèque » reviennent à ②.
 - **User stories :** US-08, US-09, US-11, US-05.

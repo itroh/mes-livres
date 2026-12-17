@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : la couleur de l'aplat de la fiche</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .grille { display: grid; grid-template-columns: repeat(4, 390px); gap: 20px 24px; }
+  .legende { margin: 0 0 8px; font: 600 15px/1.2 var(--font); color: var(--color-ink); }
+  .legende small { font-weight: 400; color: var(--color-muted); }
+  .ecran { position: relative; width: 390px; height: 290px; overflow: hidden; background: var(--color-paper); border-radius: 20px; }
+  .bande { position: absolute; inset: 0 0 auto; height: 176px; background: var(--aplat); }
+  .barre { position: relative; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 20px; }
+  .retour { display: inline-flex; align-items: center; gap: 4px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .retour svg { width: 20px; height: 20px; }
+  .pictos { display: flex; gap: 4px; }
+  .picto { width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-ink); }
+  .picto svg { width: 24px; height: 24px; }
+  .picto.danger { color: oklch(50% 0.18 28); }
+  .tete { position: relative; display: flex; gap: 18px; align-items: flex-end; padding: 16px 20px 0; }
+  .couv { width: 128px; height: 192px; flex: none; padding: 14px 12px; display: grid; align-content: space-between; border-radius: var(--radius-cover); box-shadow: 0 10px 24px oklch(20% 0 0 / 0.22); font: 700 15px/1.15 var(--font); }
+  .couv small { font-weight: 400; font-size: 11px; }
+  .bleue { background: oklch(42% 0.08 250); color: oklch(97% 0.01 250); }
+  .rouge { background: oklch(55% 0.17 30); color: oklch(98% 0.01 30); }
+  .blanche { background: oklch(98% 0.005 90); color: oklch(25% 0 0); outline: 1px solid var(--color-rule); outline-offset: -1px; }
+  h2 { margin: 0; color: var(--color-ink); font: 700 23px/1.1 var(--font); letter-spacing: -0.03em; }
+  .auteur { margin: 6px 0 0; font-size: 17px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="corbeille" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+<div class="grille" id="grille"></div>
+<script>
+  const aplats = [
+    ["C1. Bleuté adouci", "oklch(94.5% 0.013 250)", ""],
+    ["C2. Bleuté très doux", "oklch(96% 0.009 250)", ""],
+    ["E1. Miel adouci", "oklch(94.5% 0.035 78)", ""],
+    ["E2. Miel très doux", "oklch(96% 0.025 80)", ""],
+  ];
+  const couvertures = [["bleue", "Les Bienveillantes", "Jonathan Littell"], ["rouge", "Jurassic Park", "Michael Crichton"], ["blanche", "L'Étranger", "Albert Camus"]];
+  const grille = document.getElementById("grille");
+  for (const [classe, titre, auteur] of couvertures)
+    for (const [nom, couleur, note] of aplats)
+      grille.insertAdjacentHTML("beforeend", `<div><p class="legende">${nom} <small>${note}</small></p>
+        <div class="ecran" style="--aplat:${couleur}"><div class="bande"></div>
+          <div class="barre"><span class="retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span>
+            <span class="pictos"><span class="picto"><svg><use href="#crayon"/></svg></span><span class="picto danger"><svg><use href="#corbeille"/></svg></span></span></div>
+          <div class="tete"><div class="couv ${classe}">${titre}<small>${auteur}</small></div>
+            <div><h2>${titre}</h2><p class="auteur">${auteur}</p></div></div></div></div>`);
+</script>
+</body>
+</html>

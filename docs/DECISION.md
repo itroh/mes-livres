@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-18 · 2026-12-17 · La fiche d'un livre redessinée : un aplat, la couverture qui déborde, des pictogrammes
+
+- **Décision :** la tête de la fiche repose sur un aplat bleuté très clair (`--color-aplat`, couleur fixe), et la couverture (128 × 192 px, avec une ombre) est posée à cheval sur son bord, le titre et l'auteur à côté. « Modifier » et « Supprimer » deviennent un crayon et une corbeille nus (sans contour, 44 px, nommés pour les lecteurs d'écran), dans la barre du haut, en face de « Ma bibliothèque ». La corbeille est rouge (`--color-danger`) et ouvre une feuille qui monte du bas, au-dessus d'un voile : la question, « Supprimer définitivement » en rouge, « Annuler » en lien, qui reçoit le focus. Le mode édition reprend la même tête (« Modifier le livre », une croix pour annuler) ; « Reprendre la photo » et « Retirer la couverture » sont à côté de la couverture, « Enregistrer » en bas. Les champs de saisie passent sur fond blanc, avec un bord gris moyen (`--color-field-border`, 3,3:1).
+- **Pourquoi :** sur le téléphone, Hortense trouvait les actions peu visibles, la confirmation de suppression noyée dans la page et l'ensemble « trop plat ». Elle a choisi, sur maquettes (`maquettes/fiche-livre.html`, `fiche-aplat.html`, `fiche-edition.html`) : les pictogrammes seuls, sans contour, décollés du titre et de la couverture ; la direction « couverture qui déborde » ; une couleur d'aplat fixe plutôt que tirée de la couverture (le navigateur ne peut pas lire la couleur des images de la BnF ou d'Open Library), bleutée et adoucie (« C1 pour l'instant »). Un champ à fond gris se lit comme désactivé, et le bord `--color-rule` n'avait qu'un contraste de 1,37:1, sous les 3:1 des WCAG.
+- **Conséquences :** `src/app.css` (jetons `--color-aplat`, `--color-danger`, `--color-field-border`, `--shadow-cover`), `src/FicheLivre.svelte`, `DESIGN.md` (couleurs, profondeur, composants), `PARCOURS.md` (⑥). L'ombre de la couverture est une exception à la profondeur plate. Le rouge est réservé à ce qui efface.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-17.
+
+---
+
 ### DEC-17 · 2026-12-17 · La fiche d'un livre : récapitulatif, modifier, supprimer
 
 - **Décision :** toute la ligne d'un livre ouvre sa fiche. Elle montre la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01) est signalé, avec un lien vers sa fiche. Deux actions : « Modifier » ouvre l'édition de la couverture, du titre, de l'auteur, de l'éditeur et de l'année ; la couverture se reprend en photo (détourée, DEC-14) ou se retire. « Supprimer ce livre » demande une confirmation : « Annuler » ne change rien et reçoit le focus ; « Supprimer définitivement » efface le livre et sa couverture détourée. Le lieu et le prêt prendront place sur la fiche avec leur carte (US-11, US-05). Un champ modifié prend la source `manuel` ; s'il venait d'une source, il compte parmi les champs corrigés (RM-08).

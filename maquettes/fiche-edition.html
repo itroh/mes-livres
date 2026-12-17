@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : la fiche d'un livre en mode édition</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  :root {
+    --color-aplat: oklch(94.5% 0.013 250);
+    --color-field-border: oklch(64% 0 0);
+    --color-danger: oklch(50% 0.18 28);
+    --shadow-cover: 0 10px 24px oklch(20% 0 0 / 0.22);
+  }
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .planche { display: flex; gap: 24px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; font: 600 15px/1.2 var(--font); color: var(--color-ink); }
+  .ecran { position: relative; width: 390px; height: 844px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 28px; }
+  .bande { position: absolute; inset: 0 0 auto; height: 176px; background: var(--color-aplat); }
+  .barre { position: relative; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 20px; }
+  .barre .titre-ecran { font: 700 17px/1 var(--font); color: var(--color-ink); }
+  .lien { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .lien svg { width: 20px; height: 20px; flex: none; }
+  .fermer { width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-ink); }
+  .fermer svg { width: 24px; height: 24px; }
+
+  .tete { position: relative; display: flex; gap: 18px; align-items: flex-end; padding: 16px 20px 0; }
+  .couv { width: 128px; height: 192px; flex: none; padding: 14px 12px; display: grid; align-content: space-between; border-radius: var(--radius-cover); box-shadow: var(--shadow-cover); font: 700 15px/1.15 var(--font); background: oklch(42% 0.08 250); color: oklch(97% 0.01 250); }
+  .couv small { font-weight: 400; font-size: 11px; }
+  .sans-couv { background: var(--color-paper); box-shadow: none; outline: 1px dashed var(--color-muted); color: var(--color-muted); place-items: center; align-content: center; }
+  .sans-couv svg { width: 32px; height: 32px; }
+  .actions-couv { display: grid; gap: 0; padding-bottom: 0; }
+  .actions-couv .retirer { color: var(--color-muted); }
+
+  form { padding: 24px 20px 0; display: grid; gap: 16px; }
+  .champ { display: grid; gap: 4px; margin: 0; }
+  .champ label { color: var(--color-ink); font: 600 15px/1.2 var(--font); }
+  .champ span.input { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+  .champ span.input.vide { color: var(--color-muted); }
+  .champ span.input.focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 0; background: var(--color-paper); }
+  .champ .aide { color: var(--color-muted); font-size: 14px; }
+  .courte { max-width: 120px; }
+
+  .pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="retirer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16"/></symbol>
+</svg>
+
+<div class="planche">
+  <div>
+    <p class="legende">Modifier : avec sa couverture</p>
+    <div class="ecran">
+      <div class="bande"></div>
+      <div class="barre">
+        <span class="titre-ecran">Modifier le livre</span>
+        <span class="fermer" role="button" aria-label="Annuler les modifications"><svg><use href="#croix"/></svg></span>
+      </div>
+      <div class="tete">
+        <div class="couv">Les Bienveillantes<small>Jonathan Littell</small></div>
+        <div class="actions-couv">
+          <span class="lien"><svg><use href="#photo"/></svg>Reprendre la photo</span>
+          <span class="lien retirer"><svg><use href="#retirer"/></svg>Retirer la couverture</span>
+        </div>
+      </div>
+      <form>
+        <p class="champ"><label>Titre</label><span class="input focus">Les Bienveillantes</span></p>
+        <p class="champ"><label>Auteur</label><span class="input">Jonathan Littell</span></p>
+        <p class="champ"><label>Éditeur</label><span class="input">Gallimard</span></p>
+        <p class="champ"><label>Année de l'édition</label><span class="input courte">2006</span></p>
+      </form>
+      <div class="pied"><span class="btn-principal">Enregistrer</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">Modifier : couverture retirée, champs vides</p>
+    <div class="ecran">
+      <div class="bande"></div>
+      <div class="barre">
+        <span class="titre-ecran">Modifier le livre</span>
+        <span class="fermer" role="button" aria-label="Annuler les modifications"><svg><use href="#croix"/></svg></span>
+      </div>
+      <div class="tete">
+        <div class="couv sans-couv"><svg><use href="#retirer"/></svg></div>
+        <div class="actions-couv">
+          <span class="lien"><svg><use href="#photo"/></svg>Prendre une photo</span>
+        </div>
+      </div>
+      <form>
+        <p class="champ"><label>Titre</label><span class="input">Une brève histoire du temps</span></p>
+        <p class="champ"><label>Auteur</label><span class="input vide"></span></p>
+        <p class="champ"><label>Éditeur</label><span class="input vide"></span></p>
+        <p class="champ"><label>Année de l'édition</label><span class="input courte vide"></span><span class="aide">Quatre chiffres, par exemple 1988.</span></p>
+      </form>
+      <div class="pied"><span class="btn-principal">Enregistrer</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -32,6 +32,9 @@ Toutes passent par ces jetons CSS, déclarés dans `src/app.css` ; aucune couleu
 | `--color-rule` | `oklch(89% 0.004 100)` | les filets entre les livres, les bords des champs |
 | `--color-accent` | `oklch(50% 0.095 188)` | le focus clavier, le survol d'un lien |
 | `--color-accent-soft` / `--color-accent-soft-ink` | `oklch(93% 0.05 190)` / `oklch(27% 0.045 190)` | la pastille du prêt |
+| `--color-aplat` | `oklch(94.5% 0.013 250)` | l'aplat de la tête de fiche (DEC-18), seul grand aplat de l'appli |
+| `--color-danger` | `oklch(50% 0.18 28)` | ce qui efface, et rien d'autre : la corbeille, « Supprimer définitivement » (6,5:1 sur le blanc) |
+| `--color-field-border` | `oklch(64% 0 0)` | le bord d'un champ de saisie (3,3:1 sur le blanc) |
 
 Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans teinte : c'est voulu.
 
@@ -48,7 +51,7 @@ Mobile d'abord, colonne unique, marges latérales de 20 px. Espacements sur une 
 
 ## Profondeur
 
-Plate. Une ombre (`0 20px 40px oklch(20% 0 0 / 0.16)`) seulement sous ce qui flotte : un menu, une boîte de dialogue.
+Plate. Une ombre (`--shadow-float`) seulement sous ce qui flotte : un menu, une boîte de dialogue, la feuille de confirmation. Une exception : la couverture de la fiche d'un livre porte `--shadow-cover`, comme un livre posé (DEC-18).
 
 ## Formes
 
@@ -65,8 +68,10 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.
 - **Recherche et tri :** un champ « Titre ou auteur » avec une loupe, et une liste déroulante « Par titre / Par auteur / Par date d'ajout », sur une ligne.
 - **Écran vide :** « Votre bibliothèque est vide. », une phrase, le bouton « Scanner mon premier livre », un lien « Mon livre n'a pas de code-barres ».
-- **Fiche d'un livre** (DEC-17, à valider sur le téléphone) : lien « Ma bibliothèque » en haut ; filet noir, couverture 120 × 180 px, titre 700 à 24 px, auteur ; liste de détails en lignes à filets (libellé en `--color-muted` à gauche, valeur à droite), l'ISBN et la date d'ajout en plus petit ; « Modifier » en bouton principal, « Supprimer ce livre » en lien. La confirmation de suppression remplace ces actions, sous un filet noir : la question en 600, « Supprimer définitivement » en bouton principal, « Annuler » en lien.
-- **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut, fond `--color-paper-2`, bord `--color-rule`, rayon de 10 px.
+- **Fiche d'un livre** (DEC-17, DEC-18) : la tête repose sur `--color-aplat` (176 px de haut, pleine largeur) ; la barre porte « Ma bibliothèque » à gauche, le crayon et la corbeille à droite. La couverture, 128 × 192 px avec `--shadow-cover`, est à cheval sur le bord de l'aplat ; à côté, le titre (700, 23 px) et l'auteur. Dessous, les détails en lignes à filets (libellé en `--color-muted` à gauche, valeur à droite), l'ISBN et la date d'ajout en plus petit. En édition, la même tête : « Modifier le livre » et une croix, puis « Reprendre la photo » et « Retirer la couverture » (en `--color-muted`) à côté de la couverture, les champs, et « Enregistrer » en bouton principal en bas.
+- **Pictogramme d'action :** un tracé de 24 px, nu (sans contour ni fond), dans une cible ronde de 44 px qui se teinte au survol ; toujours nommé pour les lecteurs d'écran. En `--color-danger` s'il efface.
+- **Feuille de confirmation :** une `<dialog>` modale qui monte du bas (rayon de 20 px en haut, `--shadow-float`), sur un voile noir à 45 % ; la question en 700 à 19 px, une phrase sur les conséquences, l'action en bouton plein (rouge s'il efface), « Annuler » en lien, qui reçoit le focus.
+- **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut sur fond blanc, bord `--color-field-border`, rayon de 10 px ; jamais de fond gris, qui se lit comme désactivé (DEC-18).
 - **À dessiner :** l'attente (chargement), l'erreur, la fiche à confirmer, la connexion.
 
 ## Accessibilité
