@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isbn13, lireUnimarc, choisirNotice, cascade, openLibrary, requeteParTexte, isbnsDesNotices } from "./fiche.ts";
+import { isbn13, lireUnimarc, choisirNotice, cascade, chercherFiche, openLibrary, requeteParTexte, isbnsDesNotices } from "./fiche.ts";
 
 const sf = (c: string, v: string) => `<mxc:subfield code="${c}">${v}</mxc:subfield>`;
 const df = (tag: string, ...s: string[]) => `<mxc:datafield tag="${tag}" ind1=" " ind2=" ">${s.join("")}</mxc:datafield>`;
@@ -78,4 +78,34 @@ test("requeteParTexte (DEC-13) : titre sans sous-titre, nom du premier auteur, �
 test("isbnsDesNotices : dans l'ordre, en 13 chiffres, sans les clés fausses", () => {
   const xml = record(df("010", sf("a", "2-07-036004-0"))) + record(df("010", sf("a", "2-213-02710-4"))) + record(df("010", sf("a", "978-2-7578-3204-2")));
   assert.deepEqual(isbnsDesNotices(xml), ["9782070360048", "9782757832042"]);
+});
+
+test("chercherFiche : n'attend pas les sources suivantes quand les précédentes remplissent tous les champs", async () => {
+  const notice = record(
+    df("100", sf("a", "20010329d1986")),
+    df("200", sf("a", "Le Parfum")),
+    df("210", sf("c", "Fayard")),
+    df("700", sf("a", "Süskind"), sf("b", "Patrick"), sf("4", "070")),
+  );
+  const jamais = new Promise<Response>(() => {}); // une source qui ne répond pas
+  const faux = (couverture: boolean, inventaireRepond: boolean) =>
+    (async (url: string) => {
+      if (url.includes("catalogue.bnf.fr")) return new Response(notice);
+      if (url.includes("openapi.bnf.fr")) return couverture ? new Response("", { headers: { "content-type": "image/jpeg" } }) : new Response("", { status: 500 });
+      if (url.includes("inventaire.io") && inventaireRepond) {
+        const entite = { claims: { "wdt:P1476": ["Le parfum"] }, image: { url: "/img/p" } };
+        return Response.json({ entities: url.includes("isbn") ? { e: entite } : {} });
+      }
+      return jamais;
+    }) as typeof fetch;
+
+  const seule = await chercherFiche("9782213016788", faux(true, false));
+  assert.deepEqual(seule.sources, { titre: "bnf", auteur: "bnf", editeur: "bnf", annee: "bnf", couverture: "bnf" });
+  assert.equal(seule.complet, true);
+  assert.deepEqual(Object.keys(seule.durees), ["bnf"]);
+
+  // Sans couverture à la BnF : on attend Inventaire, qui la donne, mais pas Open Library.
+  const deux = await chercherFiche("9782213016788", faux(false, true));
+  assert.equal(deux.sources.couverture, "inventaire");
+  assert.equal(deux.fiche.titre, "Le Parfum");
 });

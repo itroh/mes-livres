@@ -11,15 +11,29 @@ export async function onRequestGet({ request, params, env }: Contexte): Promise<
   const isbn = isbn13(String(params.isbn));
   if (!isbn) return Response.json({ erreur: "isbn_invalide" }, { status: 400 });
 
+  // Server-Timing : la durée de chaque étape, visible dans l'onglet Réseau du navigateur (mesurer avant d'optimiser).
+  let depuis = Date.now();
+  const temps: string[] = [];
+  const noter = (etape: string) => {
+    temps.push(`${etape};dur=${Date.now() - depuis}`);
+    depuis = Date.now();
+  };
+  const repondre = (corps: object) => Response.json(corps, { headers: { "Server-Timing": temps.join(", ") } });
+
   // Seule une personne connectée peut lancer une recherche, et remplir le cache.
   const base = await verifierSession(request, env);
   if (base instanceof Response) return base;
+  noter("session");
 
   const { data: cache } = await base.from("fiches_isbn").select("fiche").eq("isbn", isbn).maybeSingle<{ fiche: EnCache }>();
-  if (cache) return Response.json({ isbn, trouve: true, ...cache.fiche });
+  noter("cache");
+  if (cache) return repondre({ isbn, trouve: true, ...cache.fiche });
 
-  const { trouve, fiche, sources, complet } = await chercherFiche(isbn);
+  const { trouve, fiche, sources, complet, durees } = await chercherFiche(isbn);
+  noter("sources");
+  for (const [source, ms] of Object.entries(durees)) temps.push(`${source};dur=${ms}`);
   // Une source en panne : on rend la fiche sans la garder, pour ne pas figer une fiche incomplète.
   if (trouve && complet) await base.from("fiches_isbn").upsert({ isbn, fiche: { fiche, sources } satisfies EnCache });
-  return Response.json({ isbn, trouve, fiche, sources });
+  noter("ecriture-cache");
+  return repondre({ isbn, trouve, fiche, sources });
 }

@@ -17,7 +17,7 @@ export type Fiche = {
 };
 
 const UA = { "User-Agent": "mes-livres/0.1" };
-const DELAI = 6000; // ms par source
+const DELAI = 6000; // ms par source, tous appels de la source compris
 
 // --- ISBN ---
 
@@ -38,8 +38,8 @@ const entites = (s: string) =>
   s.replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 export const annee = (d = "") => d.match(/\d{4}/)?.[0] ?? "";
 
-async function lire(url: string, f: typeof fetch): Promise<Response> {
-  const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) });
+async function lire(url: string, f: typeof fetch, signal = AbortSignal.timeout(DELAI)): Promise<Response> {
+  const rep = await f(url, { headers: UA, signal });
   if (!rep.ok && rep.status !== 404) throw new Error(`HTTP ${rep.status}`);
   return rep;
 }
@@ -82,18 +82,22 @@ const sru = (requete: string) =>
   `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=5&query=${encodeURIComponent(requete)}`;
 
 /** L'image de couverture de la BnF pour cet ISBN, ou undefined. */
-async function couvertureBnf(isbn: string, f: typeof fetch): Promise<string | undefined> {
+async function couvertureBnf(isbn: string, f: typeof fetch, signal = AbortSignal.timeout(DELAI)): Promise<string | undefined> {
   // Un livre sans couverture renvoie une erreur 500 : ce n'est pas une panne (doc du Service Couvertures).
   const url = `https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`;
-  const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
-  return rep?.ok && rep.headers.get("content-type")?.startsWith("image/") ? url : undefined;
+  const rep = await f(url, { headers: UA, signal }).catch(() => null);
+  const image = rep?.ok && rep.headers.get("content-type")?.startsWith("image/");
+  rep?.body?.cancel().catch(() => {}); // on veut savoir si l'image existe, pas la télécharger
+  return image ? url : undefined;
 }
 
 export async function bnf(isbn: string, f: typeof fetch = fetch): Promise<Reponse> {
+  const signal = AbortSignal.timeout(DELAI);
+  const image = couvertureBnf(isbn, f, signal); // en même temps que la notice : elle ne dépend que de l'ISBN
   try {
-    const xml = await (await lire(sru(`bib.fuzzyISBN all "${isbn}"`), f)).text();
+    const xml = await (await lire(sru(`bib.fuzzyISBN all "${isbn}"`), f, signal)).text();
     const notice = choisirNotice(xml);
-    const couverture = notice && (await couvertureBnf(isbn, f));
+    const couverture = notice && (await image);
     if (couverture) notice.couverture = couverture;
     return { notice };
   } catch (e) {
@@ -156,9 +160,10 @@ type EntiteInv = { labels?: Record<string, string>; claims?: Record<string, stri
 const libelle = (e?: EntiteInv) => e?.labels?.fr ?? Object.values(e?.labels ?? {})[0] ?? "";
 
 export async function inventaire(isbn: string, f: typeof fetch = fetch): Promise<Reponse> {
+  const signal = AbortSignal.timeout(DELAI); // un seul délai pour les trois appels l'un après l'autre
   const entites = async (uris: string[]): Promise<EntiteInv[]> => {
     if (!uris.length) return [];
-    const rep = await lire(`https://inventaire.io/api/entities/by-uris?uris=${encodeURIComponent(uris.join("|"))}`, f);
+    const rep = await lire(`https://inventaire.io/api/entities/by-uris?uris=${encodeURIComponent(uris.join("|"))}`, f, signal);
     return Object.values(((await rep.json()) as { entities?: Record<string, EntiteInv> }).entities ?? {});
   };
   try {
@@ -220,8 +225,24 @@ export function cascade(reponses: [Source, Reponse][]): Fiche {
   return { trouve: reponses.some(([, r]) => r.notice), fiche, sources, complet: reponses.every(([, r]) => !r.erreur) };
 }
 
-/** Les trois sources en parallèle, puis la cascade dans l'ordre BnF, Inventaire, Open Library (DEC-06). */
-export async function chercherFiche(isbn: string, f: typeof fetch = fetch): Promise<Fiche> {
-  const [b, i, o] = await Promise.all([bnf(isbn, f), inventaire(isbn, f), openLibrary(isbn, f)]);
-  return cascade([["bnf", b], ["inventaire", i], ["openlibrary", o]]);
+/** Les trois sources en parallèle, puis la cascade dans l'ordre BnF, Inventaire, Open Library (DEC-06).
+ * On n'attend pas les suivantes quand celles d'avant remplissent déjà tous les champs : elles ne changeraient rien.
+ * durees : ms de chaque source déjà revenue au moment de rendre la fiche. */
+export async function chercherFiche(isbn: string, f: typeof fetch = fetch): Promise<Fiche & { durees: Partial<Record<Source, number>> }> {
+  const debut = Date.now();
+  const durees: Partial<Record<Source, number>> = {};
+  const lancer = (source: Source, r: Promise<Reponse>) =>
+    r.then((rep): [Source, Reponse] => {
+      durees[source] = Date.now() - debut;
+      return [source, rep];
+    });
+  const enCours = [lancer("bnf", bnf(isbn, f)), lancer("inventaire", inventaire(isbn, f)), lancer("openlibrary", openLibrary(isbn, f))];
+  const recues: [Source, Reponse][] = [];
+  let fiche = cascade(recues);
+  for (const attente of enCours) {
+    recues.push(await attente);
+    fiche = cascade(recues);
+    if (CHAMPS.every((c) => fiche.fiche[c])) break;
+  }
+  return { ...fiche, durees: { ...durees } };
 }
