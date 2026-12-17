@@ -35,3 +35,18 @@ create table public.fiches_isbn (
 );
 
 alter table public.fiches_isbn enable row level security;
+
+-- DEC-14 : les couvertures détourées. À coller seul dans le SQL Editor si la base existe déjà.
+-- Espace public en lecture : la liste affiche les images par leur adresse, impossible à deviner (<propriétaire>/<uuid>.jpg).
+-- Chacun n'ajoute, ne voit dans la liste et ne supprime que les images de son dossier. JPEG de 500 Ko au plus.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('couvertures', 'couvertures', true, 512000, array['image/jpeg']);
+
+create policy "ses couvertures : ajout" on storage.objects for insert to authenticated
+  with check (bucket_id = 'couvertures' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy "ses couvertures : lecture" on storage.objects for select to authenticated
+  using (bucket_id = 'couvertures' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy "ses couvertures : suppression" on storage.objects for delete to authenticated
+  using (bucket_id = 'couvertures' and (storage.foldername(name))[1] = (select auth.uid())::text);

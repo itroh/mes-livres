@@ -5,7 +5,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createWorker } from 'tesseract.js';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
-import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from '../src/lib/couverture.ts';
+import sharp from 'sharp';
+import { MODELE_COUVERTURE, SCHEMA_COUVERTURE, consigneCouverture, nettoyerLecture } from '../src/lib/couverture.ts';
 import { couvertureParTexte, requeteParTexte } from '../src/lib/fiche.ts';
 
 const dossier = process.argv[2] ?? 'test-ocr/couvertures';
@@ -42,6 +43,7 @@ for (const photo of photos) {
   let lu = null, dureeIa = 0, noteIa = '';
   if (octets.length > 5_000_000) noteIa = 'photo trop lourde pour l\'API (plus de 5 Mo), à réduire';
   else {
+    const taille = await sharp(octets).metadata();
     debut = Date.now();
     const r = await ia.messages.create({
       model: MODELE_COUVERTURE,
@@ -49,7 +51,7 @@ for (const photo of photos) {
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_COUVERTURE } },
       messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: TYPES[extname(photo).toLowerCase()], data: octets.toString('base64') } },
-        { type: 'text', text: CONSIGNE_COUVERTURE },
+        { type: 'text', text: consigneCouverture(taille.width, taille.height) },
       ] }],
     });
     dureeIa = Date.now() - debut;

@@ -4,7 +4,8 @@
 export const CHAMPS = ["titre", "auteur", "editeur", "annee", "couverture"] as const;
 export type Champ = (typeof CHAMPS)[number];
 // « ia » : lu sur la photo de la couverture (DEC-12), pas trouvé dans un catalogue.
-export type Source = "bnf" | "inventaire" | "openlibrary" | "ia";
+// « photo » : la couverture est la photo détourée de l'utilisateur (DEC-14).
+export type Source = "bnf" | "inventaire" | "openlibrary" | "ia" | "photo";
 export type Notice = Partial<Record<Champ, string>>;
 /** notice null : la source ne connaît pas l'ISBN. erreur : elle n'a pas répondu (panne, délai dépassé). */
 export type Reponse = { notice: Notice | null; erreur?: string };

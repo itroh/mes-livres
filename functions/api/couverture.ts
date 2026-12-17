@@ -1,23 +1,28 @@
-// POST /api/couverture : lit le titre, l'auteur et l'éditeur sur la photo d'une couverture (DEC-12), pour une personne connectée.
-// Corps : { image: "<JPEG en base64>" }. La photo n'est gardée nulle part : elle part à l'IA, puis elle est oubliée.
+// POST /api/couverture : lit le titre, l'auteur et l'éditeur sur la photo d'une couverture (DEC-12), pour une personne connectée,
+// et rend les quatre coins de la couverture pour que le téléphone la détoure (DEC-14).
+// Corps : { image: "<JPEG en base64>", largeur, hauteur }. La photo n'est pas gardée ici : elle part à l'IA, puis elle est oubliée.
 // Variables de Cloudflare Pages : SUPABASE_URL, et les secrets SUPABASE_SECRET_KEY et ANTHROPIC_API_KEY.
 import Anthropic from "@anthropic-ai/sdk";
 import { verifierSession, type EnvSupabase } from "../../src/lib/session-serveur.ts";
-import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from "../../src/lib/couverture.ts";
+import { MODELE_COUVERTURE, SCHEMA_COUVERTURE, consigneCouverture, lireCoins, nettoyerLecture } from "../../src/lib/couverture.ts";
+import { coinsValides } from "../../src/lib/detourage.ts";
 import { couvertureParTexte, type Source } from "../../src/lib/fiche.ts";
 
 type Contexte = { request: Request; env: EnvSupabase & { ANTHROPIC_API_KEY: string } };
 
 // L'appli réduit la photo à 1200 px avant l'envoi (moins de 500 Ko) : au-delà, la requête n'est pas la nôtre.
 const TAILLE_MAX = 2_000_000;
+const dimension = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 1200 ? (v as number) : 0);
 
 export async function onRequestPost({ request, env }: Contexte): Promise<Response> {
   const base = await verifierSession(request, env);
   if (base instanceof Response) return base;
 
-  const corps = (await request.json().catch(() => null)) as { image?: unknown } | null;
+  const corps = (await request.json().catch(() => null)) as { image?: unknown; largeur?: unknown; hauteur?: unknown } | null;
   const image = corps?.image;
-  if (typeof image !== "string" || !image || image.length > TAILLE_MAX) {
+  const largeur = dimension(corps?.largeur);
+  const hauteur = dimension(corps?.hauteur);
+  if (typeof image !== "string" || !image || image.length > TAILLE_MAX || !largeur || !hauteur) {
     return Response.json({ erreur: "image_invalide" }, { status: 400 });
   }
 
@@ -32,7 +37,7 @@ export async function onRequestPost({ request, env }: Contexte): Promise<Respons
           role: "user",
           content: [
             { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
-            { type: "text", text: CONSIGNE_COUVERTURE },
+            { type: "text", text: consigneCouverture(largeur, hauteur) },
           ],
         },
       ],
@@ -45,8 +50,12 @@ export async function onRequestPost({ request, env }: Contexte): Promise<Respons
     const fiche = nettoyerLecture(brut);
     const sources: Partial<Record<keyof typeof fiche, Source>> = {};
     for (const champ of Object.keys(fiche) as (keyof typeof fiche)[]) sources[champ] = "ia";
-    // DEC-13 : une image de couverture du catalogue, cherchée avec ce qui a été lu ; sans elle, la fiche reste sans image.
-    // 8 s au plus : passé ce délai, la fiche s'ouvre sans image plutôt que de faire attendre.
+
+    // DEC-14 : la photo détourée passe avant le catalogue ; on ne cherche une image que si les coins sont inutilisables.
+    const coins = lireCoins(brut);
+    if (fiche.titre && coins && coinsValides(coins, largeur, hauteur)) return Response.json({ trouve: true, fiche, sources, coins });
+
+    // DEC-13 : sinon, une image du catalogue cherchée avec ce qui a été lu, en 8 s au plus.
     const imageCatalogue = await Promise.race([couvertureParTexte(fiche), new Promise<undefined>((fin) => setTimeout(fin, 8000))]);
     if (imageCatalogue) {
       fiche.couverture = imageCatalogue.url;

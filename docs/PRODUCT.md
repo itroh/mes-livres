@@ -89,7 +89,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : à la confirmation, un doublon (RM-01) est signalé, avec l'année de l'édition qu'on possède déjà quand elle diffère. On peut toujours ajouter le livre.
 
 **US-06 · Ajouter un livre sans ISBN connu.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux ajouter un livre dont l'ISBN est introuvable ou absent, pour qu'il entre quand même dans ma collection.
-- Critères d'acceptation : sans ISBN, on photographie d'abord la couverture ; le titre, l'auteur et l'éditeur qu'on y lit remplissent la fiche, avec la source `ia` (DEC-12). Ce qui n'est pas lu reste vide. Une image de couverture est cherchée dans les catalogues avec ce qui a été lu (DEC-13). On peut aussi tout saisir à la main : la source est alors `manuel` (RM-08). La photo n'est gardée nulle part.
+- Critères d'acceptation : sans ISBN, on photographie d'abord la couverture ; le titre, l'auteur et l'éditeur qu'on y lit remplissent la fiche, avec la source `ia` (DEC-12). Ce qui n'est pas lu reste vide. La couverture est détourée sur la photo et devient l'image du livre (DEC-14) ; si le détourage échoue, une image est cherchée dans les catalogues avec ce qui a été lu (DEC-13). On peut aussi tout saisir à la main : la source est alors `manuel` (RM-08). La photo d'origine n'est gardée nulle part.
 
 ### Bloc 2 : gérer sa liste
 
@@ -119,11 +119,11 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - **RM-04 :** rien n'entre dans la collection sans la validation de l'utilisateur.
 - **RM-05 et RM-07 :** règles de la photo d'étagère (V2), dans [`EXPLORATION.md`](EXPLORATION.md).
 - **RM-06 :** chaque utilisateur ne voit et ne modifie que ses propres livres.
-- **RM-08 :** chaque livre enregistré garde, pour chaque champ de la fiche, la source qui l'a donné (`bnf`, `inventaire`, `openlibrary`, `ia` pour ce qui est lu sur la photo de la couverture, ou `manuel`). Il garde aussi les champs qu'aucune source n'a donnés et que l'utilisateur a remplis, et les champs donnés qu'il a modifiés. Le lieu et le prêt ne sont pas mesurés : ils sont toujours saisis.
+- **RM-08 :** chaque livre enregistré garde, pour chaque champ de la fiche, la source qui l'a donné (`bnf`, `inventaire`, `openlibrary`, `ia` pour ce qui est lu sur la photo de la couverture, `photo` pour la couverture détourée, ou `manuel`). Il garde aussi les champs qu'aucune source n'a donnés et que l'utilisateur a remplis, et les champs donnés qu'il a modifiés. Le lieu et le prêt ne sont pas mesurés : ils sont toujours saisis.
 - **RM-09 :** la fiche d'un ISBN est cherchée à la BnF, puis dans Inventaire, puis dans Open Library. Chaque champ, couverture comprise, vient de la première source qui le donne. Si aucune source ne connaît l'ISBN, il est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.
 - **RM-10 :** l'année affichée est l'année de l'édition qui correspond à l'ISBN, pas celle de l'impression de l'exemplaire. Elle est optionnelle et modifiable comme les autres champs ; elle sert surtout au message de doublon (RM-01). Quand la BnF ne répond pas à temps, elle peut venir d'une autre source et différer (DEC-09).
 - **RM-11 :** le lieu dit où le livre est rangé (une pièce, une étagère). C'est un texte libre et facultatif.
-- **RM-12 :** la suppression d'un livre demande une confirmation. Un livre supprimé ne se récupère pas.
+- **RM-12 :** la suppression d'un livre demande une confirmation. Un livre supprimé ne se récupère pas, et sa couverture détourée est effacée avec lui (DEC-14).
 
 ## Hors périmètre
 

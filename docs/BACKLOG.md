@@ -10,7 +10,7 @@ Dernière revue : 2026-12-17
 
 ## Next
 
-1. **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12). Fait quand : une correction ou une suppression se voit dans la liste.
+1. **La fiche d'un livre (US-08, US-09) :** modifier un livre enregistré, ou le supprimer après confirmation (RM-12), avec sa couverture détourée dans Supabase Storage (DEC-14). Fait quand : une correction ou une suppression se voit dans la liste.
 2. **Le lieu et le prêt (US-11, US-05) :** deux champs facultatifs, à l'ajout et sur la fiche (RM-11, RM-03). Change le modèle de données : colonnes à faire valider par Hortense. Fait quand : la liste montre où un livre est rangé et à qui il est prêté.
 3. **Chercher et trier (US-10) :** par titre ou auteur, sans tenir compte des majuscules ni des accents ; tri par titre, auteur ou date d'ajout. Fait quand : on retrouve un livre dans la liste en quelques lettres.
 4. **Le mot de passe oublié (US-01) :** un lien de réinitialisation par e-mail, qui ramène dans l'appli pour choisir un nouveau mot de passe. Fait quand : on retrouve l'accès à son compte sans aide.

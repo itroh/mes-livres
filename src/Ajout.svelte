@@ -4,6 +4,8 @@
   import { mesurer, messageDoublon } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
   import Couverture from "./Couverture.svelte";
+  import { detourer } from "./lib/photo.ts";
+  import type { Coins } from "./lib/detourage.ts";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
 
@@ -16,6 +18,10 @@
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   let erreur = $state("");
   let attente = $state("");
+  // DEC-14 : la couverture détourée, gardée en mémoire jusqu'à la confirmation (RM-04), et son aperçu.
+  let photo = $state<Blob | null>(null);
+  const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
+  $effect(() => () => apercu && URL.revokeObjectURL(apercu));
 
   // shortcut: on charge tous les livres pour chercher les doublons ; à revoir au-delà de quelques milliers de livres.
   let livres = $state<{ titre: string; auteur: string | null; annee: number | null }[]>([]);
@@ -49,15 +55,16 @@
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
   }
 
-  // DEC-12 : la couverture (JPEG en base64, déjà réduite par Couverture) est lue par l'IA côté serveur ; elle n'est gardée nulle part.
-  async function lireCouverture(image: string) {
+  // DEC-12 : la couverture (JPEG en base64, déjà réduite par Couverture) est lue par l'IA côté serveur.
+  // DEC-14 : avec ses coins, le téléphone la détoure ; la photo d'origine n'est gardée nulle part.
+  async function lireCouverture(image: string, largeur: number, hauteur: number) {
     erreur = "";
     attente = "Lecture de la couverture…";
     const { data } = await base.auth.getSession();
     const rep = await fetch("/api/couverture", {
       method: "POST",
       headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ image }),
+      body: JSON.stringify({ image, largeur, hauteur }),
     }).catch(() => null);
     attente = "";
     if (!rep?.ok) {
@@ -66,7 +73,8 @@
         : "La couverture n'a pas pu être lue. Réessayez, ou saisissez le livre sans photo.";
       return;
     }
-    const lu: Omit<Proposition, "isbn" | "lue"> = await rep.json();
+    const { coins, ...lu }: Omit<Proposition, "isbn" | "lue"> & { coins?: Coins } = await rep.json();
+    photo = coins ? await detourer(image, coins).catch(() => null) : null;
     proposition = { ...lu, isbn: "", lue: true };
     champs = { titre: lu.fiche.titre ?? "", auteur: lu.fiche.auteur ?? "", editeur: lu.fiche.editeur ?? "", annee: "" };
   }
@@ -83,18 +91,35 @@
     if (!proposition) return;
     erreur = "";
     attente = "Ajout du livre…";
+    const fiche = { ...proposition.fiche };
+    const sources = { ...proposition.sources };
+    // DEC-14 : la photo détourée part dans Supabase Storage seulement maintenant, et passe avant l'image du catalogue.
+    let chemin = "";
+    if (photo) {
+      const { data } = await base.auth.getSession();
+      chemin = `${data.session?.user.id}/${crypto.randomUUID()}.jpg`;
+      const { error: refus } = await base.storage.from("couvertures").upload(chemin, photo, { contentType: "image/jpeg" });
+      if (refus) chemin = ""; // sans photo, le livre garde l'image du catalogue s'il en a une
+      else {
+        fiche.couverture = base.storage.from("couvertures").getPublicUrl(chemin).data.publicUrl;
+        sources.couverture = "photo";
+      }
+    }
     const { error } = await base.from("livres").insert({
       isbn: proposition.isbn || null,
       titre: champs.titre.trim(),
       auteur: champs.auteur.trim() || null,
       editeur: champs.editeur.trim() || null,
       annee: Number(champs.annee) || null,
-      couverture: proposition.fiche.couverture || null,
-      ...mesurer(proposition.fiche, proposition.sources, champs),
+      couverture: fiche.couverture || null,
+      ...mesurer(fiche, sources, champs),
     });
     attente = "";
-    if (error) erreur = "Le livre n'a pas pu être ajouté. Vérifiez votre connexion, puis réessayez.";
-    else fermer(true);
+    if (error) {
+      // Pas de photo orpheline : sans livre, l'image envoyée est retirée.
+      if (chemin) await base.storage.from("couvertures").remove([chemin]);
+      erreur = "Le livre n'a pas pu être ajouté. Vérifiez votre connexion, puis réessayez.";
+    } else fermer(true);
   }
 </script>
 
@@ -132,7 +157,7 @@
     {:else}
       <p>Saisissez le livre à la main. Seul le titre est obligatoire.</p>
     {/if}
-    {#if proposition.fiche.couverture}<img src={proposition.fiche.couverture} alt="Couverture du livre" width="120" />{/if}
+    {#if apercu || proposition.fiche.couverture}<img src={apercu || proposition.fiche.couverture} alt="Couverture du livre" width="120" />{/if}
     <p><label for="titre">Titre</label><br /><input id="titre" bind:value={champs.titre} required /></p>
     <p><label for="auteur">Auteur</label><br /><input id="auteur" bind:value={champs.auteur} /></p>
     <p><label for="editeur">Éditeur</label><br /><input id="editeur" bind:value={champs.editeur} /></p>

@@ -6,31 +6,13 @@ import Anthropic from '@anthropic-ai/sdk';
 import sharp from 'sharp';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
-import { CONSIGNE_COUVERTURE, MODELE_COUVERTURE, SCHEMA_COUVERTURE, nettoyerLecture } from '../src/lib/couverture.ts';
+import { MODELE_COUVERTURE, SCHEMA_COUVERTURE, consigneCouverture, lireCoins, nettoyerLecture } from '../src/lib/couverture.ts';
 import { coinsValides, redresser } from '../src/lib/detourage.ts';
 
 const dossier = process.argv[2] ?? 'test-ocr/couvertures';
 const sortie = 'test-ocr/couvertures-detourees';
 mkdirSync(sortie, { recursive: true });
 const photos = readdirSync(dossier).filter((f) => /\.(jpe?g|png|webp)$/i.test(extname(f))).sort();
-
-const point = { type: 'object', properties: { x: { type: 'integer' }, y: { type: 'integer' } }, required: ['x', 'y'], additionalProperties: false };
-const schema = {
-  ...SCHEMA_COUVERTURE,
-  properties: {
-    ...SCHEMA_COUVERTURE.properties,
-    coins: {
-      type: 'object',
-      properties: { haut_gauche: point, haut_droit: point, bas_droit: point, bas_gauche: point },
-      required: ['haut_gauche', 'haut_droit', 'bas_droit', 'bas_gauche'],
-      additionalProperties: false,
-    },
-  },
-  required: [...SCHEMA_COUVERTURE.required, 'coins'],
-};
-const consigne = (l, h) => `${CONSIGNE_COUVERTURE}
-- L'image fait ${l} × ${h} pixels, origine en haut à gauche. Dans « coins », donne en pixels les quatre coins de la couverture du livre : le bord physique du livre, pas le texte ni l'illustration.
-- Nomme les coins selon la couverture lue à l'endroit, pas selon la photo : « haut_gauche » est le coin en haut à gauche quand on lit le titre, même si le livre est couché ou à l'envers sur la photo.`;
 
 const ia = new Anthropic();
 let coutTotal = 0;
@@ -45,10 +27,10 @@ for (const photo of photos) {
   const r = await ia.messages.create({
     model: MODELE_COUVERTURE,
     max_tokens: 2000,
-    output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_COUVERTURE } },
     messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg.toString('base64') } },
-      { type: 'text', text: consigne(info.width, info.height) },
+      { type: 'text', text: consigneCouverture(info.width, info.height) },
     ] }],
   });
   const duree = Date.now() - debut;
@@ -57,7 +39,7 @@ for (const photo of photos) {
   const texte = r.content.find((b) => b.type === 'text')?.text;
   const brut = texte ? JSON.parse(texte) : {};
   const lu = nettoyerLecture(brut);
-  const c = brut.coins;
+  const c = lireCoins(brut);
   const nom = basename(photo, extname(photo));
 
   const poly = c ? [c.haut_gauche, c.haut_droit, c.bas_droit, c.bas_gauche].map((p) => `${p.x},${p.y}`).join(' ') : '';

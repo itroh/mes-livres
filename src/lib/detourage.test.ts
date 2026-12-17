@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { projection, coinsValides, redresser, type Coins } from "./detourage.ts";
+import { projection, coinsValides, redresser, etirerContraste, type Coins } from "./detourage.ts";
 
 const rectangle = (x0: number, y0: number, x1: number, y1: number): Coins => ({
   haut_gauche: { x: x0, y: y0 }, haut_droit: { x: x1, y: y0 }, bas_droit: { x: x1, y: y1 }, bas_gauche: { x: x0, y: y1 },
@@ -28,4 +28,14 @@ test("redresser : recadre un rectangle droit en gardant ses proportions et ses p
   assert.equal(r.width, 2);
   assert.equal(r.height, 4);
   assert.ok([...r.data].every((v) => v === 255));
+});
+
+test("etirerContraste : une image terne s'étale du noir au blanc, l'opacité ne bouge pas", () => {
+  // 100 pixels RGBA gris de 100 à 199, opacité 128.
+  const data = new Uint8Array(400);
+  for (let i = 0; i < 100; i++) data.set([100 + i, 100 + i, 100 + i, 128], i * 4);
+  const r = etirerContraste({ data, width: 10, height: 10, channels: 4 });
+  assert.equal(r.data[0], 0);
+  assert.equal(r.data[99 * 4], 255);
+  assert.equal(r.data[3], 128);
 });

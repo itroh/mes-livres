@@ -62,3 +62,31 @@ export function redresser(source: Pixels, c: Coins, hauteurVoulue: number, marge
   }
   return { data, width, height, channels };
 }
+
+/**
+ * Un contraste automatique léger : la luminosité est étirée pour que le 1 % le plus sombre devienne noir et le 1 % le plus clair blanc.
+ * Les canaux au-delà du troisième (l'opacité d'une ImageData) ne bougent pas.
+ */
+export function etirerContraste(p: Pixels): Pixels {
+  const n = p.width * p.height;
+  const lum = new Uint32Array(256);
+  for (let i = 0; i < n; i++) {
+    const o = i * p.channels;
+    lum[Math.round(p.channels >= 3 ? 0.299 * p.data[o] + 0.587 * p.data[o + 1] + 0.114 * p.data[o + 2] : p.data[o])]++;
+  }
+  const seuil = (part: number) => {
+    let cumul = 0;
+    for (let v = 0; v < 256; v++) if ((cumul += lum[v]) >= n * part) return v;
+    return 255;
+  };
+  const bas = seuil(0.01), haut = seuil(0.99);
+  if (haut - bas < 10) return p; // image presque uniforme : rien à étirer
+  const data = new Uint8ClampedArray(p.data);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < Math.min(3, p.channels); k++) {
+      const o = i * p.channels + k;
+      data[o] = ((p.data[o] - bas) * 255) / (haut - bas);
+    }
+  }
+  return { ...p, data };
+}
