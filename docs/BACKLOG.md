@@ -6,7 +6,6 @@ Dernière revue : 2026-12-18
 
 ## Now
 
-- **La liste lisible hors ligne (DEC-30) :** un service worker qui garde l'enveloppe de l'appli (`index.html`, `/assets/`, le module du scanner) et la dernière liste lue, pour ouvrir l'appli sans réseau. À concevoir : ce qu'on montre hors ligne, et ce qu'on désactive (ajout, modification).
 - **Fin de la revue (2026-12-18), à faire :**
   - Sécurité : une CSP et `frame-ancestors 'none'` dans `public/_headers`, à tester sur le téléphone (module WASM du scanner, images des catalogues) ; une taille maximale pour les colonnes texte de `livres` ; un plafond aussi sur `/api/verifier`.
   - Accessibilité : retirer l'`aria-label` des lignes de l'étagère (il cache le titre et la raison du doute) ; un focus visible sur « Prendre la photo » sans caméra (`.lecteur:focus-visible + label` dans `app.css`) ; la couleur du placeholder de la recherche ; `aria-live` sur le nombre de livres ; le focus au changement d'écran de la connexion ; `<span>` au lieu de `<div>` et `<p>` dans le bouton d'une ligne.
@@ -21,6 +20,7 @@ Dernière revue : 2026-12-18
 
 ## Later
 
+- **La liste lisible hors ligne (DEC-30) :** un service worker qui garde l'enveloppe de l'appli (`index.html`, `/assets/`, le module du scanner) et la dernière liste lue, pour ouvrir l'appli sans réseau. À concevoir : ce qu'on montre hors ligne, ce qu'on désactive (ajout, modification), et à quoi sert l'appli sans réseau (vérifier un doublon en librairie ? retrouver un livre ?). Repoussée par Hortense le 2026-12-18.
 - **Écran noir à la sortie de l'appli installée avec Firefox (DEC-31) :** un retour depuis la liste laisse un écran noir. C'est un bogue de Firefox ([1967825](https://bugzilla.mozilla.org/show_bug.cgi?id=1967825)), pas de l'appli ; Hortense le tolère (2026-12-18). À revoir si Firefox le corrige, ou si l'appli est installée depuis Chrome.
 - **Comparer les sources (H3, DEC-25) :** quand la bibliothèque compte une centaine de livres, lancer `scripts/test-isbn.mjs` sur ses ISBN et remplir la colonne « juste ? ». Lire aussi les temps d'ajout avec `supabase/mesures.sql`.
 - **V2, la suite :** corriger un livre « à vérifier » dans la liste avant l'ajout (aujourd'hui, on le coche tel quel puis on le corrige sur sa fiche) ; toucher un cadre sur la photo pour retrouver sa ligne ; demander confirmation avant d'abandonner une liste lue (la croix reprend la photo)  ; chercher dans Inventaire les BD absentes de la BnF.
