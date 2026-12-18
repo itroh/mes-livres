@@ -4,66 +4,17 @@
 // Écrit les photos annotées dans test-ocr/etageres/ et le bilan dans test-ocr/resultats-etageres.md, à noter à la main.
 import Anthropic from '@anthropic-ai/sdk';
 import sharp from 'sharp';
-import assert from 'node:assert/strict';
+import { MODELE_ETAGERE, SCHEMA_ETAGERE as SCHEMA, consigneEtagere as consigne, tailleEnvoi } from '../src/lib/etagere.ts';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 
-const MODELES = (process.env.MODELES ?? 'claude-haiku-5-5,claude-sonnet-5-5').split(',');
+const MODELES = (process.env.MODELES ?? `claude-haiku-5-5,${MODELE_ETAGERE}`).split(',');
 // $ par million de jetons (entrée, sortie), d'après la grille officielle du 2026-11-03.
 const PRIX = { 'claude-haiku-5-5': [0.1, 0.5], 'claude-sonnet-5-5': [2, 10] };
 const EFFORT = process.env.EFFORT ?? 'medium';
 // Quart de tour en plus, sens horaire (TOURNER=90) : les tranches qui se lisent de bas en haut passent à l'horizontale.
 const TOURNER = Number(process.env.TOURNER ?? 0);
 const SUFFIXE = TOURNER ? `-tournee-${TOURNER}` : '';
-
-/** La taille à laquelle Claude verrait l'image (2 576 px de côté, 4 784 jetons visuels au plus) : on l'envoie déjà à cette taille,
- * pour que les cadres rendus soient en pixels de l'image envoyée. */
-export function tailleEnvoi(l, h, cote = 2576, jetons = 4784) {
-  const tient = (w, y) => Math.ceil(w / 28) * 28 <= cote && Math.ceil(y / 28) * 28 <= cote && Math.ceil(w / 28) * Math.ceil(y / 28) <= jetons;
-  if (tient(l, h)) return [l, h];
-  if (h > l) return tailleEnvoi(h, l, cote, jetons).reverse();
-  let bas = 1, haut = l;
-  while (bas + 1 < haut) {
-    const m = (bas + haut) >> 1;
-    if (tient(m, Math.max(Math.round(m * h / l), 1))) bas = m; else haut = m;
-  }
-  return [bas, Math.max(Math.round(bas * h / l), 1)];
-}
-assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
-const [tl, th] = tailleEnvoi(4000, 3000);
-assert.ok(Math.ceil(tl / 28) * Math.ceil(th / 28) <= 4784 && tl <= 2576);
-
-// La consigne de référence (DEC-03, EXPLORATION.md), plus la place de chaque tranche.
-const consigne = (l, h) => `Tu inventories des livres à partir d'une photo d'étagère.
-Règles :
-- Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
-- Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
-- Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien, ne complète pas de mémoire.
-- Compte aussi les livres couchés à plat sur cette étagère (en pile, posés sur les livres debout ou à côté) : ce sont des livres de l'étagère principale.
-- Donne d'abord les livres debout, de gauche à droite, puis les livres couchés, pile par pile de gauche à droite et de haut en bas.
-- L'image fait ${l} × ${h} pixels, origine en haut à gauche. Pour chaque livre, « cadre » est le rectangle de sa tranche visible, en pixels : x1, y1 en haut à gauche, x2, y2 en bas à droite.
-- Un champ que tu ne lis pas reste une chaîne vide.`;
-
-const nombre = { type: 'integer' };
-const SCHEMA = {
-  type: 'object',
-  properties: {
-    livres: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          titre: { type: 'string' }, auteur: { type: 'string' }, editeur: { type: 'string' },
-          cadre: { type: 'object', properties: { x1: nombre, y1: nombre, x2: nombre, y2: nombre }, required: ['x1', 'y1', 'x2', 'y2'], additionalProperties: false },
-        },
-        required: ['titre', 'auteur', 'editeur', 'cadre'],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ['livres'],
-  additionalProperties: false,
-};
 
 const echapper = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\|/g, '\\|');
 

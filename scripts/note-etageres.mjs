@@ -4,31 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
-const ROMAINS = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10' };
-const VIDES = new Set(['le', 'la', 'les', 'l', 'de', 'des', 'du', 'd', 'et', 'a', 'au', 'en', 'un', 'une', 'tome', 'n', 'no', 'vol']);
-/** Les mots qui comptent d'un titre ou d'un nom : minuscules, sans accents, chiffres romains en chiffres. */
-export const mots = (t = '') => t.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/)
-  .map((m) => ROMAINS[m] ?? m).filter((m) => m && !VIDES.has(m));
-export const illisible = (t) => !t || /^illisible$/i.test(t.trim());
-
-/** Ressemblance de deux titres, de 0 à 1 ; les numéros de tome doivent être les mêmes quand les deux en ont. */
-export function ressemblance(a, b) {
-  const A = new Set(mots(a)), B = new Set(mots(b));
-  const nA = [...A].filter((m) => /^\d+$/.test(m)).join(), nB = [...B].filter((m) => /^\d+$/.test(m)).join();
-  if (nA && nB && nA !== nB) return 0;
-  const communs = [...A].filter((m) => B.has(m)).length;
-  // Un titre court contenu dans le long (« L'Origine » dans « Julius Corentin Acquefacques : L'Origine ») compte, sans trop d'indulgence.
-  return communs / Math.min(A.size, B.size || 1) * (communs / Math.max(A.size, B.size || 1)) ** 0.25;
-}
-assert.ok(ressemblance('Le Combat ordinaire I', 'Le Combat ordinaire 1') > 0.9);
-assert.equal(ressemblance('Le Combat ordinaire II', 'Le Combat ordinaire III'), 0);
-assert.ok(ressemblance('Les Cahiers d\'Esther : Histoires de mes 10 ans', 'Les Cahiers d\'Esther Histoires de mes 10 ans') > 0.9);
-assert.ok(ressemblance('Tintin au Tibet', 'Tintin au Congo') < 0.5);
-assert.ok(ressemblance('L\'Origine', 'Julius Corentin Acquefacques, prisonnier des rêves : L\'Origine') >= 0.5);
-assert.ok(ressemblance('Oeuvres', 'Œuvres') === 1);
-
-/** Même auteur : un nom de plus de 2 lettres en commun. Référence sans auteur : on ne juge pas. */
-export const memeAuteur = (ref, lu) => !mots(ref).length || mots(ref).some((m) => m.length > 2 && mots(lu).includes(m));
+import { illisible, memeAuteur, ressemblance } from '../src/lib/etagere.ts';
 
 /** Associe les livres lus aux livres réels, les plus ressemblants d'abord. */
 export function noter(reference, lus) {

@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, verifierLivre } from "./etagere.ts";
+
+test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
+  assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
+  const [l, h] = tailleEnvoi(3000, 4000);
+  assert.ok(l < h && h <= 2576 && Math.ceil(l / 28) * Math.ceil(h / 28) <= 4784);
+});
+
+test("nettoyerEtagere borne les cadres, remet les coins dans l'ordre et nomme les livres sans titre", () => {
+  const livres = nettoyerEtagere({ livres: [{ titre: " Le  Passage ", auteur: "Justin Cronin", editeur: "", cadre: { x1: 50, y1: -5, x2: 10, y2: 900 } }, { titre: "", cadre: {} }] }, 100, 800);
+  assert.deepEqual(livres[0], { titre: "Le Passage", auteur: "Justin Cronin", editeur: "", cadre: { x1: 10, y1: 0, x2: 50, y2: 800 } });
+  assert.equal(livres[1].titre, "illisible");
+  assert.deepEqual(nettoyerEtagere("texte", 10, 10), []);
+});
+
+test("redresserCadre ramène un cadre de la photo tournée dans la photo à l'endroit", () => {
+  // Photo à l'endroit de 400 × 300 ; tournée, elle fait 300 × 400. Le coin en haut à gauche de la photo devient le coin en haut à droite.
+  assert.deepEqual(redresserCadre({ x1: 290, y1: 0, x2: 300, y2: 10 }, 300), { x1: 0, y1: 0, x2: 10, y2: 10 });
+});
+
+test("ordonner met les livres debout de gauche à droite, puis les livres couchés de haut en bas", () => {
+  const b = (x1: number, y1: number, x2: number, y2: number) => ({ cadre: { x1, y1, x2, y2 } });
+  const [droite, gauche, coucheBas, coucheHaut] = [b(50, 0, 60, 100), b(10, 0, 20, 100), b(0, 80, 100, 90), b(0, 20, 100, 30)];
+  assert.deepEqual(ordonner([droite, coucheBas, gauche, coucheHaut]), [gauche, droite, coucheHaut, coucheBas]);
+});
+
+test("ressemblance reconnaît un même titre écrit autrement, pas un autre tome", () => {
+  assert.ok(ressemblance("Le Combat ordinaire I", "Le Combat ordinaire 1") > 0.9);
+  assert.equal(ressemblance("Le Combat ordinaire II", "Le Combat ordinaire III"), 0);
+  assert.ok(ressemblance("L'Origine", "Julius Corentin Acquefacques, prisonnier des rêves : L'Origine") >= 0.5);
+  assert.ok(ressemblance("Tintin au Tibet", "Tintin au Congo") < 0.5);
+  assert.equal(ressemblance("Oeuvres", "Œuvres"), 1);
+});
+
+test("sansTome et requetesCatalogue préparent la recherche à la BnF", () => {
+  assert.equal(sansTome("Sœur Marie-Thérèse des Batignolles Tome 5"), "Sœur Marie-Thérèse des Batignolles");
+  assert.equal(sansTome("Le retour à la terre 6. Les Métamorphoses"), "Le retour à la terre Les Métamorphoses");
+  assert.equal(sansTome("Le Rapport de Brodeck 1/2"), "Le Rapport de Brodeck");
+  assert.ok(requetesCatalogue({ titre: "Peter May - L'Île du serment", auteur: "Peter May" }).includes(`bib.title all "L'Île du serment" and bib.author all "May"`));
+});
+
+const notice = (titre: string, auteur: string) =>
+  `<srw:record><mxc:datafield tag="200" ind1=" " ind2=" "><mxc:subfield code="a">${titre}</mxc:subfield></mxc:datafield>` +
+  `<mxc:datafield tag="700" ind1=" " ind2=" "><mxc:subfield code="a">${auteur}</mxc:subfield><mxc:subfield code="4">070</mxc:subfield></mxc:datafield></srw:record>`;
+const catalogue = (xml: string) => (async () => new Response(xml)) as unknown as typeof fetch;
+
+test("verifierLivre confirme un livre trouvé, signale un autre auteur, un livre introuvable, une série sans titre et une panne", async () => {
+  assert.equal((await verifierLivre({ titre: "Le Passage", auteur: "Justin Cronin" }, catalogue(notice("Le passage", "Cronin")))).etat, "confirme");
+  assert.equal((await verifierLivre({ titre: "Un gaffeur sachant gaffer", auteur: "Morris" }, catalogue(notice("Un gaffeur sachant gaffer", "Franquin")))).etat, "auteur");
+  assert.equal((await verifierLivre({ titre: "Images de rue" }, catalogue(""))).etat, "introuvable");
+  assert.equal((await verifierLivre({ titre: "Tintin n°18", auteur: "Hergé" }, catalogue(notice("Tintin au Tibet", "Hergé")))).etat, "serie");
+  const enPanne = (async () => { throw new Error("réseau"); }) as unknown as typeof fetch;
+  assert.equal((await verifierLivre({ titre: "Le Passage", auteur: "Justin Cronin" }, enPanne)).etat, "panne");
+});

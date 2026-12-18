@@ -53,7 +53,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 
 1. **Ajouter un livre, un par un (V1) :** on scanne le code-barres du livre, ou on tape son ISBN. Une fonction serveur cherche sa fiche à la BnF, puis dans Inventaire, puis dans Open Library (DEC-06). On voit la fiche, on la corrige si besoin, et on la confirme : le livre entre dans la bibliothèque. Si aucune source ne connaît l'ISBN, ou si le livre n'en a pas, on photographie sa couverture et une IA en lit le titre, l'auteur et l'éditeur (DEC-12) ; sinon, on le saisit à la main. L'appli prévient si on a déjà ce livre, sans bloquer.
 2. **Gérer sa liste (V1) :** on voit ses livres, on les cherche et on les trie, on modifie ou on supprime un livre. On note où il est rangé et s'il est prêté.
-3. **Ajouter en masse (V2, à dégrossir) :** on photographie une étagère, et une IA reconnaît les livres. Les premiers tests sont concluants (DEC-03). Le détail est dans [`EXPLORATION.md`](EXPLORATION.md).
+3. **Ajouter en masse (V2) :** on photographie une étagère ; une IA lit les tranches, le catalogue de la BnF confirme chaque livre, et on valide la liste d'un geste (DEC-27). Les tests sont dans [`EXPLORATION.md`](EXPLORATION.md).
 
 **Positionnement :** on ne tape pas sa bibliothèque livre par livre. On la scanne, puis, en V2, on la photographie étagère par étagère.
 
@@ -92,6 +92,11 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 **US-06 · Ajouter un livre sans ISBN connu.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux ajouter un livre dont l'ISBN est introuvable ou absent, pour qu'il entre quand même dans ma collection.
 - Critères d'acceptation : sans ISBN, on photographie d'abord la couverture ; le titre, l'auteur et l'éditeur qu'on y lit remplissent la fiche, avec la source `ia` (DEC-12). Ce qui n'est pas lu reste vide. La couverture est détourée sur la photo et devient l'image du livre (DEC-14) ; si le détourage échoue, une image est cherchée dans les catalogues avec ce qui a été lu (DEC-13). On peut aussi tout saisir à la main : la source est alors `manuel` (RM-08). La photo d'origine n'est gardée nulle part.
 
+### Bloc 3 : ajouter en masse (V2)
+
+**US-12 · Ajouter une étagère d'un coup.** En tant que personne qui a beaucoup de livres, je veux photographier une étagère et valider la liste des livres reconnus, pour ne pas les scanner un par un.
+- Critères d'acceptation : les livres de l'étagère principale sont comptés (RM-07), chacun numéroté et cadré sur la photo. Chaque livre lisible est cherché au catalogue ; ceux qu'on n'y trouve pas, ceux qui ont un autre auteur au catalogue et les doublons (RM-01) sont à vérifier et décochés. Rien n'entre sans la validation (RM-04). Un livre illisible est compté, puis scanné à part. Le lieu, s'il est donné, vaut pour tous les livres de la photo. La photo n'est gardée nulle part (RM-05).
+
 ### Bloc 2 : gérer sa liste
 
 **US-07 · Voir sa bibliothèque.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir la liste de mes livres, pour savoir ce que je possède.
@@ -118,7 +123,8 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - **RM-02 :** l'éditeur et l'édition sont des informations secondaires. Ils n'entrent pas dans la détection des doublons.
 - **RM-03 :** le prêt est un statut du livre : « prêté à <nom> », « prêté par <nom> », ou vide. Le nom est un texte libre, demandé seulement quand un prêt est choisi. Le livre reste dans la collection. Il n'y a pas de notion de retard, ni de date limite, ni de relance.
 - **RM-04 :** rien n'entre dans la collection sans la validation de l'utilisateur.
-- **RM-05 et RM-07 :** règles de la photo d'étagère (V2), dans [`EXPLORATION.md`](EXPLORATION.md).
+- **RM-05 :** la photo d'une étagère n'est rangée nulle part : elle part à l'IA, reste sur le téléphone le temps de la validation, puis disparaît (DEC-27).
+- **RM-07 :** règle du comptage sur la photo d'étagère, dans [`EXPLORATION.md`](EXPLORATION.md).
 - **RM-06 :** chaque utilisateur ne voit et ne modifie que ses propres livres.
 - **RM-08 :** chaque livre enregistré garde, pour chaque champ de la fiche, la source qui l'a donné (`bnf`, `inventaire`, `openlibrary`, `ia` pour ce qui est lu sur la photo de la couverture, `photo` pour la couverture détourée, ou `manuel`). Il garde aussi les champs qu'aucune source n'a donnés et que l'utilisateur a remplis, et les champs donnés qu'il a modifiés. Le lieu et le prêt ne sont pas mesurés : ils sont toujours saisis.
 - **RM-09 :** la fiche d'un ISBN est cherchée à la BnF, puis dans Inventaire, puis dans Open Library. Chaque champ, couverture comprise, vient de la première source qui le donne. Si aucune source ne connaît l'ISBN, il est introuvable et on propose la saisie à la main. Un ISBN trouvé est gardé en cache, pour ne jamais interroger une source deux fois pour le même livre.

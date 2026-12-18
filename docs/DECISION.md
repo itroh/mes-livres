@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-27 · 2026-12-18 · L'ajout par la photo d'une étagère : Sonnet, la photo tournée, la BnF qui confirme, une liste à valider
+
+- **Décision :** « Ajouter un livre » propose deux segments, « Un livre » et « Une étagère ». Pour une étagère : le lieu, demandé une fois pour toute la photo (facultatif), puis « Prendre la photo ». Le téléphone tourne la photo d'un quart de tour et l'envoie à Claude Sonnet 5.5 (`/api/etagere`), qui rend chaque livre avec le cadre de sa tranche ; chaque livre lisible est ensuite cherché par titre et auteur dans le catalogue de la BnF (`/api/verifier`, 8 livres par appel). L'écran de validation garde la photo en haut, qui cadre le livre touché dans la liste ; dessous, « À vérifier » d'abord, décochés (introuvable au catalogue, autre auteur au catalogue, série sans tome lisible, doublon), puis « Prêts à ajouter », cochés, dans l'ordre de l'étagère, puis les illisibles, sans case. « Ajouter N livres » les enregistre d'un coup ; les illisibles sont ensuite montrés à leur place sur la photo, avec « Scanner ce livre », qui ouvre l'ajout d'un livre avec le lieu déjà rempli. Les livres gardent le titre, l'auteur et l'éditeur lus sur la tranche, avec la source `ia` : le catalogue confirme, il ne remplace pas (une notice peut être une autre édition). Ni ISBN ni année : ils restent vides.
+- **Pourquoi :** c'est la combinaison qui se trompe le moins sur les 5 étagères notées (DEC-26) ; la vérification signale ce que l'IA aurait mal lu sans rien faire entrer de faux (RM-04). Sonnet coûte environ 0,03 $ par étagère, dix fois Haiku, mais Haiku ajoute des livres qui n'existent pas. La photo n'est rangée nulle part : elle part à Anthropic, reste dans la mémoire du téléphone le temps de la validation, puis disparaît (RM-05). Maquettes : `maquettes/etagere.html`, variante retenue par Hortense (la photo de B, la liste de A, à vérifier d'abord).
+- **Conséquences :** `src/Etagere.svelte`, `src/Ajout.svelte` (les segments, le lieu prérempli), `src/lib/etagere.ts` (consigne, nettoyage, vérification au catalogue, partagés avec les scripts de test), `src/lib/etageres.ts`, `functions/api/etagere.ts`, `functions/api/verifier.ts` ; `PRODUCT.md` (US-12, RM-05), `PARCOURS.md` (⑦), `DESIGN.md`, `EXPLORATION.md`, `AGENTS.md`.
+- **Source :** maquettes validées par Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-26 · 2026-12-18 · Photo d'étagère par l'API : les livres couchés comptent, les cadres sont à peu près justes
 
 - **Décision :** la consigne de référence (DEC-03) gagne une règle : les livres couchés à plat sur l'étagère, en pile ou posés sur les autres, sont des livres de l'étagère principale. Le test par l'API (`scripts/test-etagere.mjs`) demande en plus le cadre de chaque tranche en pixels, et une réponse en JSON.

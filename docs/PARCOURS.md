@@ -21,11 +21,12 @@ Ce fichier décrit les étapes, les écrans et les mots de l'interface. Une éta
 ① Se connecter  →  ② Voir sa bibliothèque  →  ③ Scanner un livre  →  ④ Confirmer la fiche  →  ②
                          │                              ↓ ISBN introuvable
                          │                      ⑤ Saisir le livre à la main  →  ②
+                         ├─ « Une étagère »  →  ⑦ Photographier une étagère  →  ②
                          ↓ un livre de la liste
                  ⑥ La fiche d'un livre (modifier, supprimer)  →  ②
 ```
 
-La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modification ou suppression. L'ajout en masse par photo (V2) n'est pas encore dans le parcours : voir [`EXPLORATION.md`](EXPLORATION.md). La navigation détaillée (onglets, retours) est à définir.
+La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modification ou suppression. La navigation détaillée (onglets, retours) est à définir.
 
 ## ① Se connecter
 
@@ -83,6 +84,15 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 - **Sortie :** l'enregistrement revient à la fiche, à jour ; la suppression et « Ma bibliothèque » reviennent à ②.
 - **User stories :** US-08, US-09, US-11, US-05.
 
+## ⑦ Photographier une étagère
+
+- **But :** ajouter tous les livres d'une étagère d'un coup (DEC-27).
+- **On demande :** sur « Ajouter un livre », le segment « Une étagère » ; le « Lieu de ces livres » (« Pour tous les livres de la photo. Facultatif. »), puis « Prendre la photo » (« Une étagère à la fois, entière dans le cadre, prise de face. »). Pendant la lecture : « Lecture de l'étagère… », puis « Vérification des livres au catalogue… », avec « Cela prend une vingtaine de secondes. Rien n'est ajouté sans votre accord. » et « Annuler ».
+- **On renvoie :** « N livres sur la photo », le lieu (« Modifier »), la photo qui cadre le livre touché ; « À vérifier » (décochés, avec la raison : « Introuvable au catalogue : vérifiez le titre. », « Au catalogue, ce titre est de … : vérifiez l'auteur. », « Seule la série est lisible : vérifiez de quel tome il s'agit. », « Déjà dans votre bibliothèque. »), « Prêts à ajouter » (cochés), « Illisibles » (« Vous les scannerez après l'ajout. »), et « Ajouter N livres ». Après l'ajout, « N livres ajoutés », « Il reste N livres à scanner. », chaque illisible à sa place sur la photo avec « Scanner ce livre », et « Plus tard ».
+- **Mots bannis :** à définir.
+- **Sortie :** « Scanner ce livre » ouvre ③ avec le lieu déjà rempli, puis revient à la liste des livres à scanner ; « Plus tard », « Terminer » ou la croix reviennent à ②. La croix de la liste reprend la photo.
+- **User stories :** US-12.
+
 ## Les écrans
 
 | Écran | Adresse ou nom technique | Étapes servies | Fichier |
@@ -92,10 +102,10 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 | Scan et confirmation | à définir | ③, ④ (et ⑤ quand l'ISBN est introuvable) | `src/Ajout.svelte`, `src/Scanner.svelte` (caméra) |
 | Saisie à la main | à définir | ⑤ | `src/Ajout.svelte` (la même fiche), `src/Couverture.svelte` (caméra de la couverture) |
 | Fiche d'un livre | à définir | ⑥ | `src/FicheLivre.svelte` |
+| Photo d'une étagère | à définir | ⑦ | `src/Etagere.svelte` (dans `src/Ajout.svelte`) |
 
 ## Ce qui n'est pas dans le parcours, volontairement
 
-- L'ajout en masse par photo (V2) : voir [`EXPLORATION.md`](EXPLORATION.md).
 - L'état du livre, les dates et relances de prêt : voir « Hors périmètre » dans [`PRODUCT.md`](PRODUCT.md).
 - Les notes et critiques : voir DEC-01.
 
@@ -112,5 +122,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 | bibliothèque, collection | à définir |
 | scanner (le code-barres) | à définir |
 | lieu (« Une pièce, une étagère. ») | à définir |
-| photographier (l'étagère, V2) | à définir |
+| photographier (l'étagère) | à définir |
+| à vérifier (un livre reconnu dont on doute) | à définir |
+| illisible (un livre dont la tranche ne se lit pas) | à définir |
 | prêté à, prêté par, non prêté | en retard |

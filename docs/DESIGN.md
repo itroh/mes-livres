@@ -89,6 +89,9 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Erreur de champ** : le bord du champ en rouge (2 px, `aria-invalid`), et sous lui la phrase en rouge, en 600 à 14 px, avec le pictogramme, reliée au champ par `aria-describedby`.
 - **Note** (`.note`) : pour une information à ne pas manquer, comme un doublon ou un e-mail envoyé ; fond `--color-paper-2`, filet noir de 3 px à gauche.
 - **Doublon signalé** (RM-01) : une note ; le bouton principal devient « Ajouter quand même ».
+- **Choix du mode d'ajout** (DEC-27) : des segments « Un livre » et « Une étagère », sous la barre de « Ajouter un livre », sur fond blanc.
+- **Photo d'étagère** (`src/Etagere.svelte`, DEC-27) : le viseur fait 260 px de haut ; pendant la lecture, la photo prise reste à sa place, à 70 % d'opacité. Dans la liste, une bande de 230 px pleine largeur, collée en haut quand on fait défiler, montre la photo agrandie et centrée sur le livre touché. Chaque livre y a un cadre blanc filet noir et son numéro dans une pastille noire de 22 px ; le livre touché a un cadre plus épais, sa pastille en blanc, et le reste de la photo s'assombrit. Un livre illisible a un cadre en pointillé.
+- **Ligne à cocher** (DEC-27) : la case de 22 px dans une cible de 44 × 48 px, le numéro en `--color-muted`, le titre et l'auteur ; la raison d'un doute en 600 à 14 px, précédée de « ? ». La ligne touchée prend le fond `--color-paper-2`. Les sections (« À vérifier · 3 ») en 700 à 17 px.
 
 ## Accessibilité
 

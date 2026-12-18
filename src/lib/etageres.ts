@@ -1,0 +1,61 @@
+// Dans le navigateur : préparer la photo d'une étagère, la faire lire par le serveur, puis vérifier chaque livre au catalogue (V2, DEC-27).
+// La photo reste dans la mémoire du téléphone : elle part à l'IA, n'est rangée nulle part, et disparaît avec l'écran (RM-05).
+import { base } from "./base.ts";
+import { redresserCadre, tailleEnvoi, type LivreLu, type Verdict } from "./etagere.ts";
+
+export type Photo = { url: string; largeur: number; hauteur: number; image: string };
+
+const toile = (l: number, h: number) => Object.assign(document.createElement("canvas"), { width: l, height: h });
+
+/** La photo à l'endroit, réduite à la taille que l'IA lira (son adresse, pour l'afficher), et sa copie tournée d'un quart de tour,
+ * en JPEG base64, à envoyer (DEC-26 : les tranches à l'horizontale se lisent un peu mieux). */
+export async function preparerPhoto(source: ImageBitmap): Promise<Photo> {
+  const [largeur, hauteur] = tailleEnvoi(source.width, source.height);
+  const droite = toile(largeur, hauteur);
+  droite.getContext("2d")!.drawImage(source, 0, 0, largeur, hauteur);
+  const tournee = toile(hauteur, largeur);
+  const ctx = tournee.getContext("2d")!;
+  ctx.translate(hauteur, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(droite, 0, 0);
+  const blob = await new Promise<Blob | null>((fin) => droite.toBlob(fin, "image/jpeg", 0.85));
+  return { url: blob ? URL.createObjectURL(blob) : "", largeur, hauteur, image: tournee.toDataURL("image/jpeg", 0.85).split(",")[1] };
+}
+
+const entetes = async () => {
+  const { data } = await base.auth.getSession();
+  return { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" };
+};
+
+/** Les livres lus sur la photo, cadres ramenés dans la photo à l'endroit ; sinon le message à afficher. */
+export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<LivreLu[] | string> {
+  const rep = await fetch("/api/etagere", {
+    method: "POST",
+    headers: await entetes(),
+    body: JSON.stringify({ image: photo.image, largeur: photo.hauteur, hauteur: photo.largeur }),
+    signal,
+  }).catch(() => null);
+  if (signal.aborted) return "";
+  if (!rep?.ok) {
+    return rep?.status === 401
+      ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
+      : "La photo n'a pas pu être lue. Vérifiez votre connexion, puis réessayez.";
+  }
+  const { livres }: { livres: LivreLu[] } = await rep.json();
+  return livres.map((l) => ({ ...l, cadre: redresserCadre(l.cadre, photo.hauteur) }));
+}
+
+/** Le verdict du catalogue pour chaque livre, dans l'ordre ; « panne » pour ceux dont le lot n'a pas abouti. */
+export async function verifierLivres(livres: { titre: string; auteur: string }[]): Promise<Verdict[]> {
+  const PAR_APPEL = 8; // la limite de functions/api/verifier.ts
+  const lots = Array.from({ length: Math.ceil(livres.length / PAR_APPEL) }, (_, i) => livres.slice(i * PAR_APPEL, (i + 1) * PAR_APPEL));
+  const headers = await entetes();
+  const reponses = await Promise.all(
+    lots.map(async (lot) => {
+      const rep = await fetch("/api/verifier", { method: "POST", headers, body: JSON.stringify({ livres: lot }) }).catch(() => null);
+      const verdicts: Verdict[] | undefined = rep?.ok ? (await rep.json()).verdicts : undefined;
+      return verdicts ?? lot.map((): Verdict => ({ etat: "panne" }));
+    }),
+  );
+  return reponses.flat();
+}

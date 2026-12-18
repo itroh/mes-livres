@@ -2,65 +2,18 @@
 // Un livre trouvé est confirmé (avec le titre du catalogue) ; un livre introuvable est « à vérifier ».
 // Lancer : node scripts/test-catalogues.mjs [bilan]   (par défaut test-ocr/resultats-etageres-tournee-90.md)
 // Compare à test-ocr/reference-etageres.md : les erreurs attrapées, et les bons livres signalés à tort. Écrit test-ocr/resultats-catalogues.md.
-import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { lireUnimarc } from '../src/lib/fiche.ts';
-import { lire, illisible, ressemblance, memeAuteur, mots } from './note-etageres.mjs';
+import { illisible, memeAuteur, ressemblance, verifierLivre } from '../src/lib/etagere.ts';
+import { lire } from './note-etageres.mjs';
 
-const communs = (a, b) => { const B = new Set(mots(b)); return new Set(mots(a).filter((m) => B.has(m))).size; };
-
-const UA = { 'User-Agent': 'mes-livres (test)' };
-const sru = (q) => `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=10&query=${encodeURIComponent(q)}`;
-// Les mots seuls : guillemets, deux-points et points de suspension casseraient la requête SRU.
-const propre = (t = '') => t.replace(/[^\p{L}\p{N}'’ -]+/gu, ' ').replace(/\s+/g, ' ').trim();
-
-/** Le titre sans numéro de tome : « Tome 5 », « (2) », « 6. », « N°10 », « 1/2 », chiffres romains en fin de titre. */
-export const sansTome = (t) => propre(t.replace(/\b(tome|t\.|vol\.?|volume|n°|no)\s*\d+\b/gi, ' ').replace(/\(\d+\)|\b\d+\s*\/\s*\d+\b|\b\d+\.(?=\s)|\s\d+$/g, ' ')
-  .replace(/\s+(I{1,3}|IV|V|VI{0,3}|IX|X)$/, ''));
-assert.equal(sansTome('Sœur Marie-Thérèse des Batignolles Tome 5'), 'Sœur Marie-Thérèse des Batignolles');
-assert.equal(sansTome('Le retour à la terre 6. Les Métamorphoses'), 'Le retour à la terre Les Métamorphoses');
-assert.equal(sansTome('Le Combat ordinaire IV'), 'Le Combat ordinaire');
-assert.equal(sansTome('Le Rapport de Brodeck 1/2'), 'Le Rapport de Brodeck');
-assert.ok(requetes({ titre: 'Peter May - L\'Île du serment', auteur: 'Peter May' }).includes('bib.title all "L\'Île du serment" and bib.author all "May"'));
-
-/** Les requêtes, de la plus précise à la plus large : titre entier et auteur, chaque partie du titre et auteur, titre seul. */
-export function requetes({ titre, auteur }) {
-  const nom = propre(auteur?.split(/,| et | & |\+/)[0]).split(' ').at(-1);
-  // Le nom de l'auteur glissé dans le titre (« Peter May - L'Île du serment ») est retiré.
-  const sansAuteur = nom ? titre.replace(new RegExp(`${propre(auteur?.split(/,| et | & |\+/)[0])}\\s*[-:]?\\s*`, 'i'), '') : titre;
-  const parties = [titre, sansAuteur, ...sansAuteur.split(/ : | \/ | - |\s\(\d+\)\s|\s\d+\.\s|…|\.\.\./)].map(sansTome).filter((p) => p.length > 1);
-  const qs = [...new Set(parties)].map((p) => `bib.title all "${p}"` + (nom ? ` and bib.author all "${nom}"` : ''));
-  if (nom) qs.push(`bib.title all "${sansTome(titre)}"`);
-  return [...new Set(qs)];
-}
-
+const VERDICTS = { confirme: 'confirmé', auteur: 'auteur différent', serie: 'à vérifier', introuvable: 'à vérifier', panne: 'panne' };
 const cache = new Map();
-async function notices(q) {
-  if (!cache.has(q)) {
-    cache.set(q, fetch(sru(q), { headers: UA, signal: AbortSignal.timeout(10000) }).then((r) => r.text())
-      .then((xml) => xml.split('<srw:record>').slice(1).map(lireUnimarc)).catch(() => null));
-  }
-  return cache.get(q);
-}
-
-/** Le verdict pour un livre lu : confirmé, auteur différent, à vérifier (introuvable) ou panne. */
-export async function verifier(livre) {
-  // Un nom de série et un numéro (« Tintin n°18 ») ne disent pas quel livre c'est : à vérifier.
-  if (mots(sansTome(livre.titre)).length < 2 && sansTome(livre.titre) !== propre(livre.titre)) return { verdict: 'à vérifier' };
-  let panne = false, approchant;
-  for (const q of requetes(livre)) {
-    const ns = await notices(q);
-    if (!ns) { panne = true; continue; }
-    for (const n of ns) {
-      if (ressemblance(livre.titre, n.titre) < 0.5 && ressemblance(sansTome(livre.titre), n.titre) < 0.5) continue;
-      if (communs(livre.titre, n.titre) < Math.min(2, mots(sansTome(livre.titre)).length)) continue; // « Tintin n°18 » n'est pas « Tintin au Tibet »
-      if (!livre.auteur || !n.auteur || memeAuteur(n.auteur, livre.auteur)) return { verdict: 'confirmé', notice: n };
-      approchant ??= n;
-    }
-  }
-  if (approchant) return { verdict: 'auteur différent', notice: approchant };
-  return { verdict: panne ? 'panne' : 'à vérifier' };
-}
+const verifier = async (l) => {
+  const cle = `${l.titre}|${l.auteur}`;
+  if (!cache.has(cle)) cache.set(cle, verifierLivre(l));
+  const { etat, notice } = await cache.get(cle);
+  return { verdict: VERDICTS[etat], notice };
+};
 
 /** Le livre lu est-il juste d'après la référence ? (titre ressemblant et même auteur) */
 const juste = (ref, l) => ref.some((r) => !illisible(r.titre) && ressemblance(l.titre, r.titre) >= 0.5 && memeAuteur(r.auteur, l.auteur));
