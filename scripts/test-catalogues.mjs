@@ -44,7 +44,7 @@ async function notices(q) {
 }
 
 /** Le verdict pour un livre lu : confirmé, auteur différent, à vérifier (introuvable) ou panne. */
-async function verifier(livre) {
+export async function verifier(livre) {
   // Un nom de série et un numéro (« Tintin n°18 ») ne disent pas quel livre c'est : à vérifier.
   if (mots(sansTome(livre.titre)).length < 2 && sansTome(livre.titre) !== propre(livre.titre)) return { verdict: 'à vérifier' };
   let panne = false, approchant;

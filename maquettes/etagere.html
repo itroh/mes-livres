@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : ajouter les livres d'une étagère (V2)</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<!-- Livres, cadres et vérifications : la vraie réponse de Sonnet sur une étagère d'Hortense (DEC-26) ; « à vérifier » (n° 13) et le doublon (n° 17) sont simulés.
+     La photo n'est pas versionnée : elle est dans test-ocr/. -->
+<style>
+  body { background: oklch(90% 0.004 100); padding: 24px; margin: 0; }
+  .planche { display: flex; gap: 24px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; width: 390px; font: 600 15px/1.3 var(--font); color: var(--color-ink); }
+  .legende small { display: block; font-weight: 400; color: var(--color-muted); }
+  .ecran { position: relative; width: 390px; height: 800px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 28px; padding: 0 20px; box-sizing: border-box; }
+  .ecran .pied { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+  .ecran svg { width: 24px; height: 24px; }
+  .grand { margin: 0; color: var(--color-ink); font: 700 28px/1.05 var(--font); letter-spacing: -0.04em; }
+  .sous { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; color: var(--color-muted); font-size: 15px; }
+  .sous svg { width: 16px; height: 16px; }
+  .seg-tete { margin: 12px 0 16px; }
+  .seg-tete label { background: var(--color-paper); }
+  .seg-tete .coche-l { background: var(--color-ink); color: var(--color-paper); }
+  .vue .zoom { border-radius: 12px; box-shadow: var(--shadow-cover); }
+  .attente .zoom::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklch, var(--color-paper) 35%, transparent); }
+  .consigne { margin: 16px 0; color: var(--color-ink-2); text-align: center; }
+  .consigne.gauche { text-align: left; margin-top: 4px; }
+  .champ .input { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); }
+  .attente-texte { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 28px 0 0; color: var(--color-ink); font-weight: 600; }
+  .centre { text-align: center; color: var(--color-ink); }
+  .zoom { position: relative; overflow: hidden; background: var(--color-ink); }
+  .zoom img { position: absolute; max-width: none; }
+  .cadre { position: absolute; box-sizing: border-box; border: 2px solid var(--color-paper); box-shadow: 0 0 0 1px var(--color-ink); }
+  .cadre.choisi { border: 3px solid var(--color-paper); box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 999px color-mix(in oklch, var(--color-ink) 55%, transparent); z-index: 1; }
+  .cadre.pointille { border-style: dashed; }
+  .cadre b { position: absolute; top: -2px; left: 50%; transform: translate(-50%, -100%); min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 11px; display: grid; place-items: center; background: var(--color-ink); color: var(--color-paper); font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+  .cadre b { top: 4px; transform: translate(-50%, 0); }
+  .cadre.choisi b { background: var(--color-paper); color: var(--color-ink); box-shadow: 0 0 0 2px var(--color-ink); }
+  .vignette { position: relative; margin: 16px 0 0; }
+  .vignette .zoom { border-radius: 10px; }
+  .agrandir { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--color-paper); color: var(--color-ink); font-weight: 600; font-size: 14px; }
+  .agrandir svg { width: 18px; height: 18px; }
+  .section { margin: 20px 0 4px; color: var(--color-ink); font: 700 17px/1.2 var(--font); }
+  .lignes { margin: 0; padding: 0; list-style: none; }
+  .lignes li { display: grid; grid-template-columns: 24px 28px 1fr; gap: 10px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .lignes li.choisie { background: var(--color-paper-2); margin: 0 -20px; padding: 12px 20px; }
+  .case { width: 22px; height: 22px; margin-top: 1px; border: 1.5px solid var(--color-field-border); border-radius: 5px; display: grid; place-items: center; }
+  .case.cochee { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .case svg { width: 16px !important; height: 16px !important; }
+  .num { color: var(--color-muted); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; }
+  .auteur { margin: 2px 0 0; font-size: 15px; }
+  .inconnu { color: var(--color-muted); }
+  .etat { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; color: var(--color-ink); font-size: 14px; font-weight: 600; }
+  .etat svg { width: 18px !important; height: 18px !important; flex: none; }
+  .bande-photo { margin: 16px -20px 0; }
+  .note { margin-top: 16px; }
+  .doute { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .doute .zoom { border-radius: 8px; }
+  .actions { display: flex; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+  .mini-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--color-ink); border-radius: var(--radius-control); color: var(--color-ink); font-weight: 600; font-size: 14px; }
+  .mini-btn:first-child { background: var(--color-ink); color: var(--color-paper); }
+  .mini-btn svg { width: 16px !important; height: 16px !important; }
+  .a-scanner { display: grid; gap: 8px; margin-top: 16px; }
+  .a-scanner .zoom { border-radius: 10px; }
+  .a-scanner .titre { margin: 0; }
+  .a-scanner svg { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M16.5 9v6"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+  <symbol id="double" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></symbol>
+  <symbol id="crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="epingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+</svg>
+<div class="planche">
+<div><p class="legende">① Prendre la photo<small>L'écran « Ajouter un livre » gagne deux segments. Le lieu est demandé une fois, pour toute la photo (le dernier lieu est proposé).</small></p><div class="ecran">
+    <div class="tete tete-cheval" style="--bande:150px"><div class="barre"><span class="picto"><svg><use href="#croix"/></svg></span></div>
+      <h1 class="titre-ecran">Ajouter des livres</h1>
+      <div class="segments seg-tete"><label>Un livre</label><label class="coche-l"><svg style="display:block"><use href="#coche"/></svg>Une étagère</label></div>
+      <div class="vue"><div class="zoom " style="width:350px;height:260px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:350px;left:0px;top:-2.5px"></div></div></div>
+    <p class="consigne">Une étagère à la fois, entière dans le cadre, prise de face.</p>
+    <div class="champ"><label>Lieu de ces livres</label><span class="input">Salon, étagère du haut</span></div>
+    <div class="pied"><span class="btn-principal"><svg><use href="#photo"/></svg>Prendre la photo</span></div></div></div>
+<div><p class="legende">② L'attente<small>Une quinzaine de secondes. La photo reste à l'écran ; on peut annuler.</small></p><div class="ecran">
+    <div class="tete tete-cheval" style="--bande:150px"><div class="barre"><span class="picto"><svg><use href="#croix"/></svg></span></div>
+      <h1 class="titre-ecran">Ajouter des livres</h1>
+      <div class="vue attente"><div class="zoom " style="width:350px;height:260px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:350px;left:0px;top:-2.5px"></div></div></div>
+    <p class="attente-texte"><span class="roue"></span>Lecture de l'étagère…</p>
+    <p class="consigne">Cela prend une quinzaine de secondes. Rien n'est ajouté sans votre accord.</p>
+    <p class="centre"><u>Annuler</u></p></div></div>
+<div><p class="legende">③ A · La liste à cocher<small>Ce qui demande votre attention en haut, puis les livres prêts, cochés. La photo en vignette, à agrandir.</small></p><div class="ecran">
+    <div class="tete"><div class="barre"><span class="picto" aria-label="Fermer"><svg><use href="#croix"/></svg></span></div><h1 class="grand">33 livres sur la photo</h1><p class="sous"><svg><use href="#epingle"/></svg>Salon, étagère du haut · <u>Modifier</u></p></div>
+    <div class="vignette"><div class="zoom " style="width:350px;height:120px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:350px;left:0px;top:-101.4715189873418px"></div><span class="agrandir"><svg><use href="#loupe"/></svg>Voir la photo</span></div>
+    <h2 class="section">À vérifier · 2</h2><ul class="lignes"><li class=""><span class="case "></span><span class="num">13</span>
+  <div><p class="titre">Le Skateboard</p><p class="auteur"><span class="inconnu">Auteur inconnu</span></p><span class="etat"><svg><use href="#question"/></svg>Introuvable au catalogue : vérifiez le titre.</span></div></li><li class=""><span class="case "></span><span class="num">17</span>
+  <div><p class="titre">Le Rouge et le Noir</p><p class="auteur">Stendhal</p><span class="etat"><svg><use href="#double"/></svg>Déjà dans votre bibliothèque.</span></div></li></ul>
+    <h2 class="section">Prêts à ajouter · 29</h2><ul class="lignes"><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">1</span>
+  <div><p class="titre">Romans de la table ronde</p><p class="auteur"><span class="inconnu">Auteur inconnu</span></p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">2</span>
+  <div><p class="titre">La Marque de Windfield</p><p class="auteur">Ken Follett</p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">3</span>
+  <div><p class="titre">Apocalypse sur commande</p><p class="auteur">Ken Follett</p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">4</span>
+  <div><p class="titre">Le dîner de moules</p><p class="auteur">Birgit Vanderbeke</p></div></li></ul>
+    <div class="pied"><span class="btn-principal">Ajouter 29 livres</span></div></div></div>
+<div><p class="legende">③ B · La photo suit la liste<small>Les livres dans l'ordre de l'étagère. Toucher une ligne cadre son livre sur la photo, agrandie ; on peut aussi faire glisser la photo.</small></p><div class="ecran">
+    <div class="tete"><div class="barre"><span class="picto" aria-label="Fermer"><svg><use href="#croix"/></svg></span></div><h1 class="grand">33 livres sur la photo</h1><p class="sous"><svg><use href="#epingle"/></svg>Salon, étagère du haut · <u>Modifier</u></p></div>
+    <div class="bande-photo"><div class="zoom " style="width:390px;height:230px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:663.6px;left:-62.099999999999966px;top:-189.5px"><span class="cadre  " style="left:49.50000000000003px;top:28.599999999999994px;width:34.8px;height:180px"><b>6</b></span><span class="cadre  " style="left:77.70000000000002px;top:28px;width:37.199999999999996px;height:179.4px"><b>7</b></span><span class="cadre  " style="left:110.40000000000003px;top:15.699999999999989px;width:26.7px;height:191.1px"><b>8</b></span><span class="cadre  " style="left:133.50000000000003px;top:14.799999999999983px;width:13.2px;height:193.5px"><b>9</b></span><span class="cadre  " style="left:145.50000000000003px;top:30.099999999999994px;width:23.4px;height:178.5px"><b>10</b></span><span class="cadre  " style="left:167.70000000000002px;top:30.69999999999999px;width:12px;height:177.9px"><b>11</b></span><span class="cadre  " style="left:177.00000000000003px;top:15.699999999999989px;width:14.1px;height:195.29999999999998px"><b>12</b></span><span class="cadre choisi " style="left:189.3px;top:16.599999999999994px;width:11.4px;height:196.79999999999998px"><b>13</b></span><span class="cadre  " style="left:201.3px;top:17.19999999999999px;width:33.6px;height:197.1px"><b>14</b></span><span class="cadre  " style="left:237.90000000000003px;top:17.799999999999983px;width:11.1px;height:191.4px"><b>15</b></span><span class="cadre  " style="left:249.90000000000003px;top:18.400000000000006px;width:10.799999999999999px;height:190.79999999999998px"><b>16</b></span><span class="cadre  " style="left:261.90000000000003px;top:23.19999999999999px;width:31.5px;height:186.9px"><b>17</b></span><span class="cadre  " style="left:293.40000000000003px;top:20.19999999999999px;width:18.9px;height:189.9px"><b>18</b></span><span class="cadre  " style="left:315.3px;top:24.69999999999999px;width:46.199999999999996px;height:186.9px"><b>19</b></span><span class="cadre  " style="left:360.90000000000003px;top:17.799999999999983px;width:30.599999999999998px;height:196.79999999999998px"><b>20</b></span><span class="cadre  " style="left:384.90000000000003px;top:27.69999999999999px;width:45px;height:183px"><b>21</b></span><span class="cadre  pointille" style="left:421.5px;top:30.69999999999999px;width:27px;height:180px"><b>22</b></span></div></div>
+    <ul class="lignes"><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">11</span>
+  <div><p class="titre">Malataverne</p><p class="auteur">Bernard Clavel</p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">12</span>
+  <div><p class="titre">L'Enfant</p><p class="auteur">Vallès</p></div></li><li class="choisie"><span class="case "></span><span class="num">13</span>
+  <div><p class="titre">Le Skateboard</p><p class="auteur"><span class="inconnu">Auteur inconnu</span></p><span class="etat"><svg><use href="#question"/></svg>Introuvable au catalogue : vérifiez le titre.</span></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">14</span>
+  <div><p class="titre">Les Anonymes</p><p class="auteur">R. J. Ellory</p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">15</span>
+  <div><p class="titre">Extension du domaine de la lutte</p><p class="auteur">Michel Houellebecq</p></div></li><li class=""><span class="case cochee"><svg><use href="#coche"/></svg></span><span class="num">16</span>
+  <div><p class="titre">H.P. Lovecraft, contre le monde, contre la vie</p><p class="auteur">Michel Houellebecq</p></div></li><li class=""><span class="case "></span><span class="num">17</span>
+  <div><p class="titre">Le Rouge et le Noir</p><p class="auteur">Stendhal</p><span class="etat"><svg><use href="#double"/></svg>Déjà dans votre bibliothèque.</span></div></li></ul>
+    <div class="pied"><span class="btn-principal">Ajouter 29 livres</span></div></div></div>
+<div><p class="legende">③ C · Seulement ce qui demande votre attention<small>Les livres sûrs sont repliés. Chaque doute vient avec sa tranche, agrandie : on tranche d'un geste.</small></p><div class="ecran">
+    <div class="tete"><div class="barre"><span class="picto" aria-label="Fermer"><svg><use href="#croix"/></svg></span></div><h1 class="grand">33 livres sur la photo</h1><p class="sous"><svg><use href="#epingle"/></svg>Salon, étagère du haut · <u>Modifier</u></p></div>
+    <p class="note"><b>29 livres</b> trouvés au catalogue, prêts à ajouter. <u>Voir la liste</u></p>
+    <h2 class="section">2 livres à vérifier</h2>
+    <div class="doute"><div class="zoom " style="width:92px;height:128px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:1371.44px;left:-485.34000000000003px;top:-565.3px"><span class="cadre choisi " style="left:34.219999999999914px;top:-139.35999999999996px;width:23.56px;height:406.71999999999997px"><b>13</b></span></div><div><p class="titre">13. Le Skateboard</p><p class="auteur"><span class="inconnu">Auteur inconnu</span></p><span class="etat"><svg><use href="#question"/></svg>Introuvable au catalogue : vérifiez le titre.</span>
+      <p class="actions"><span class="mini-btn">Ajouter</span><span class="mini-btn"><svg><use href="#crayon"/></svg>Corriger</span></p></div></div><div class="doute"><div class="zoom " style="width:92px;height:128px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:1371.44px;left:-656.15px;top:-568.71px"><span class="cadre choisi " style="left:13.450000000000045px;top:-129.13000000000005px;width:65.1px;height:386.26px"><b>17</b></span></div><div><p class="titre">17. Le Rouge et le Noir</p><p class="auteur">Stendhal</p><span class="etat"><svg><use href="#double"/></svg>Déjà dans votre bibliothèque.</span>
+      <p class="actions"><span class="mini-btn">Ajouter quand même</span><span class="mini-btn">Ignorer</span></p></div></div>
+    <h2 class="section">2 livres illisibles</h2><p class="consigne gauche">Sortez-les de l'étagère pour les scanner, après l'ajout.</p>
+    <div class="pied"><span class="btn-principal">Ajouter 29 livres</span></div></div></div>
+<div><p class="legende">④ Après l'ajout : les livres à scanner<small>Chaque illisible est montré à sa place sur l'étagère, pour le retrouver. Le scan reprend l'ajout d'un livre de la V1, lieu déjà rempli.</small></p><div class="ecran">
+    <div class="tete"><div class="barre"><span class="picto" aria-label="Fermer"><svg><use href="#croix"/></svg></span></div><h1 class="grand">29 livres ajoutés</h1><p class="sous">Il reste 2 livres à scanner.</p></div>
+    <div class="a-scanner"><div class="zoom " style="width:350px;height:150px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:796.3199999999999px;left:-421.52px;top:-297.24px"><span class="cadre choisi pointille" style="left:158.79999999999995px;top:-33px;width:32.4px;height:216px"><b>22</b></span></div><p class="titre">Livre n° 22</p><span class="btn-secondaire"><svg width="20" height="20"><use href="#scan"/></svg>Scanner ce livre</span></div><div class="a-scanner"><div class="zoom " style="width:350px;height:150px"><img src="../test-ocr/etageres/IMG20261218131819-plein.jpg" alt="" style="width:1106px;left:-423px;top:-242px"><span class="cadre choisi pointille" style="left:-7px;top:46.5px;width:364px;height:57px"><b>33</b></span></div><p class="titre">Livre n° 33</p><span class="btn-secondaire"><svg width="20" height="20"><use href="#scan"/></svg>Scanner ce livre</span></div>
+    <p class="centre"><u>Plus tard</u></p></div></div>
+</div>
+</body>
+</html>

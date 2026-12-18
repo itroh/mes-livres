@@ -132,6 +132,7 @@ for (const photo of photos) {
     // Dans un même pipeline, sharp réduit avant de composer : on compose d'abord, on réduit ensuite.
     const annotee = await sharp(jpeg).composite([{ input: calque }]).toBuffer();
     await sharp(annotee).resize(1200, 1200, { fit: 'inside' }).jpeg({ quality: 80 }).toFile(join(sortie, fichier));
+    writeFileSync(join(sortie, fichier.replace(/\.jpg$/, '.json')), JSON.stringify({ largeur: l, hauteur: h, tournee: TOURNER, livres }, null, 1));
 
     bilan.push(`### ${modele}`, '', entete, `Livres comptés : ${livres.length}.`, '', `<img src="etageres/${fichier}" width="700">`, '',
       '| n° | titre | auteur | éditeur | juste ? | cadre ? |', '|---|---|---|---|---|---|',
