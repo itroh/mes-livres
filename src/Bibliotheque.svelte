@@ -88,12 +88,30 @@
   }
 
   // Au retour à la liste : la même position, et le focus sur le livre qu'on avait ouvert.
+  // DEC-31 : la fiche et l'ajout ont leur entrée dans l'historique, pour que le retour du téléphone (geste ou bouton) y ramène.
   let position = 0;
   let quitte = "";
   function quitterListe(id = "") {
     position = scrollY;
     quitte = id;
+    history.pushState({ ecran: true }, "");
   }
+  // C'est l'appli qui rend la position de la liste (revenir), pas le navigateur.
+  history.scrollRestoration = "manual";
+  // Fermé par l'appli : on retire aussi son entrée de l'historique.
+  const retirerEntree = () => history.state?.ecran && history.back();
+  // Fermé par le retour du téléphone : on ne sait pas si le livre a changé, la liste est relue (sans clignoter).
+  $effect(() => {
+    const retour = () => {
+      if (!ouvert && !ajout) return;
+      ouvert = null;
+      ajout = false;
+      recharger();
+      revenir();
+    };
+    addEventListener("popstate", retour);
+    return () => removeEventListener("popstate", retour);
+  });
   function revenir() {
     requestAnimationFrame(() => {
       scrollTo(0, position);
@@ -102,12 +120,14 @@
   }
 
   function fermerFiche(change: boolean) {
+    retirerEntree();
     ouvert = null;
     if (change) recharger();
     revenir();
   }
 
   function fermerAjout(ajoute: boolean) {
+    retirerEntree();
     ajout = false;
     if (ajoute) recharger();
     revenir();

@@ -14,6 +14,7 @@ Ce fichier décrit les étapes, les écrans et les mots de l'interface. Une éta
 - **Prévenir, jamais bloquer.** Un doublon est signalé, et on peut toujours ajouter le livre.
 - **Une saisie courte.** Le lieu et le prêt sont facultatifs : on les note à l'ajout ou plus tard.
 - **Pas de fouillis.** Le titre et l'auteur d'abord. L'éditeur et l'édition restent en retrait.
+- **Le retour ramène à la liste.** Le retour du téléphone ferme la fiche ou l'ajout, comme leur croix ; depuis la liste, il quitte l'appli (DEC-31).
 
 ## Vue d'ensemble
 
@@ -31,7 +32,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ① Se connecter
 
 - **But :** retrouver sa collection.
-- **On demande :** l'adresse e-mail et le mot de passe. La première fois, on crée son compte avec les deux. « Mot de passe oublié ? » demande l'e-mail et envoie un lien (« Recevoir le lien ») ; ce lien ramène sur « Nouveau mot de passe », puis dans la bibliothèque. Un lien expiré : « Ce lien n'est plus valable. Demandez-en un nouveau. » (DEC-24).
+- **On demande :** l'adresse e-mail et le mot de passe. L'inscription est fermée : seuls les comptes existants se connectent (DEC-30). « Mot de passe oublié ? » demande l'e-mail et envoie un lien (« Recevoir le lien ») ; ce lien ramène sur « Nouveau mot de passe », puis dans la bibliothèque. Un lien expiré : « Ce lien n'est plus valable. Demandez-en un nouveau. » (DEC-24).
 - **On renvoie :** la bibliothèque.
 - **Mots bannis :** à définir.
 - **Sortie :** vers ②, une fois connecté.

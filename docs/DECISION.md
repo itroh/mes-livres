@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-31 · 2026-12-18 · Le retour du téléphone ramène à la liste
+
+- **Décision :** ouvrir la fiche d'un livre ou l'ajout écrit une entrée dans l'historique du navigateur. Le retour du téléphone (geste ou bouton) ferme alors cet écran et ramène à la liste, à la même position ; la liste est relue, sans clignoter. Fermer l'écran par l'appli retire son entrée : un retour depuis la liste quitte l'appli. Les étapes à l'intérieur de l'ajout et de l'étagère n'ont pas d'entrée : le retour ferme tout l'écran, et une liste d'étagère non validée est perdue sans confirmation.
+- **Pourquoi :** sur Android, le retour par geste depuis une fiche quittait l'appli, qui restait sur un écran noir jusqu'à ce qu'on la tue. L'appli n'avait qu'une entrée d'historique : il n'y avait pas d'écran précédent où revenir. Vérifié dans Chrome (retour depuis une fiche, puis fermeture par l'appli et retour).
+- **Conséquences :** `src/Bibliotheque.svelte`, `PARCOURS.md`. L'écran noir à la sortie de l'appli, depuis la liste, dépend du navigateur qui l'a installée (un bogue connu de Firefox donne ce symptôme).
+- **Source :** retour d'Hortense sur son téléphone Android, 2026-12-18.
+
+---
+
 ### DEC-30 · 2026-12-18 · Revue complète : l'IA plafonnée, l'inscription fermée, l'étagère protégée
 
 - **Décision :** après une revue du code entier (sécurité, bugs, rapidité, design), Hortense a tranché quatre points. (1) L'inscription est fermée dans Supabase (Auth > « Allow new users to sign up ») : seuls les comptes existants se connectent, et l'écran de connexion n'a plus de lien « Créer un compte ». (2) Chaque personne a un plafond d'appels à l'IA sur 24 heures glissantes, compté dans `tokens_ia` : 20 photos d'étagère et 100 couvertures ; au-delà, le serveur répond 429 et l'appli dit « Vous avez atteint la limite de lectures par l'IA pour aujourd'hui. Réessayez demain. ». Une limite de débit d'Anthropic répond désormais 503. Un plafond de dépense mensuel est fixé dans la console Anthropic. (3) Sur l'étagère, la croix de la liste demande « Reprendre la photo ? » avant d'effacer la lecture ; la section « Prêts à ajouter » devient « Reconnus », pour ne pas se confondre avec le prêt d'un livre. (4) La liste doit rester lisible hors ligne (service worker), à concevoir dans une prochaine étape.
