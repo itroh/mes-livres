@@ -75,7 +75,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 ### Socle
 
 **US-01 · Se connecter.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux me connecter, pour retrouver ma collection sur n'importe quel appareil.
-- Critères d'acceptation : la connexion se fait par e-mail et mot de passe. Un compte correspond à une bibliothèque. Chaque utilisateur ne voit que ses propres livres (RM-06).
+- Critères d'acceptation : la connexion se fait par e-mail et mot de passe. Un compte correspond à une bibliothèque. Chaque utilisateur ne voit que ses propres livres (RM-06). Un mot de passe oublié se remplace par un lien reçu par e-mail (DEC-24).
 
 ### Bloc 1 : ajouter un livre
 

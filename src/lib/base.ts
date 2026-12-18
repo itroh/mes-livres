@@ -7,6 +7,13 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const cle = import.meta.env.VITE_SUPABASE_CLE_PUBLIQUE;
 if (!url || !cle) throw new Error("VITE_SUPABASE_URL et VITE_SUPABASE_CLE_PUBLIQUE manquent dans .env (voir .env.example).");
 
+// US-01 : le lien « mot de passe oublié » revient ici avec, après le #, type=recovery ou une erreur (lien expiré).
+// On le lit avant que Supabase ne l'efface de l'adresse.
+const retour = new URLSearchParams(location.hash.slice(1));
+export const lienRecuperation = retour.get("type") === "recovery";
+export const erreurLien = retour.get("error_code");
+if (erreurLien) history.replaceState(null, "", location.pathname + location.search);
+
 export const base = createClient(url, cle);
 
 export type Livre = {

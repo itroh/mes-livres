@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-24 · 2026-12-18 · Le mot de passe oublié : un lien par e-mail, puis un nouveau mot de passe
+
+- **Décision :** l'écran de connexion propose « Mot de passe oublié ? » sous le mot de passe. On y donne son e-mail et on touche « Recevoir le lien » ; la réponse est la même qu'un compte existe ou non (« Si un compte existe pour …, un e-mail vient de partir. »). Le lien ramène dans l'appli, sur « Nouveau mot de passe » (8 caractères au moins) ; « Enregistrer le mot de passe » ouvre la bibliothèque. Un lien expiré ou déjà utilisé ouvre « Mot de passe oublié » avec « Ce lien n'est plus valable. Demandez-en un nouveau. ». Le client Supabase garde le flux par défaut (jeton dans l'adresse, et non PKCE), pour que le lien marche dans un autre navigateur que celui qui l'a demandé.
+- **Pourquoi :** sans lui, un mot de passe perdu, c'est une bibliothèque perdue. Ne pas dire si une adresse a un compte évite de les deviner. Sur iPhone, le lien s'ouvre dans Safari et non dans l'appli installée : on y choisit le mot de passe, puis on se reconnecte dans l'appli. Pas de maquette : tout reprend l'écran de connexion, accord d'Hortense.
+- **Conséquences :** `src/Connexion.svelte` (quatre modes), `src/App.svelte`, `src/lib/base.ts` (lecture du retour du lien), `src/lib/erreurs.ts`. Dans Supabase : l'adresse du site parmi les adresses de retour (Authentication > URL Configuration), le modèle d'e-mail « Reset Password » en français. `PRODUCT.md` (US-01), `PARCOURS.md` (①), `BACKLOG.md`.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-23 · 2026-12-18 · Chercher, trier, filtrer : deux pictos, une feuille, des pastilles
 
 - **Décision :** au repos, la liste n'a que deux pictogrammes, la loupe et le filtre, sur la ligne de « Ma bibliothèque » ; ils n'existent sur aucun autre écran. La loupe ouvre un champ « Titre ou auteur » sous l'aplat : la liste se filtre à chaque lettre, sans majuscules ni accents ; « Rechercher » referme le champ, « Annuler » l'efface. Le filtre ouvre une feuille « Trier et filtrer » : le tri d'abord (titre, auteur, date d'ajout), puis le prêt (tous, non prêté, prêté à, prêté par), la personne et le lieu, parmi ceux déjà notés ; le bouton annonce le nombre de livres (« Voir 2 livres »). Une fois refermés, la recherche et les filtres restent sous l'aplat en pastilles noires, qu'on retire d'un geste, avec « Tout effacer » ; un point sur la loupe ou le filtre le rappelle, et le compte devient « 2 livres sur 4 ». Le tri par auteur se fait sur le nom de famille, pris comme le dernier mot. Seul le tri est retenu sur le téléphone ; la recherche et les filtres repartent de zéro.

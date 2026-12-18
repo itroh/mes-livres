@@ -30,7 +30,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ① Se connecter
 
 - **But :** retrouver sa collection.
-- **On demande :** l'adresse e-mail et le mot de passe. La première fois, on crée son compte avec les deux.
+- **On demande :** l'adresse e-mail et le mot de passe. La première fois, on crée son compte avec les deux. « Mot de passe oublié ? » demande l'e-mail et envoie un lien (« Recevoir le lien ») ; ce lien ramène sur « Nouveau mot de passe », puis dans la bibliothèque. Un lien expiré : « Ce lien n'est plus valable. Demandez-en un nouveau. » (DEC-24).
 - **On renvoie :** la bibliothèque.
 - **Mots bannis :** à définir.
 - **Sortie :** vers ②, une fois connecté.
