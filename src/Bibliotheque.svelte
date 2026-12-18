@@ -235,7 +235,13 @@
 
       <dialog class="feuille" bind:this={feuilleFiltres} aria-labelledby="filtres-titre">
         <form class="filtres" onsubmit={appliquerFiltres}>
-          <p id="filtres-titre" class="question">Trier et filtrer</p>
+          <div class="haut-feuille">
+            <p id="filtres-titre" class="question">Trier et filtrer</p>
+            <!-- Fermer sans rien changer : le brouillon est oublié (Échap fait de même). -->
+            <button type="button" class="picto" aria-label="Fermer sans rien changer" onclick={() => feuilleFiltres?.close()}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
           <fieldset class="champ">
             <legend>Trier par</legend>
             <div class="segments">
@@ -332,6 +338,7 @@
   .aucun { padding-top: 24px; }
   .aucun p { margin: 0 0 4px; }
   .filtres { display: grid; gap: 14px; }
+  .haut-feuille { display: flex; align-items: center; justify-content: space-between; margin: -10px -12px -4px 0; }
   .filtres .btn-lien { justify-self: center; }
   .nombre { margin: 6px 0 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .adresse { color: var(--color-ink); overflow-wrap: anywhere; }
