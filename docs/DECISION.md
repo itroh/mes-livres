@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-29 · 2026-12-18 · L'appli reste en portrait
+
+- **Décision :** l'appli installée sur le téléphone reste en portrait : le manifeste déclare `"orientation": "portrait"`.
+- **Pourquoi :** les écrans sont dessinés pour une colonne de téléphone tenu droit ; en paysage, le viseur, la photo d'étagère et le bouton du bas laissent trop peu de place. Le navigateur n'autorise ce blocage que pour l'appli installée : dans un onglet, c'est le téléphone qui décide.
+- **Conséquences :** `public/manifest.webmanifest`, `DESIGN.md` (mise en page).
+- **Source :** demande d'Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-28 · 2026-12-18 · Les tokens de chaque appel à l'IA enregistrés, par personne
 
 - **Décision :** chaque appel à l'IA (`/api/etagere`, `/api/couverture`) écrit une ligne dans la table `tokens_ia` : la personne, l'appel, le modèle, les tokens d'entrée et de sortie, la date. La ligne est écrite dès que l'IA a répondu, même si sa réponse est inutilisable : ces tokens sont facturés aussi. La table est fermée au navigateur, comme `fiches_isbn`. La requête de `supabase/mesures.sql` fait la somme par jour, par personne et par appel ; le coût en dollars se calcule avec le tarif du moment, qui n'est pas écrit dans la base.

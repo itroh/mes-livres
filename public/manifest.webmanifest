@@ -5,6 +5,7 @@
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "/icone-192.png",

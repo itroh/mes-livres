@@ -48,7 +48,7 @@ Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans tei
 
 ## Mise en page
 
-Mobile d'abord, colonne unique, marges latérales de 20 px. Espacements sur une échelle de 4 px (4, 8, 12, 16, 20, 24, 32). L'action principale est en bas de l'écran, à portée de pouce.
+Mobile d'abord, colonne unique, marges latérales de 20 px. En portrait seulement : l'appli installée ne tourne pas en paysage (`orientation` du manifeste, DEC-29) ; dans un onglet du navigateur, le téléphone décide. Espacements sur une échelle de 4 px (4, 8, 12, 16, 20, 24, 32). L'action principale est en bas de l'écran, à portée de pouce.
 
 ## Profondeur
 
