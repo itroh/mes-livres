@@ -1,6 +1,6 @@
 // Teste la photo d'étagère par l'API (V2, H1) : le comptage, l'identification et la place de chaque tranche sur la photo,
 // pour Claude Haiku 5.5 et Claude Sonnet 5.5 côte à côte.
-// Lancer : node --env-file=.env scripts/test-etagere.mjs [filtre]   (ANTHROPIC_API_KEY dans .env ; MODELES=claude-haiku-5-5 pour un seul modèle)
+// Lancer : node --env-file=.env scripts/test-etagere.mjs [filtre]   (ANTHROPIC_API_KEY dans .env ; MODELES=claude-haiku-5-5 pour un seul modèle ; TOURNER=90 pour tourner la photo d'un quart de tour)
 // Écrit les photos annotées dans test-ocr/etageres/ et le bilan dans test-ocr/resultats-etageres.md, à noter à la main.
 import Anthropic from '@anthropic-ai/sdk';
 import sharp from 'sharp';
@@ -12,6 +12,9 @@ const MODELES = (process.env.MODELES ?? 'claude-haiku-5-5,claude-sonnet-5-5').sp
 // $ par million de jetons (entrée, sortie), d'après la grille officielle du 2026-11-03.
 const PRIX = { 'claude-haiku-5-5': [0.1, 0.5], 'claude-sonnet-5-5': [2, 10] };
 const EFFORT = process.env.EFFORT ?? 'medium';
+// Quart de tour en plus, sens horaire (TOURNER=90) : les tranches qui se lisent de bas en haut passent à l'horizontale.
+const TOURNER = Number(process.env.TOURNER ?? 0);
+const SUFFIXE = TOURNER ? `-tournee-${TOURNER}` : '';
 
 /** La taille à laquelle Claude verrait l'image (2 576 px de côté, 4 784 jetons visuels au plus) : on l'envoie déjà à cette taille,
  * pour que les cadres rendus soient en pixels de l'image envoyée. */
@@ -73,15 +76,15 @@ if (!photos.length) throw new Error(`Aucune photo dans ${dossier}.`);
 const ia = new Anthropic();
 const couts = Object.fromEntries(MODELES.map((m) => [m, 0]));
 const bilan = ['# Test de la photo d\'étagère par l\'API', '',
-  `Lancé le ${new Date().toISOString().slice(0, 10)}, ${photos.length} photos, ${MODELES.join(' et ')}, effort ${EFFORT}.`, '',
+  `Lancé le ${new Date().toISOString().slice(0, 10)}, ${photos.length} photos, ${MODELES.join(' et ')}, effort ${EFFORT}${TOURNER ? `, photo tournée de ${TOURNER}° (sens horaire)` : ''}.`, '',
   'Pour chaque photo et chaque modèle : la photo avec les cadres numérotés rendus par le modèle (vert : titre lu ; rouge : illisible), puis la liste. À remplir : les livres réels, et « juste ? » (titre et auteur) et « cadre ? » (le cadre est sur la bonne tranche) pour chaque ligne.', ''];
 
 for (const photo of photos) {
   const nom = basename(photo, extname(photo));
-  const image = sharp(join(dossier, photo)).rotate();
-  const meta = await image.metadata();
-  // rotate() applique l'orientation EXIF : largeur et hauteur s'échangent pour une photo prise en portrait.
-  const [lo, ho] = (meta.orientation ?? 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
+  // rotate() sans angle applique l'orientation EXIF ; le quart de tour demandé se fait ensuite, sur une copie sans perte.
+  const droite = await sharp(join(dossier, photo)).rotate().png().toBuffer();
+  const image = sharp(droite).rotate(TOURNER);
+  const { width: lo, height: ho } = await sharp(await image.clone().png().toBuffer()).metadata();
   const [l, h] = tailleEnvoi(lo, ho);
   const jpeg = await image.resize(l, h).jpeg({ quality: 85 }).toBuffer();
   bilan.push(`## ${photo}`, '', `Envoyée en ${l} × ${h} px. Livres réels sur l'étagère principale : ___`, '');
@@ -124,7 +127,7 @@ for (const photo of photos) {
       return `<rect x="${x1}" y="${y1}" width="${Math.max(x2 - x1, 1)}" height="${Math.max(y2 - y1, 1)}" fill="none" stroke="${couleur}" stroke-width="4"/>
         <text x="${(x1 + x2) / 2}" y="${Math.max(y1 - 8, 30)}" font-size="34" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${couleur}" stroke="black" stroke-width="1.5">${i + 1}</text>`;
     }).join('');
-    const fichier = `${nom}-${modele}.jpg`;
+    const fichier = `${nom}-${modele}${SUFFIXE}.jpg`;
     const calque = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}" viewBox="0 0 ${l} ${h}">${traits}</svg>`);
     // Dans un même pipeline, sharp réduit avant de composer : on compose d'abord, on réduit ensuite.
     const annotee = await sharp(jpeg).composite([{ input: calque }]).toBuffer();
@@ -137,5 +140,5 @@ for (const photo of photos) {
 }
 
 bilan.push('## Coût total', '', ...MODELES.map((m) => `- ${m} : ${couts[m].toFixed(4)} $ pour ${photos.length} photos, soit ${(couts[m] / photos.length).toFixed(4)} $ par photo.`), '');
-writeFileSync('test-ocr/resultats-etageres.md', bilan.join('\n'));
-console.log(MODELES.map((m) => `${m} : ${couts[m].toFixed(4)} $`).join(' · '), '→ test-ocr/resultats-etageres.md');
+writeFileSync(`test-ocr/resultats-etageres${SUFFIXE}.md`, bilan.join('\n'));
+console.log(MODELES.map((m) => `${m} : ${couts[m].toFixed(4)} $`).join(' · '), `→ test-ocr/resultats-etageres${SUFFIXE}.md`);
