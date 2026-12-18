@@ -15,7 +15,8 @@ Dernière revue : 2026-12-18
 
 ## Next
 
-- **Compléter les fiches des livres lus sur leur tranche (DEC-27) :** un livre ajouté par la photo d'une étagère n'a ni ISBN, ni année, ni couverture, et parfois pas d'éditeur. Pistes : sur sa fiche, « Compléter la fiche » par le scan du code-barres, qui garde le lieu et le prêt ; ou proposer la notice du catalogue quand l'éditeur lu correspond. À maquetter.
+- **Scanner l'ISBN d'une fiche qui n'en a pas (DEC-27) :** un livre ajouté par la photo d'une étagère, sa couverture ou à la main n'a pas d'ISBN, souvent ni année ni couverture, parfois pas d'éditeur. Sur sa fiche, « Compléter la fiche » par le scan du code-barres (ou l'ISBN tapé), qui garde le lieu et le prêt ; autre piste : proposer la notice du catalogue quand l'éditeur lu correspond. À trancher : écraser les champs déjà là ou montrer l'écart. À maquetter.
+- **Gérer son compte :** changer son mot de passe ; supprimer son compte, avec ses livres et ses couvertures (Storage), après confirmation. La suppression demande une fonction serveur (clé de service Supabase). À maquetter.
 
 ## Later
 
