@@ -21,6 +21,7 @@ Dernière revue : 2026-12-18
 
 ## Later
 
+- **Écran noir à la sortie de l'appli installée avec Firefox (DEC-31) :** un retour depuis la liste laisse un écran noir. C'est un bogue de Firefox ([1967825](https://bugzilla.mozilla.org/show_bug.cgi?id=1967825)), pas de l'appli ; Hortense le tolère (2026-12-18). À revoir si Firefox le corrige, ou si l'appli est installée depuis Chrome.
 - **Comparer les sources (H3, DEC-25) :** quand la bibliothèque compte une centaine de livres, lancer `scripts/test-isbn.mjs` sur ses ISBN et remplir la colonne « juste ? ». Lire aussi les temps d'ajout avec `supabase/mesures.sql`.
 - **V2, la suite :** corriger un livre « à vérifier » dans la liste avant l'ajout (aujourd'hui, on le coche tel quel puis on le corrige sur sa fiche) ; toucher un cadre sur la photo pour retrouver sa ligne ; demander confirmation avant d'abandonner une liste lue (la croix reprend la photo)  ; chercher dans Inventaire les BD absentes de la BnF.
 - Un service d'envoi d'e-mails dédié (Resend, offre gratuite) avant d'ouvrir l'appli à d'autres personnes : l'envoi par défaut de Supabase est limité à quelques messages par heure, et ses e-mails restent en anglais : leur texte ne se modifie qu'avec un SMTP à soi (DEC-24).
