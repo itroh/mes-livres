@@ -68,7 +68,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ⑤ Saisir le livre à la main
 
 - **But :** ajouter un livre que les sources ne connaissent pas, ou qui n'a pas d'ISBN.
-- **On demande :** sans ISBN, d'abord la couverture, cadrée dans la vue caméra (« Lire la couverture », ou une photo si la caméra ne démarre pas) ; le titre, l'auteur et l'éditeur lus remplissent la fiche (DEC-12). Sinon, ou en secours (« Saisir le livre sans photo »), le titre, l'auteur, l'éditeur et l'année. Puis, si on veut, le lieu et le prêt.
+- **On demande :** sans ISBN, d'abord la couverture, cadrée dans la vue caméra (« Prendre la photo », ou une photo si la caméra ne démarre pas) ; le titre, l'auteur et l'éditeur lus remplissent la fiche (DEC-12). Sinon, ou en secours (« Saisir le livre sans photo »), le titre, l'auteur, l'éditeur et l'année. Puis, si on veut, le lieu et le prêt.
 - **On renvoie :** la fiche à vérifier, avec ce qui a été lu et la couverture détourée (DEC-14), ou rien ; si le titre n'a pas pu être lu, on le dit. Puis la même vérification des doublons qu'en ④.
 - **Mots bannis :** à définir.
 - **Sortie :** vers ② après la confirmation.

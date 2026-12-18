@@ -2,9 +2,8 @@
   import Alerte from "./Alerte.svelte";
   // DEC-12 : la couverture se cadre dans la vue caméra, et l'image du moment part à la lecture quand on touche le bouton.
   // image : le JPEG en base64 ; largeur et hauteur servent à situer les coins de la couverture (DEC-14).
-  // photo : on change seulement l'image (fiche du livre), on ne lit pas le livre sur la couverture.
+  // photo : on change seulement l'image (fiche du livre) ; sinon l'IA lit aussi le livre sur la couverture (ajout).
   let { lire, occupe, photo = false }: { lire: (image: string, largeur: number, hauteur: number) => void; occupe: boolean; photo?: boolean } = $props();
-  const action = $derived(photo ? "Prendre la photo" : "Lire la couverture");
   const attente = $derived(photo ? "Préparation de la photo…" : "Lecture de la couverture…");
 
   let video = $state<HTMLVideoElement>();
@@ -73,9 +72,9 @@
   {:else}
     <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
     <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
-    <p class="consigne">Cadrez la couverture en entier, puis touchez « {action} ».</p>
+    <p class="consigne">Cadrez la couverture en entier, puis touchez « Prendre la photo ».</p>
     <button type="button" class="btn-principal" onclick={lireImage} disabled={!prete || occupe}>
-      {#if occupe}<span class="roue" aria-hidden="true"></span>{attente}{:else}{action}{/if}
+      {#if occupe}<span class="roue" aria-hidden="true"></span>{attente}{:else}Prendre la photo{/if}
     </button>
   {/if}
 </div>
