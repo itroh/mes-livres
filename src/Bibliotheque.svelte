@@ -73,10 +73,18 @@
     filtres = { ...SANS_FILTRE };
   }
 
-  // La liste rechargée ne remplace l'ancienne qu'une fois prête : pas de lignes fantômes, pas de saut.
+  // La liste rechargée ne remplace l'ancienne qu'une fois prête : pas de lignes fantômes, pas de saut. Un échec garde l'ancienne,
+  // et seul le dernier rechargement compte (deux peuvent se croiser).
+  let dernier = 0;
   function recharger() {
+    const n = ++dernier;
     const p = charger();
-    p.then(() => (chargement = p), () => (chargement = p));
+    p.then(
+      () => {
+        if (n === dernier) chargement = p;
+      },
+      () => {},
+    );
   }
 
   // Au retour à la liste : la même position, et le focus sur le livre qu'on avait ouvert.

@@ -39,6 +39,8 @@ export async function noterTokens(
 /** Les appels à l'IA permis à une personne sur 24 heures glissantes (DEC-30) : au-delà, la facture n'est plus celle d'un usage normal. */
 export const PLAFONDS = { etagere: 20, couverture: 100 } as const;
 
+// shortcut: le compte est lu avant l'appel et la ligne écrite après : des appels simultanés peuvent dépasser un peu le plafond ;
+// le plafond de dépense d'Anthropic borne le reste. Passer à une réservation (insert avant l'appel) si un abus apparaît.
 /** La réponse 429 à renvoyer si la personne a atteint son plafond d'appels à l'IA, sinon null (comptés dans tokens_ia, DEC-28). */
 export async function plafondAtteint({ base, id }: { base: SupabaseClient; id: string }, appel: keyof typeof PLAFONDS): Promise<Response | null> {
   const { count, error } = await base

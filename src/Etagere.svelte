@@ -30,7 +30,11 @@
   $effect(() => titre?.focus());
   $effect(() => () => photo && URL.revokeObjectURL(photo.url));
   // Fermer l'écran pendant la lecture l'arrête : l'appel à l'IA ne continue pas pour rien.
-  $effect(() => () => lecture?.abort());
+  let ferme = false;
+  $effect(() => () => {
+    ferme = true;
+    lecture?.abort();
+  });
 
   // Les livres de la bibliothèque, pour les doublons et les lieux ; ceux ajoutés par la photo s'y joignent, pour les livres scannés ensuite.
   // svelte-ignore state_referenced_locally : la liste de départ, complétée ici
@@ -90,8 +94,8 @@
   // --- La lecture, puis la vérification au catalogue. ---
   async function lire(image: ImageBitmap) {
     erreur = "";
-    photo = await preparerPhoto(image);
-    image.close();
+    photo = await preparerPhoto(image).finally(() => image.close());
+    if (ferme) return; // l'écran s'est fermé pendant la préparation : rien ne part à l'IA
     etape = "lecture";
     attente = "Lecture de l'étagère…";
     // Chaque lecture garde son propre signal : une lecture annulée puis remplacée ne peut pas écrire sa liste sur la photo suivante.
