@@ -97,7 +97,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : chaque livre affiche sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. La première fois, la liste vide propose de scanner un premier livre.
 
 **US-10 · Chercher et trier.** En tant que personne qui a beaucoup de livres, je veux chercher et trier ma liste, pour retrouver un livre vite.
-- Critères d'acceptation : on cherche un livre par son titre ou son auteur ; la recherche ignore les majuscules et les accents. On trie la liste par titre, par auteur ou par date d'ajout.
+- Critères d'acceptation : on cherche un livre par son titre ou son auteur ; la recherche ignore les majuscules et les accents. On trie la liste par titre, par nom d'auteur ou par date d'ajout. On filtre par prêt (non prêté, prêté à, prêté par), par personne et par lieu (DEC-23).
 
 **US-08 · Modifier un livre.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux modifier un livre déjà enregistré, pour corriger une erreur ou noter un changement.
 - Critères d'acceptation : depuis la fiche du livre, on modifie le titre, l'auteur, l'éditeur, l'année, le lieu et le prêt ; la couverture se reprend en photo ou se retire (DEC-17). Un champ de la fiche modifié prend la source `manuel` (RM-08).

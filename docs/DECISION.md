@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-23 · 2026-12-18 · Chercher, trier, filtrer : deux pictos, une feuille, des pastilles
+
+- **Décision :** au repos, la liste n'a que deux pictogrammes, la loupe et le filtre, sur la ligne de « Ma bibliothèque » ; ils n'existent sur aucun autre écran. La loupe ouvre un champ « Titre ou auteur » sous l'aplat : la liste se filtre à chaque lettre, sans majuscules ni accents ; « Rechercher » referme le champ, « Annuler » l'efface. Le filtre ouvre une feuille « Trier et filtrer » : le tri d'abord (titre, auteur, date d'ajout), puis le prêt (tous, non prêté, prêté à, prêté par), la personne et le lieu, parmi ceux déjà notés ; le bouton annonce le nombre de livres (« Voir 2 livres »). Une fois refermés, la recherche et les filtres restent sous l'aplat en pastilles noires, qu'on retire d'un geste, avec « Tout effacer » ; un point sur la loupe ou le filtre le rappelle, et le compte devient « 2 livres sur 4 ». Le tri par auteur se fait sur le nom de famille, pris comme le dernier mot. Seul le tri est retenu sur le téléphone ; la recherche et les filtres repartent de zéro.
+- **Pourquoi :** Hortense veut une liste dégagée quand on ne cherche rien, et ne voir que ce qu'on cherche quand on cherche. Le tri ne retire aucun livre : il vit dans la feuille, sans pastille. Le dernier mot se trompe sur « Le Clézio » ou sur plusieurs auteurs : accepté. Maquettes : `maquettes/chercher-trier.html` (première version, écartée), `maquettes/chercher-trier-2.html` (retenue, avec les pictos à côté du titre).
+- **Conséquences :** `src/lib/liste.ts` (`filtrer`, `trier`, `nomDeFamille`), `src/Bibliotheque.svelte`, `src/app.css` (les segments et les listes déroulantes deviennent communs), `DESIGN.md`, `PRODUCT.md` (US-10), `PARCOURS.md` (②), `BACKLOG.md`.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-22 · 2026-12-18 · Le lieu et le prêt : trois colonnes, les valeurs déjà saisies proposées, deux pastilles
 
 - **Décision :** la table `livres` gagne `lieu` (texte libre), `pret_sens` (`a` pour « prêté à », `par` pour « prêté par », ou vide) et `pret_nom` ; la base refuse un prêt sans nom et un nom sans prêt. Le lieu et le nom de la personne proposent les valeurs déjà saisies, par la liste de suggestions du navigateur (`<datalist>`) : on peut toujours taper une valeur nouvelle. Le prêt se choisit par trois segments, « Non prêté », « Prêté à », « Prêté par » ; le champ « À qui ? » ou « Par qui ? » n'apparaît qu'avec un prêt. Les deux prêts ont chacun leur pastille : « Prêté à » sur `--color-accent-soft` avec une personne, « Prêté par » sur `--color-aplat` avec une étiquette. Dans la liste, le lieu suit l'auteur, précédé d'une épingle ; sur la fiche, « Lieu » et « Prêt » rejoignent les détails, avant l'ISBN.

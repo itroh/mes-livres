@@ -26,7 +26,7 @@ export function mesurer(proposee: Notice, sources: Partial<Record<Champ, Source>
 }
 
 // RM-01 : on compare sans majuscules ni accents.
-const normal = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+export const normal = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 type LivreConnu = { titre: string; auteur: string | null; annee: number | null };
 

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : chercher, trier, filtrer (US-10)</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .planche { display: flex; gap: 24px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; max-width: 390px; font: 600 15px/1.3 var(--font); color: var(--color-ink); }
+  .legende small { display: block; font-weight: 400; color: var(--color-muted); }
+  .ecran { position: relative; width: 390px; height: 780px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 28px; }
+
+  .tete-liste { background: var(--color-aplat); padding: 0 20px 20px; }
+  .barre-l { height: 56px; display: flex; justify-content: flex-end; align-items: center; margin-right: -12px; }
+  .barre-l span { width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-ink); }
+  .barre-l svg { width: 24px; height: 24px; }
+  h1 { margin: 0; color: var(--color-ink); font: 700 32px/1.05 var(--font); letter-spacing: -0.04em; }
+  .nombre { margin: 6px 0 0; color: var(--color-muted); font-size: 15px; }
+
+  /* La barre de recherche, collée en haut quand on fait défiler. */
+  .outils { display: grid; gap: 10px; padding: 12px 20px; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+  .ligne-outils { display: flex; gap: 8px; }
+  .champ-r { position: relative; flex: 1; display: flex; align-items: center; min-height: 44px; padding: 0 12px 0 38px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); color: var(--color-muted); }
+  .champ-r.rempli { color: var(--color-ink); }
+  .champ-r svg { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--color-muted); }
+  .champ-r .effacer { position: absolute; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; }
+  .champ-r .effacer svg { position: static; width: 18px; height: 18px; color: var(--color-ink); }
+  .tri { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); color: var(--color-ink); font-size: 15px; white-space: nowrap; }
+  .tri svg, .bouton-f svg { width: 16px; height: 16px; }
+  .bouton-f { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); color: var(--color-ink); font-size: 15px; font-weight: 600; }
+  .bouton-f.actif { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+
+  /* Les filtres actifs : des pastilles qu'on retire d'un geste. */
+  .actifs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .puce { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: 600; }
+  .puce svg { width: 16px; height: 16px; margin: 0 4px; }
+  /* Variante B : des listes déroulantes en forme de pastille. */
+  .menus { display: flex; gap: 6px; }
+  .menu { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--color-field-border); border-radius: 999px; color: var(--color-ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .menu svg { width: 14px; height: 14px; }
+  .menu.actif { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+
+  .livres { margin: 0 20px; padding: 0; list-style: none; }
+  .livres li { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--color-rule); }
+  .mini { width: 48px; height: 72px; border-radius: var(--radius-cover); }
+  .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; }
+  .auteur { margin: 2px 0 0; font-size: 15px; }
+  .lieu { margin: 4px 0 0; color: var(--color-muted); font-size: 14px; display: flex; align-items: center; gap: 4px; }
+  .lieu svg { width: 16px; height: 16px; }
+  .annee { font-size: 15px; }
+  .pastille { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent-soft-ink); font-size: 14px; font-weight: 600; }
+  .pastille.par { background: var(--color-aplat); color: var(--color-ink); }
+  .pastille svg { width: 16px; height: 16px; }
+  .compte { margin: 12px 20px 0; color: var(--color-muted); font-size: 14px; }
+
+  .aucun { margin: 32px 20px 0; }
+  .aucun p { margin: 0 0 4px; }
+  .aucun .fort { color: var(--color-ink); font-weight: 600; font-size: 17px; }
+  .lien { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+
+  .pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+
+  /* La feuille des filtres. */
+  .voile { position: absolute; inset: 0; background: oklch(16% 0 0 / 0.45); }
+  .feuille-m { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 20px 28px; display: grid; gap: 16px; background: var(--color-paper); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-float); }
+  .feuille-m .question { margin: 0; color: var(--color-ink); font: 700 19px/1.25 var(--font); }
+  .champ-f { display: grid; gap: 4px; }
+  .champ-f > span:first-child { color: var(--color-ink); font: 600 15px/1.2 var(--font); }
+  .segments { display: grid; grid-template-columns: repeat(4, auto); border: 1.5px solid var(--color-ink); border-radius: var(--radius-control); overflow: hidden; }
+  .segments span { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 48px; padding: 0 4px; font-weight: 600; font-size: 14px; color: var(--color-ink); text-align: center; }
+  .segments span + span { border-left: 1.5px solid var(--color-ink); }
+  .segments .choisi { background: var(--color-ink); color: var(--color-paper); }
+  .segments svg { width: 14px; height: 14px; }
+  .select { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); color: var(--color-ink); }
+  .select.vide { color: var(--color-muted); }
+  .select svg { width: 16px; height: 16px; color: var(--color-ink); }
+  .feuille-m .lien { justify-self: center; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="compte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="tri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
+  <symbol id="filtre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="epingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="personne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c1-4 3.5-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="etiquette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 13zM7.5 7.5h.01"/></symbol>
+</svg>
+
+<div class="planche">
+
+  <!-- A1 : la liste, avec la barre -->
+  <div>
+    <p class="legende">A ① La liste<small>Sous l'aplat, une barre qui reste en haut quand on fait défiler : la recherche, le tri, « Filtrer ».</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"><span><svg><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="nombre">4 livres</p></div>
+      <div class="outils">
+        <div class="ligne-outils">
+          <span class="champ-r"><svg><use href="#loupe"/></svg>Titre ou auteur</span>
+        </div>
+        <div class="ligne-outils">
+          <span class="tri"><svg><use href="#tri"/></svg>Par date d'ajout<svg><use href="#chevron"/></svg></span>
+          <span class="bouton-f"><svg><use href="#filtre"/></svg>Filtrer</span>
+        </div>
+      </div>
+      <ul class="livres">
+        <li><span class="mini" style="background:oklch(42% 0.08 250)"></span><div><p class="titre">Les Bienveillantes</p><p class="auteur">Jonathan Littell</p><p class="lieu"><svg><use href="#epingle"/></svg>Salon, étagère du haut</p><span class="pastille"><svg><use href="#personne"/></svg>Prêté à Camille</span></div><span class="annee">2006</span></li>
+        <li><span class="mini" style="background:oklch(55% 0.17 30)"></span><div><p class="titre">Jurassic Park</p><p class="auteur">Michael Crichton</p><span class="pastille par"><svg><use href="#etiquette"/></svg>Prêté par Lucie</span></div><span class="annee">1992</span></li>
+        <li><span class="mini" style="background:oklch(92% 0.01 90);outline:1px solid var(--color-rule)"></span><div><p class="titre">L'Étranger</p><p class="auteur">Albert Camus</p><p class="lieu"><svg><use href="#epingle"/></svg>Chambre</p></div><span class="annee">1942</span></li>
+      </ul>
+      <div class="pied"><span class="btn-principal">Ajouter un livre</span></div>
+    </div>
+  </div>
+
+  <!-- A2 : la feuille des filtres -->
+  <div>
+    <p class="legende">A ② « Filtrer » ouvre une feuille<small>Le prêt en quatre segments ; la personne et le lieu parmi ceux déjà notés. Le bouton dit combien de livres resteront.</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"><span><svg><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="nombre">4 livres</p></div>
+      <div class="voile"></div>
+      <div class="feuille-m">
+        <p class="question">Filtrer la liste</p>
+        <div class="champ-f"><span>Prêt</span>
+          <div class="segments"><span>Tous</span><span>Non prêté</span><span class="choisi"><svg><use href="#coche"/></svg>Prêté à</span><span>Prêté par</span></div>
+        </div>
+        <div class="champ-f"><span>Personne</span><span class="select">Camille<svg><use href="#chevron"/></svg></span></div>
+        <div class="champ-f"><span>Lieu</span><span class="select vide">Tous les lieux<svg><use href="#chevron"/></svg></span></div>
+        <span class="btn-principal">Voir 1 livre</span>
+        <span class="lien">Tout effacer</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- A3 : filtres actifs -->
+  <div>
+    <p class="legende">A ③ Les filtres choisis<small>Ils s'affichent sous la barre, en pastilles noires qu'on retire d'un geste. « Filtrer » passe en noir avec leur nombre.</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"><span><svg><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="nombre">1 livre sur 4</p></div>
+      <div class="outils">
+        <div class="ligne-outils">
+          <span class="champ-r"><svg><use href="#loupe"/></svg>Titre ou auteur</span>
+        </div>
+        <div class="ligne-outils">
+          <span class="tri"><svg><use href="#tri"/></svg>Par auteur<svg><use href="#chevron"/></svg></span>
+          <span class="bouton-f actif"><svg><use href="#filtre"/></svg>Filtrer (2)</span>
+        </div>
+        <div class="actifs"><span class="puce">Prêté à<svg><use href="#croix"/></svg></span><span class="puce">Camille<svg><use href="#croix"/></svg></span></div>
+      </div>
+      <ul class="livres">
+        <li><span class="mini" style="background:oklch(42% 0.08 250)"></span><div><p class="titre">Les Bienveillantes</p><p class="auteur">Jonathan Littell</p><p class="lieu"><svg><use href="#epingle"/></svg>Salon, étagère du haut</p><span class="pastille"><svg><use href="#personne"/></svg>Prêté à Camille</span></div><span class="annee">2006</span></li>
+      </ul>
+      <div class="pied"><span class="btn-principal">Ajouter un livre</span></div>
+    </div>
+  </div>
+
+  <!-- B : menus en pastilles -->
+  <div>
+    <p class="legende">B. Trois menus, toujours visibles<small>Sans feuille : chaque filtre est une liste déroulante du téléphone. Noir quand il est choisi.</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"><span><svg><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="nombre">2 livres sur 4</p></div>
+      <div class="outils">
+        <div class="ligne-outils">
+          <span class="champ-r"><svg><use href="#loupe"/></svg>Titre ou auteur</span>
+          <span class="tri"><svg><use href="#tri"/></svg>Titre<svg><use href="#chevron"/></svg></span>
+        </div>
+        <div class="menus">
+          <span class="menu">Prêt<svg><use href="#chevron"/></svg></span>
+          <span class="menu">Personne<svg><use href="#chevron"/></svg></span>
+          <span class="menu actif">Salon<svg><use href="#chevron"/></svg></span>
+        </div>
+      </div>
+      <ul class="livres">
+        <li><span class="mini" style="background:oklch(42% 0.08 250)"></span><div><p class="titre">Les Bienveillantes</p><p class="auteur">Jonathan Littell</p><p class="lieu"><svg><use href="#epingle"/></svg>Salon</p><span class="pastille"><svg><use href="#personne"/></svg>Prêté à Camille</span></div><span class="annee">2006</span></li>
+        <li><span class="mini" style="background:oklch(70% 0.1 140)"></span><div><p class="titre">Le Parfum</p><p class="auteur">Patrick Süskind</p><p class="lieu"><svg><use href="#epingle"/></svg>Salon</p></div><span class="annee">1986</span></li>
+      </ul>
+      <div class="pied"><span class="btn-principal">Ajouter un livre</span></div>
+    </div>
+  </div>
+
+  <!-- Aucun résultat -->
+  <div>
+    <p class="legende">Rien ne correspond<small>Pareil dans A et B : on le dit, et on propose d'effacer.</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"><span><svg><use href="#compte"/></svg></span></div><h1>Ma bibliothèque</h1><p class="nombre">0 livre sur 4</p></div>
+      <div class="outils">
+        <div class="ligne-outils">
+          <span class="champ-r rempli"><svg><use href="#loupe"/></svg>proust<span class="effacer"><svg><use href="#croix"/></svg></span></span>
+        </div>
+        <div class="ligne-outils">
+          <span class="tri"><svg><use href="#tri"/></svg>Par titre<svg><use href="#chevron"/></svg></span>
+          <span class="bouton-f"><svg><use href="#filtre"/></svg>Filtrer</span>
+        </div>
+      </div>
+      <div class="aucun">
+        <p class="fort">Aucun livre ne correspond à « proust ».</p>
+        <p>Vérifiez l'orthographe, ou cherchez un autre mot.</p>
+        <span class="lien">Effacer la recherche</span>
+      </div>
+      <div class="pied"><span class="btn-principal">Ajouter un livre</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

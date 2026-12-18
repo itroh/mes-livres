@@ -20,7 +20,7 @@
 </p>
 <datalist id="lieux">{#each lieux as l (l)}<option value={l}></option>{/each}</datalist>
 
-<fieldset class="champ pret">
+<fieldset class="champ">
   <legend>Prêt</legend>
   <div class="segments">
     {#each CHOIX as [valeur, libelle] (valeur)}
@@ -40,24 +40,3 @@
   </p>
   <datalist id="noms">{#each noms as n (n)}<option value={n}></option>{/each}</datalist>
 {/if}
-
-<style>
-  .pret { min-width: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: 4px; color: var(--color-ink); font: 600 0.9375rem/1.2 var(--font); }
-  /* Trois segments, un seul choix : de vrais boutons radio, cachés derrière leur libellé. */
-  .segments {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    border: 1.5px solid var(--color-ink); border-radius: var(--radius-control); overflow: hidden;
-  }
-  .segments label {
-    display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 0 4px;
-    color: var(--color-ink); font: 600 0.9375rem/1.2 var(--font); text-align: center; cursor: pointer;
-  }
-  .segments label + label { border-left: 1.5px solid var(--color-ink); }
-  .segments input { position: absolute; opacity: 0; pointer-events: none; }
-  .segments svg { display: none; width: 16px; height: 16px; flex: none; }
-  /* Le choix fait : en noir, avec une coche, pour ne pas reposer sur la seule couleur. */
-  .segments label:has(:checked) { background: var(--color-ink); color: var(--color-paper); }
-  .segments label:has(:checked) svg { display: block; }
-  .segments label:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -4px; }
-</style>
