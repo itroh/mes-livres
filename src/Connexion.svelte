@@ -3,7 +3,8 @@
   import { messageErreur } from "./lib/erreurs.ts";
   import Alerte from "./Alerte.svelte";
 
-  type Mode = "connexion" | "creation" | "oubli" | "nouveau";
+  // DEC-30 : l'inscription est fermée, l'appli ne crée plus de compte.
+  type Mode = "connexion" | "oubli" | "nouveau";
   // oubli : demander le lien par e-mail ; nouveau : arrivé par ce lien, choisir le mot de passe (US-01).
   let { depart = "connexion", erreurDepart = "", fini }: { depart?: Mode; erreurDepart?: string; fini?: () => void } = $props();
 
@@ -16,10 +17,10 @@
   let info = $state("");
   let envoi = $state(false);
 
-  const TITRES = { connexion: "Se connecter", creation: "Créer un compte", oubli: "Mot de passe oublié", nouveau: "Nouveau mot de passe" };
-  const BOUTONS = { connexion: "Me connecter", creation: "Créer mon compte", oubli: "Recevoir le lien", nouveau: "Enregistrer le mot de passe" };
-  const ATTENTES = { connexion: "Connexion…", creation: "Création du compte…", oubli: "Envoi…", nouveau: "Enregistrement…" };
-  const nouveauMotDePasse = $derived(mode === "creation" || mode === "nouveau");
+  const TITRES = { connexion: "Se connecter", oubli: "Mot de passe oublié", nouveau: "Nouveau mot de passe" };
+  const BOUTONS = { connexion: "Me connecter", oubli: "Recevoir le lien", nouveau: "Enregistrer le mot de passe" };
+  const ATTENTES = { connexion: "Connexion…", oubli: "Envoi…", nouveau: "Enregistrement…" };
+  const nouveauMotDePasse = $derived(mode === "nouveau");
 
   function changer(vers: Mode) {
     mode = vers;
@@ -29,7 +30,6 @@
   // Les appels à Supabase, chacun ramené à { error } ; une panne réseau devient le code « reseau ».
   function appel() {
     const identifiants = { email, password: motDePasse };
-    if (mode === "creation") return base.auth.signUp(identifiants);
     if (mode === "connexion") return base.auth.signInWithPassword(identifiants);
     if (mode === "oubli") return base.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
     return base.auth.updateUser({ password: motDePasse });
@@ -39,12 +39,9 @@
     e.preventDefault();
     erreur = info = "";
     envoi = true;
-    const { data, error } = await appel().catch(() => ({ data: null, error: { code: "reseau" } }));
+    const { error } = await appel().catch(() => ({ error: { code: "reseau" } }));
     envoi = false;
     if (error) erreur = messageErreur(error.code);
-    // Inscription sans session : Supabase attend la confirmation de l'adresse.
-    else if (mode === "creation" && data && "session" in data && !data.session)
-      info = `Un e-mail de confirmation vient d'être envoyé à ${email}. Ouvrez le lien, puis connectez-vous ici.`;
     // Le même message qu'un compte existe ou non : on ne révèle pas quelles adresses ont un compte.
     else if (mode === "oubli")
       info = `Si un compte existe pour ${email}, un e-mail vient de partir. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe.`;
@@ -91,11 +88,9 @@
   </button>
 </form>
 
-{#if mode !== "nouveau"}
+{#if mode === "oubli"}
   <p class="bascule">
-    <button type="button" class="btn-lien" onclick={() => changer(mode === "connexion" ? "creation" : "connexion")}>
-      {mode === "connexion" ? "Créer un compte" : mode === "creation" ? "J'ai déjà un compte" : "Retour à la connexion"}
-    </button>
+    <button type="button" class="btn-lien" onclick={() => changer("connexion")}>Retour à la connexion</button>
   </p>
 {/if}
 

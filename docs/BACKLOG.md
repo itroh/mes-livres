@@ -8,7 +8,6 @@ Dernière revue : 2026-12-18
 
 - **La liste lisible hors ligne (DEC-30) :** un service worker qui garde l'enveloppe de l'appli (`index.html`, `/assets/`, le module du scanner) et la dernière liste lue, pour ouvrir l'appli sans réseau. À concevoir : ce qu'on montre hors ligne, et ce qu'on désactive (ajout, modification).
 - **Fin de la revue (2026-12-18), à faire :**
-  - Connexion : retirer « Créer un compte » maintenant que l'inscription est fermée (DEC-30), ou le garder pour plus tard.
   - Sécurité : une CSP et `frame-ancestors 'none'` dans `public/_headers`, à tester sur le téléphone (module WASM du scanner, images des catalogues) ; une taille maximale pour les colonnes texte de `livres` ; un plafond aussi sur `/api/verifier`.
   - Accessibilité : retirer l'`aria-label` des lignes de l'étagère (il cache le titre et la raison du doute) ; un focus visible sur « Prendre la photo » sans caméra (`.lecteur:focus-visible + label` dans `app.css`) ; la couleur du placeholder de la recherche ; `aria-live` sur le nombre de livres ; le focus au changement d'écran de la connexion ; `<span>` au lieu de `<div>` et `<p>` dans le bouton d'une ligne.
   - Design : l'échelle de 4 px (18 et 14 px), le rayon de `.alerte`, `.seg-mode` et les pictogrammes recopiés ; « Le livre et sa couverture seront effacés » même sans couverture.
