@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-26 · 2026-12-18 · Photo d'étagère par l'API : les livres couchés comptent, les cadres sont à peu près justes
+
+- **Décision :** la consigne de référence (DEC-03) gagne une règle : les livres couchés à plat sur l'étagère, en pile ou posés sur les autres, sont des livres de l'étagère principale. Le test par l'API (`scripts/test-etagere.mjs`) demande en plus le cadre de chaque tranche en pixels, et une réponse en JSON.
+- **Pourquoi :** sur 5 étagères d'Hortense, Haiku 5.5 et Sonnet 5.5 rendent des titres et des auteurs globalement justes, et des cadres à peu près bien placés, de quoi numéroter les livres sur la photo ; sur une étagère serrée, les cadres se chevauchent. Mais aucun des deux ne comptait les 7 livres couchés de la dernière photo ; avec la règle, les deux les trouvent, titres justes. Haiku coûte environ 0,003 $ par photo en 11 à 25 s, Sonnet environ 0,03 $ en 5 à 16 s. Sonnet complète parfois de mémoire (un éditeur absent de la tranche) : à surveiller. La notation n'est pas complète : les KPI ne sont pas calculés.
+- **Conséquences :** `EXPLORATION.md` (ce qu'on sait, la consigne, les outils de test), `scripts/test-etagere.mjs`. RM-07 ne change pas : les livres couchés de l'étagère principale en font partie.
+- **Source :** test et retour d'Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-25 · 2026-12-18 · Les temps d'ajout enregistrés avec le livre ; la comparaison des sources attendra
 
 - **Décision :** chaque livre ajouté garde deux temps, mesurés sur le téléphone : `duree_capture_ms`, de l'ouverture de la caméra jusqu'au code-barres lu, à l'ISBN tapé ou à la photo de la couverture prise ; `duree_fiche_ms`, de là jusqu'à la fiche affichée (la recherche par ISBN, réseau compris, ou la lecture de la couverture par l'IA). Un livre saisi entièrement à la main n'a pas de temps. `supabase/mesures.sql` donne, par mois et par façon d'ajouter, la médiane et le 90e centile. La mesure des sources (H3) n'est pas construite maintenant : quand la bibliothèque sera représentative, `scripts/test-isbn.mjs` comparera les trois sources sur ses ISBN. On ne garde pas la source d'origine d'un champ corrigé.

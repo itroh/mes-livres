@@ -7,6 +7,7 @@ Ce fichier garde ce que les premiers tests ont appris, et ce qu'il reste à dég
 - **On a :**
   - le vécu d'Hortense : elle a voulu faire l'état des lieux d'une bibliothèque familiale pour repérer les doublons, et le besoin portait sur l'analyse d'une photo d'étagères (entretien de lancement, 2026-12-16) ;
   - un premier test d'une IA multimodale sur 4 étagères d'Hortense : le comptage et l'identification atteignent leurs objectifs (DEC-03, DEC-04) ;
+  - un test par l'API sur 5 étagères d'Hortense, avec Claude Haiku 5.5 et Claude Sonnet 5.5 (DEC-26) : les titres et auteurs sont globalement justes, et le cadre de chaque tranche à peu près bien placé ; les livres couchés n'étaient comptés qu'une fois la consigne complétée ;
   - un test des sources sur 10 ISBN de la bibliothèque d'Hortense : la BnF, puis Inventaire, puis Open Library trouvent les 10 fiches, avec leur couverture (DEC-06).
 - **On n'a pas encore :**
   - d'entretiens avec d'autres personnes qui ont beaucoup de livres ;
@@ -37,7 +38,7 @@ L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 - **RM-05 :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
 - **RM-07 :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
 
-**La consigne testée** (DEC-03), envoyée avec chaque photo :
+**La consigne testée** (DEC-03, complétée par DEC-26 pour les livres couchés), envoyée avec chaque photo. Par l'API, `scripts/test-etagere.mjs` y ajoute un cadre en pixels pour chaque tranche et une réponse en JSON :
 
 ```
 Tu inventories des livres à partir d'une photo d'étagère.
@@ -45,6 +46,7 @@ Règles :
 - Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
 - Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
 - Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien.
+- Compte aussi les livres couchés à plat sur cette étagère (en pile, posés sur les livres debout ou à côté) : ce sont des livres de l'étagère principale.
 Réponds uniquement par :
 1. Le nombre de livres comptés.
 2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).

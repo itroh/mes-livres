@@ -36,7 +36,8 @@ Règles :
 - Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
 - Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
 - Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien, ne complète pas de mémoire.
-- Donne les livres de gauche à droite.
+- Compte aussi les livres couchés à plat sur cette étagère (en pile, posés sur les livres debout ou à côté) : ce sont des livres de l'étagère principale.
+- Donne d'abord les livres debout, de gauche à droite, puis les livres couchés, pile par pile de gauche à droite et de haut en bas.
 - L'image fait ${l} × ${h} pixels, origine en haut à gauche. Pour chaque livre, « cadre » est le rectangle de sa tranche visible, en pixels : x1, y1 en haut à gauche, x2, y2 en bas à droite.
 - Un champ que tu ne lis pas reste une chaîne vide.`;
 
