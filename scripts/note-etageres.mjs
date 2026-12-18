@@ -9,7 +9,7 @@ const VIDES = new Set(['le', 'la', 'les', 'l', 'de', 'des', 'du', 'd', 'et', 'a'
 /** Les mots qui comptent d'un titre ou d'un nom : minuscules, sans accents, chiffres romains en chiffres. */
 export const mots = (t = '') => t.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/)
   .map((m) => ROMAINS[m] ?? m).filter((m) => m && !VIDES.has(m));
-const illisible = (t) => !t || /^illisible$/i.test(t.trim());
+export const illisible = (t) => !t || /^illisible$/i.test(t.trim());
 
 /** Ressemblance de deux titres, de 0 à 1 ; les numéros de tome doivent être les mêmes quand les deux en ont. */
 export function ressemblance(a, b) {
@@ -28,7 +28,7 @@ assert.ok(ressemblance('L\'Origine', 'Julius Corentin Acquefacques, prisonnier d
 assert.ok(ressemblance('Oeuvres', 'Œuvres') === 1);
 
 /** Même auteur : un nom de plus de 2 lettres en commun. Référence sans auteur : on ne juge pas. */
-const memeAuteur = (ref, lu) => !mots(ref).length || mots(ref).some((m) => m.length > 2 && mots(lu).includes(m));
+export const memeAuteur = (ref, lu) => !mots(ref).length || mots(ref).some((m) => m.length > 2 && mots(lu).includes(m));
 
 /** Associe les livres lus aux livres réels, les plus ressemblants d'abord. */
 export function noter(reference, lus) {
@@ -58,7 +58,7 @@ const essai = noter([{ titre: 'Tintin au Tibet', auteur: 'Hergé' }, { titre: 'G
 assert.deepEqual([essai.justes, essai.auteurs, essai.enTrop, essai.oublies], [1, 1, ['Astérix'], ['Gaston 7']]);
 
 /** Les listes d'un fichier : { photo: { modele: [{ titre, auteur }] } }, depuis les tableaux d'un bilan ou les blocs de la référence. */
-function lire(fichier) {
+export function lire(fichier) {
   const r = {}; let photo, modele, bloc = false;
   for (const ligne of readFileSync(fichier, 'utf8').split(/\r?\n/)) {
     if (ligne.startsWith('## IMG')) { photo = ligne.slice(3).trim(); modele = 'reference'; }
@@ -67,12 +67,13 @@ function lire(fichier) {
     else if (bloc && ligne.includes('|')) { const [titre, auteur] = ligne.split('|').map((c) => c.trim()); r[photo][modele].push({ titre, auteur }); }
     else if (/^\| \d+ \|/.test(ligne)) {
       const c = ligne.replace(/\\\|/g, '/').split('|').map((x) => x.trim().replace(/&amp;/g, '&'));
-      r[photo][modele].push({ titre: c[2], auteur: c[3] });
+      r[photo][modele].push({ titre: c[2], auteur: c[3], editeur: c[4] });
     }
   }
   return r;
 }
 
+if (import.meta.main) {
 const reference = lire('test-ocr/reference-etageres.md');
 const ESSAIS = {
   'resultats-etageres-v1.md': 'premier passage',
@@ -102,3 +103,4 @@ lignes.push('## Total', '', '| essai · modèle | photos | livres réels | juste
   ...Object.entries(totaux).map(([k, t]) => `| ${k} | ${t.photos} | ${t.livres} | ${t.justes} (${Math.round(t.justes / t.livres * 100)} %) | ${t.auteurs} | ${t.illisibles} | ${t.enTrop} | ${t.oublies} |`), '');
 writeFileSync('test-ocr/notes-etageres.md', lignes.join('\n'));
 console.log(lignes.slice(-Object.keys(totaux).length - 2).join('\n'));
+}
