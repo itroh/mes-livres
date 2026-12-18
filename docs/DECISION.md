@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-28 · 2026-12-18 · Les tokens de chaque appel à l'IA enregistrés, par personne
+
+- **Décision :** chaque appel à l'IA (`/api/etagere`, `/api/couverture`) écrit une ligne dans la table `tokens_ia` : la personne, l'appel, le modèle, les tokens d'entrée et de sortie, la date. La ligne est écrite dès que l'IA a répondu, même si sa réponse est inutilisable : ces tokens sont facturés aussi. La table est fermée au navigateur, comme `fiches_isbn`. La requête de `supabase/mesures.sql` fait la somme par jour, par personne et par appel ; le coût en dollars se calcule avec le tarif du moment, qui n'est pas écrit dans la base.
+- **Pourquoi :** Hortense voulait savoir combien avait coûté son dernier import en masse, et rien ne le gardait : on ne connaissait que l'estimation des tests (environ 0,03 $ par étagère, DEC-27).
+- **Conséquences :** `src/lib/session-serveur.ts` (`verifierPersonne`, `noterTokens`), `functions/api/etagere.ts`, `functions/api/couverture.ts`, `supabase/schema.sql`, `supabase/mesures.sql`, `AGENTS.md`.
+- **Source :** demande d'Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-27 · 2026-12-18 · L'ajout par la photo d'une étagère : Sonnet, la photo tournée, la BnF qui confirme, une liste à valider
 
 - **Décision :** « Ajouter un livre » propose deux segments, « Un livre » et « Une étagère ». Pour une étagère : le lieu, demandé une fois pour toute la photo (facultatif), puis « Prendre la photo ». Le téléphone tourne la photo d'un quart de tour et l'envoie à Claude Sonnet 5.5 (`/api/etagere`), qui rend chaque livre avec le cadre de sa tranche ; chaque livre lisible est ensuite cherché par titre et auteur dans le catalogue de la BnF (`/api/verifier`, 8 livres par appel). L'écran de validation garde la photo en haut, qui cadre le livre touché dans la liste ; dessous, « À vérifier » d'abord, décochés (introuvable au catalogue, autre auteur au catalogue, série sans tome lisible, doublon), puis « Prêts à ajouter », cochés, dans l'ordre de l'étagère, puis les illisibles, sans case. « Ajouter N livres » les enregistre d'un coup ; les illisibles sont ensuite montrés à leur place sur la photo, avec « Scanner ce livre », qui ouvre l'ajout d'un livre avec le lieu déjà rempli. Les livres gardent le titre, l'auteur et l'éditeur lus sur la tranche, avec la source `ia` : le catalogue confirme, il ne remplace pas (une notice peut être une autre édition). Ni ISBN ni année : ils restent vides.

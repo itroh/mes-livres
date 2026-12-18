@@ -3,7 +3,7 @@
 // Corps : { image: "<JPEG en base64>", largeur, hauteur }. La photo n'est pas gardée ici : elle part à l'IA, puis elle est oubliée.
 // Variables de Cloudflare Pages : SUPABASE_URL, et les secrets SUPABASE_SECRET_KEY et ANTHROPIC_API_KEY.
 import Anthropic from "@anthropic-ai/sdk";
-import { verifierSession, type EnvSupabase } from "../../src/lib/session-serveur.ts";
+import { noterTokens, verifierPersonne, type EnvSupabase } from "../../src/lib/session-serveur.ts";
 import { MODELE_COUVERTURE, SCHEMA_COUVERTURE, consigneCouverture, lireCoins, nettoyerLecture } from "../../src/lib/couverture.ts";
 import { coinsValides } from "../../src/lib/detourage.ts";
 import { couvertureParTexte, type Source } from "../../src/lib/fiche.ts";
@@ -15,8 +15,8 @@ const TAILLE_MAX = 2_000_000;
 const dimension = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 1200 ? (v as number) : 0);
 
 export async function onRequestPost({ request, env }: Contexte): Promise<Response> {
-  const base = await verifierSession(request, env);
-  if (base instanceof Response) return base;
+  const personne = await verifierPersonne(request, env);
+  if (personne instanceof Response) return personne;
 
   const corps = (await request.json().catch(() => null)) as { image?: unknown; largeur?: unknown; hauteur?: unknown } | null;
   const image = corps?.image;
@@ -42,6 +42,7 @@ export async function onRequestPost({ request, env }: Contexte): Promise<Respons
         },
       ],
     });
+    await noterTokens(personne, "couverture", reponse);
     const texte = reponse.stop_reason === "end_turn" ? reponse.content.find((b) => b.type === "text")?.text : undefined;
     let brut: unknown = null;
     try {

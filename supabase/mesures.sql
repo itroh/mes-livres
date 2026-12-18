@@ -13,3 +13,17 @@ from public.livres
 where duree_fiche_ms is not null -- les livres saisis à la main n'ont pas de temps
 group by 1, 2
 order by 1 desc, 2;
+
+-- DEC-28 : les tokens de l'IA, par jour, par personne et par appel. Pour le coût, multipliez par le tarif du modèle
+-- (page Pricing d'Anthropic, en $ par million de tokens) : il change, il n'est pas écrit ici.
+select
+  to_char(date_trunc('day', t.le), 'YYYY-MM-DD') as jour,
+  u.email,
+  t.appel,
+  t.modele,
+  count(*) as appels,
+  sum(t.tokens_entree) as tokens_entree,
+  sum(t.tokens_sortie) as tokens_sortie
+from public.tokens_ia t join auth.users u on u.id = t.proprietaire
+group by 1, 2, 3, 4
+order by 1 desc, 2, 3;

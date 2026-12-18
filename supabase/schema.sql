@@ -68,3 +68,19 @@ create policy "ses couvertures : lecture" on storage.objects for select to authe
 
 create policy "ses couvertures : suppression" on storage.objects for delete to authenticated
   using (bucket_id = 'couvertures' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- DEC-28 : les tokens de chaque appel à l'IA, par personne, pour suivre le coût. À coller seul dans le SQL Editor si la base existe déjà.
+-- Écrite par les fonctions serveur seulement, avec la clé secrète : RLS active sans aucune règle, le navigateur n'y a pas accès.
+create table public.tokens_ia (
+  id bigint generated always as identity primary key,
+  proprietaire uuid not null references auth.users on delete cascade,
+  appel text not null check (appel in ('etagere', 'couverture')),
+  modele text not null,
+  tokens_entree int not null,
+  tokens_sortie int not null,
+  le timestamptz not null default now()
+);
+
+create index tokens_ia_proprietaire on public.tokens_ia (proprietaire, le desc);
+
+alter table public.tokens_ia enable row level security;
