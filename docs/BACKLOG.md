@@ -15,7 +15,7 @@ Dernière revue : 2026-12-18
 ## Later
 
 - **V2, l'ajout en masse :** photographier une étagère, et une IA reconnaît les livres. À dégrossir : voir [`EXPLORATION.md`](EXPLORATION.md).
-- Un service d'envoi d'e-mails dédié (Resend, offre gratuite) avant d'ouvrir l'appli à d'autres personnes : l'envoi par défaut de Supabase est limité à quelques messages par heure.
+- Un service d'envoi d'e-mails dédié (Resend, offre gratuite) avant d'ouvrir l'appli à d'autres personnes : l'envoi par défaut de Supabase est limité à quelques messages par heure, et ses e-mails restent en anglais : leur texte ne se modifie qu'avec un SMTP à soi (DEC-24).
 - La connexion avec Google.
 - Compléter un livre lu sur sa couverture (année, éditeur manquant) par une recherche dans les catalogues, en prenant garde à ne pas proposer une autre édition (DEC-12). La recherche existe déjà pour l'image (DEC-13, `couvertureParTexte`).
 - Noter l'état d'un livre : neuf, bon ou abîmé.
