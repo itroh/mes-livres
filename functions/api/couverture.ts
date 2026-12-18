@@ -54,7 +54,8 @@ export async function onRequestPost({ request, env }: Contexte): Promise<Respons
 
     // DEC-14 : la photo détourée passe avant le catalogue ; on ne cherche une image que si les coins sont inutilisables.
     const coins = lireCoins(brut);
-    if (fiche.titre && coins && coinsValides(coins, largeur, hauteur)) return Response.json({ trouve: true, fiche, sources, coins });
+    // Sans titre lisible, les coins servent quand même : la couverture se détoure, le titre se tape.
+    if (coins && coinsValides(coins, largeur, hauteur)) return Response.json({ trouve: !!fiche.titre, fiche, sources, coins });
 
     // DEC-13 : sinon, une image du catalogue cherchée avec ce qui a été lu, en 8 s au plus.
     const imageCatalogue = await Promise.race([couvertureParTexte(fiche), new Promise<undefined>((fin) => setTimeout(fin, 8000))]);

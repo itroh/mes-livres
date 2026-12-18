@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from "./lib/base.ts";
+  import { base, type Livre } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import { lieuEtPret, mesurer, messageDoublon, type SaisieLieuPret } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
@@ -10,7 +10,12 @@
   import { effacerCouverture, envoyerCouverture, lireCouverture as lire } from "./lib/couvertures.ts";
 
   // lieu : donné quand on scanne un livre illisible d'une photo d'étagère (DEC-27) ; l'écran ne propose alors qu'un livre.
-  let { fermer, lieu }: { fermer: (ajoute: boolean) => void; lieu?: string } = $props();
+  // livres : ceux de la bibliothèque, pour les doublons (RM-01) et les lieux et noms déjà saisis.
+  let { fermer, lieu, livres }: {
+    fermer: (ajoute: boolean) => void;
+    lieu?: string;
+    livres: Pick<Livre, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">[];
+  } = $props();
   // V2 (DEC-27) : « Une étagère » ouvre l'ajout par la photo d'une étagère.
   let etagere = $state(false);
 
@@ -33,7 +38,11 @@
   // DEC-14 : la couverture détourée, gardée en mémoire jusqu'à la confirmation (RM-04), et son aperçu.
   let photo = $state<Blob | null>(null);
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
-  $effect(() => () => apercu && URL.revokeObjectURL(apercu));
+  // L'effet lit apercu : chaque aperçu remplacé est libéré, pas seulement le dernier.
+  $effect(() => {
+    const url = apercu;
+    return () => url && URL.revokeObjectURL(url);
+  });
 
   // DEC-25 : les temps d'ajout, mesurés ici et enregistrés avec le livre. La capture part de l'ouverture de la caméra
   // (le scan à l'ouverture de l'écran, la couverture quand on choisit « Mon livre n'a pas d'ISBN »).
@@ -41,10 +50,6 @@
   let duree_capture_ms: number | null = null;
   let duree_fiche_ms: number | null = null;
   const depuis = (t: number) => Math.round(performance.now() - t);
-
-  // shortcut: on charge tous les livres pour chercher les doublons et proposer les lieux et les noms ; à revoir au-delà de quelques milliers de livres.
-  let livres = $state<{ titre: string; auteur: string | null; annee: number | null; lieu: string | null; pret_nom: string | null }[]>([]);
-  base.from("livres").select("titre, auteur, annee, lieu, pret_nom").then(({ data }) => (livres = data ?? []));
 
   const doublon = $derived(proposition && champs.titre ? messageDoublon(livres, champs.titre, champs.auteur, champs.annee) : null);
 
@@ -71,7 +76,12 @@
         : "La recherche n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
       return;
     }
-    proposition = await rep.json();
+    proposition = await rep.json().catch(() => null);
+    if (!proposition?.fiche) {
+      proposition = null;
+      erreur = "La recherche n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
+      return;
+    }
     duree_fiche_ms = depuis(debutFiche);
     const f = proposition!.fiche;
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
@@ -115,6 +125,11 @@
     // DEC-14 : la photo détourée part dans Supabase Storage seulement maintenant, et passe avant l'image du catalogue.
     // Sans photo envoyée, le livre garde l'image du catalogue s'il en a une.
     const envoyee = photo ? await envoyerCouverture(photo) : null;
+    if (photo && !envoyee) {
+      attente = "";
+      erreur = "La couverture n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.";
+      return;
+    }
     if (envoyee) {
       fiche.couverture = envoyee;
       sources.couverture = "photo";
@@ -157,7 +172,7 @@
 <span class="lecteur" role="status">{attente}</span>
 
 {#if etagere}
-  <Etagere {fermer} unLivre={() => (etagere = false)} />
+  <Etagere {fermer} {livres} unLivre={() => (etagere = false)} />
 {:else if !proposition && sansIsbn}
   <!-- La couverture lue par l'IA (DEC-12) : le viseur à cheval sur l'aplat (DEC-19). -->
   <div class="tete tete-cheval" style="--bande: 150px">

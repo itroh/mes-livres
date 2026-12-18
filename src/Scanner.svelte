@@ -27,6 +27,7 @@
     async function chercherCode() {
       if (fini) return;
       const codes = await detecteur.detect(ecran).catch(() => []);
+      if (fini) return; // l'écran a pu se fermer, ou un ISBN être tapé, pendant la lecture
       // Un EAN-13 qui n'est pas un ISBN (978 ou 979) est ignoré : on continue de chercher.
       const isbn = codes.map((c) => isbn13(c.rawValue)).find(Boolean);
       if (isbn) {

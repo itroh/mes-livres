@@ -12,7 +12,7 @@
     livre: Livre;
     livres: Livre[];
     fermer: (change: boolean) => void;
-    ouvrir: (autre: Livre) => void;
+    ouvrir: (autre: Livre, change: boolean) => void;
   } = $props();
 
   // Copie voulue : la bibliothèque recrée la fiche pour chaque livre ({#key}), et courant suit les modifications enregistrées.
@@ -33,7 +33,11 @@
   let retirer = $state(false);
   let reprendre = $state(false);
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
-  $effect(() => () => apercu && URL.revokeObjectURL(apercu));
+  // L'effet lit apercu : chaque aperçu remplacé est libéré, pas seulement le dernier.
+  $effect(() => {
+    const url = apercu;
+    return () => url && URL.revokeObjectURL(url);
+  });
   const imageModifiee = $derived(apercu || (retirer ? "" : courant.couverture ?? ""));
 
   // RM-01 : les autres exemplaires du même livre.
@@ -252,7 +256,7 @@
         {:else}
           Vous avez un autre exemplaire de ce livre.
         {/if}
-        <button type="button" class="btn-lien" onclick={() => ouvrir(autre)}>Voir cet exemplaire</button>
+        <button type="button" class="btn-lien" onclick={() => ouvrir(autre, change)}>Voir cet exemplaire</button>
       </p>
     {/if}
   </article>

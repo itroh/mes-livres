@@ -19,7 +19,9 @@ export async function lireCouverture(image: string, largeur: number, hauteur: nu
       ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
       : "La couverture n'a pas pu être lue. Réessayez, ou saisissez le livre sans photo.";
   }
-  const { coins, ...lu }: Omit<Lecture, "photo"> & { coins?: Coins } = await rep.json();
+  const corps: (Omit<Lecture, "photo"> & { coins?: Coins }) | null = await rep.json().catch(() => null);
+  if (!corps?.fiche) return "La couverture n'a pas pu être lue. Réessayez, ou saisissez le livre sans photo.";
+  const { coins, ...lu } = corps;
   const photo = coins ? await detourer(image, coins).catch(() => null) : null;
   return { ...lu, photo };
 }

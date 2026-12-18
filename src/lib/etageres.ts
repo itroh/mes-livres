@@ -41,7 +41,8 @@ export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<Li
       ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
       : "La photo n'a pas pu être lue. Vérifiez votre connexion, puis réessayez.";
   }
-  const { livres }: { livres: LivreLu[] } = await rep.json();
+  const livres: LivreLu[] | undefined = (await rep.json().catch(() => null))?.livres;
+  if (!Array.isArray(livres)) return "La photo n'a pas pu être lue. Vérifiez votre connexion, puis réessayez.";
   return livres.map((l) => ({ ...l, cadre: redresserCadre(l.cadre, photo.hauteur) }));
 }
 
@@ -53,7 +54,7 @@ export async function verifierLivres(livres: { titre: string; auteur: string }[]
   const reponses = await Promise.all(
     lots.map(async (lot) => {
       const rep = await fetch("/api/verifier", { method: "POST", headers, body: JSON.stringify({ livres: lot }) }).catch(() => null);
-      const verdicts: Verdict[] | undefined = rep?.ok ? (await rep.json()).verdicts : undefined;
+      const verdicts: Verdict[] | undefined = rep?.ok ? (await rep.json().catch(() => null))?.verdicts : undefined;
       return verdicts ?? lot.map((): Verdict => ({ etat: "panne" }));
     }),
   );

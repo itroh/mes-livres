@@ -10,15 +10,21 @@
   let { email }: { email: string } = $props();
 
   // La RLS ne renvoie que les livres de la personne connectée (RM-06).
-  const charger = () =>
-    base
-      .from("livres")
-      .select("id, isbn, titre, auteur, editeur, annee, couverture, ajoute_le, sources, champs_corriges, lieu, pret_sens, pret_nom")
-      .order("ajoute_le", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) throw error;
-        return data as Livre[];
-      });
+  // Supabase rend 1 000 lignes au plus par requête : on lit par pages, triées aussi par id pour qu'aucune ligne ne saute.
+  async function charger() {
+    const livres: Livre[] = [];
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await base
+        .from("livres")
+        .select("id, isbn, titre, auteur, editeur, annee, couverture, ajoute_le, sources, champs_corriges, lieu, pret_sens, pret_nom")
+        .order("ajoute_le", { ascending: false })
+        .order("id")
+        .range(de, de + 999);
+      if (error) throw error;
+      livres.push(...(data as Livre[]));
+      if (data.length < 1000) return livres;
+    }
+  }
 
   let chargement = $state(charger());
   // Une couverture qui ne se charge pas (lien mort, source en panne) est traitée comme absente.
@@ -85,11 +91,14 @@
 {/snippet}
 
 {#if ajout}
-  <Ajout fermer={fermerAjout} />
+  {#await chargement then livres}<Ajout fermer={fermerAjout} {livres} />{/await}
 {:else if ouvert}
   {#await chargement then livres}
     {#key ouvert.id}
-      <FicheLivre livre={ouvert} {livres} fermer={fermerFiche} ouvrir={(autre) => (ouvert = autre)} />
+      <FicheLivre livre={ouvert} {livres} fermer={fermerFiche} ouvrir={(autre, change) => {
+        if (change) chargement = charger();
+        ouvert = autre;
+      }} />
     {/key}
   {/await}
 {:else}

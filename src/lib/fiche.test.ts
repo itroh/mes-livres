@@ -43,6 +43,11 @@ test("choisirNotice (DEC-08) : la notice la plus ancienne ; à égalité la prem
   assert.equal(choisirNotice("<srw:numberOfRecords>0</srw:numberOfRecords>"), null);
 });
 
+test("lireUnimarc : une date incertaine (« 19uu ») cède la place à l'année de l'éditeur", () => {
+  const n = lireUnimarc(record(df("100", sf("a", "20010329d19uu    m  y0frey50      ba")), df("210", sf("d", "1954"))));
+  assert.equal(n.annee, "1954");
+});
+
 test("cascade : chaque champ de la première source qui le donne, avec sa source ; complet seulement sans erreur", () => {
   const f = cascade([
     ["bnf", { notice: { titre: "Le Parfum", auteur: "Patrick Süskind", editeur: "Fayard", annee: "1986", couverture: "" } }],

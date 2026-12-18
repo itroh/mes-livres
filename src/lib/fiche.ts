@@ -66,7 +66,8 @@ export function lireUnimarc(xml: string): Notice {
     titre: val(titreZ, "a") + (sousTitre ? ` : ${sousTitre}` : ""),
     auteur: [...new Set(auteurs)].join(", "),
     editeur: [...new Set(editeurs)].join(", "),
-    annee: val(zone("100"), "a").slice(9, 13).trim() || annee(val(zone("214") ?? zone("210"), "d")),
+    // Une date incertaine (« 19uu », « 195 ») n'est pas une année : on prend alors celle de l'éditeur.
+    annee: /^\d{4}$/.exec(val(zone("100"), "a").slice(9, 13))?.[0] || annee(val(zone("214") ?? zone("210"), "d")),
   };
 }
 

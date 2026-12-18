@@ -1,15 +1,16 @@
 <script lang="ts">
   // V2 (DEC-27) : ajouter les livres d'une étagère par une photo. On prend la photo, l'IA lit les tranches, le catalogue de la BnF
   // confirme chaque livre ; on valide la liste (RM-04), puis on scanne les livres illisibles un par un.
-  import { base } from "./lib/base.ts";
+  import { base, type Livre as LivreRange } from "./lib/base.ts";
   import { illisible, ordonner, type Cadre, type LivreLu, type Verdict } from "./lib/etagere.ts";
   import { lireEtagere, preparerPhoto, verifierLivres, type Photo } from "./lib/etageres.ts";
   import { dejaSaisis, memeLivre, mesurer } from "./lib/ajout.ts";
   import Alerte from "./Alerte.svelte";
   import Ajout from "./Ajout.svelte";
 
-  let { fermer, unLivre }: { fermer: (ajoute: boolean) => void; unLivre: () => void } = $props();
+  let { fermer, unLivre, livres }: { fermer: (ajoute: boolean) => void; unLivre: () => void; livres: LivreConnu[] } = $props();
 
+  type LivreConnu = Pick<LivreRange, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">;
   type Etat = Verdict["etat"] | "illisible" | "doublon";
   type Livre = LivreLu & { n: number; etat: Etat; auteurCatalogue?: string; coche: boolean };
 
@@ -26,10 +27,12 @@
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
   $effect(() => () => photo && URL.revokeObjectURL(photo.url));
+  // Fermer l'écran pendant la lecture l'arrête : l'appel à l'IA ne continue pas pour rien.
+  $effect(() => () => lecture?.abort());
 
-  // shortcut: comme à l'ajout d'un livre, on charge tous les livres pour les doublons et les lieux ; à revoir au-delà de quelques milliers.
-  let connus = $state<{ titre: string; auteur: string | null; lieu: string | null }[]>([]);
-  base.from("livres").select("titre, auteur, lieu").then(({ data }) => (connus = data ?? []));
+  // Les livres de la bibliothèque, pour les doublons et les lieux ; ceux ajoutés par la photo s'y joignent, pour les livres scannés ensuite.
+  // svelte-ignore state_referenced_locally : la liste de départ, complétée ici
+  let connus = $state<LivreConnu[]>([...livres]);
   const lieux = $derived(dejaSaisis(connus.map((l) => l.lieu)));
   let lieu = $state("");
   let modifierLieu = $state(false);
@@ -86,11 +89,13 @@
   async function lire(image: ImageBitmap) {
     erreur = "";
     photo = await preparerPhoto(image);
+    image.close();
     etape = "lecture";
     attente = "Lecture de l'étagère…";
-    lecture = new AbortController();
-    const lus = await lireEtagere(photo, lecture.signal);
-    if (lecture.signal.aborted) return;
+    // Chaque lecture garde son propre signal : une lecture annulée puis remplacée ne peut pas écrire sa liste sur la photo suivante.
+    const { signal } = (lecture = new AbortController());
+    const lus = await lireEtagere(photo, signal);
+    if (signal.aborted) return;
     if (typeof lus === "string" || !lus.length) {
       erreur = typeof lus === "string" ? lus : "Aucun livre n'a été trouvé sur la photo. Prenez l'étagère de face, entière dans le cadre.";
       return reprendre();
@@ -99,7 +104,7 @@
     const tries = ordonner(lus);
     const lisibles = tries.filter((l) => !illisible(l.titre));
     const verdicts = await verifierLivres(lisibles);
-    if (lecture.signal.aborted) return;
+    if (signal.aborted) return;
     liste = tries.map((l, i) => {
       const v = illisible(l.titre) ? undefined : verdicts[lisibles.indexOf(l)];
       // RM-01 : un livre déjà dans la bibliothèque est signalé, et laissé de côté sauf si on le coche.
@@ -154,6 +159,7 @@
     attente = "";
     if (error) return (erreur = "Les livres n'ont pas pu être ajoutés. Vérifiez votre connexion, puis réessayez.");
     ajoutes = lignes.length;
+    connus = [...connus, ...lignes.map(({ titre, auteur, lieu }) => ({ titre, auteur, lieu, annee: null, pret_nom: null }))];
     if (illisibles.length) etape = "fini";
     else fermer(true);
   }
@@ -194,7 +200,7 @@
 
 {#if scan}
   <!-- Un livre illisible, scanné comme un livre seul, avec le lieu de l'étagère. -->
-  <Ajout lieu={lieu} fermer={(ok) => { if (ok && scan) scannes = [...scannes, scan.n]; scan = null; }} />
+  <Ajout lieu={lieu} livres={connus} fermer={(ok) => { if (ok && scan) scannes = [...scannes, scan.n]; scan = null; }} />
 {:else if etape === "prise" || etape === "lecture"}
   <div class="tete tete-cheval" style="--bande: 150px">
     {@render barre("Ajouter des livres")}
