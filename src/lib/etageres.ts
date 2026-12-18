@@ -37,6 +37,7 @@ export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<Li
   }).catch(() => null);
   if (signal.aborted) return "";
   if (!rep?.ok) {
+    if (rep?.status === 429) return "Vous avez atteint la limite de lectures par l'IA pour aujourd'hui. Réessayez demain.";
     return rep?.status === 401
       ? "Votre session a expiré. Reconnectez-vous, puis réessayez."
       : "La photo n'a pas pu être lue. Vérifiez votre connexion, puis réessayez.";

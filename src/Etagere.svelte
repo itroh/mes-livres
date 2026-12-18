@@ -24,6 +24,8 @@
   let scan = $state<Livre | null>(null);
   let scannes = $state<number[]>([]);
   let lecture: AbortController | undefined;
+  // DEC-30 : reprendre la photo efface la lecture de l'IA ; on le demande d'abord.
+  let confirmerReprise = $state<HTMLDialogElement>();
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
   $effect(() => () => photo && URL.revokeObjectURL(photo.url));
@@ -180,7 +182,7 @@
 {#snippet barre(nom: string, retour = false)}
   <div class="barre">
     <h2 class="titre-ecran" bind:this={titre} tabindex="-1">{nom}</h2>
-    <button type="button" class="picto" aria-label={retour ? "Reprendre la photo" : "Fermer"} onclick={() => (retour ? reprendre() : fermer(ajoutes > 0))} disabled={!!attente && etape !== "lecture"}>
+    <button type="button" class="picto" aria-label={retour ? "Reprendre la photo" : "Fermer"} onclick={() => (retour ? confirmerReprise?.showModal() : fermer(ajoutes > 0))} disabled={!!attente && etape !== "lecture"}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
   </div>
@@ -197,6 +199,14 @@
 {/snippet}
 
 <span class="lecteur" role="status">{attente}</span>
+
+<dialog class="feuille" bind:this={confirmerReprise} aria-labelledby="reprise-titre" aria-describedby="reprise-texte">
+  <p id="reprise-titre" class="question">Reprendre la photo ?</p>
+  <p id="reprise-texte">La liste des livres lus sur cette photo sera effacée.</p>
+  <button type="button" class="btn-principal" onclick={() => (confirmerReprise?.close(), reprendre())}>Reprendre la photo</button>
+  <!-- svelte-ignore a11y_autofocus : le choix qui ne change rien reçoit le focus -->
+  <button type="button" class="btn-lien" onclick={() => confirmerReprise?.close()} autofocus>Annuler</button>
+</dialog>
 
 {#if scan}
   <!-- Un livre illisible, scanné comme un livre seul, avec le lieu de l'étagère. -->
@@ -289,7 +299,7 @@
     <ul class="lignes">{#each doutes as l (l.n)}{@render ligne(l)}{/each}</ul>
   {/if}
   {#if prets.length}
-    <h3 class="section">Prêts à ajouter · {prets.length}</h3>
+    <h3 class="section">Reconnus · {prets.length}</h3>
     <ul class="lignes">{#each prets as l (l.n)}{@render ligne(l)}{/each}</ul>
   {/if}
   {#if illisibles.length}

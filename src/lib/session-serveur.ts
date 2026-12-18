@@ -35,3 +35,18 @@ export async function noterTokens(
     tokens_sortie: reponse.usage.output_tokens,
   });
 }
+
+/** Les appels à l'IA permis à une personne sur 24 heures glissantes (DEC-30) : au-delà, la facture n'est plus celle d'un usage normal. */
+export const PLAFONDS = { etagere: 20, couverture: 100 } as const;
+
+/** La réponse 429 à renvoyer si la personne a atteint son plafond d'appels à l'IA, sinon null (comptés dans tokens_ia, DEC-28). */
+export async function plafondAtteint({ base, id }: { base: SupabaseClient; id: string }, appel: keyof typeof PLAFONDS): Promise<Response | null> {
+  const { count, error } = await base
+    .from("tokens_ia")
+    .select("id", { count: "exact", head: true })
+    .eq("proprietaire", id)
+    .eq("appel", appel)
+    .gte("le", new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+  // Le compte illisible ne bloque pas la personne : le plafond de dépense d'Anthropic reste le dernier garde-fou.
+  return !error && (count ?? 0) >= PLAFONDS[appel] ? Response.json({ erreur: "plafond" }, { status: 429 }) : null;
+}
