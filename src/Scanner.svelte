@@ -2,8 +2,12 @@
   import { BarcodeDetector, prepareZXingModule } from "barcode-detector/ponyfill";
   import lecteurWasm from "zxing-wasm/reader/zxing_reader.wasm?url";
 
-  // Le module de lecture vient de notre site, pas de jsDelivr (DEC-10).
-  prepareZXingModule({ overrides: { locateFile: (path, prefix) => (path.endsWith(".wasm") ? lecteurWasm : prefix + path) } });
+  // Le module de lecture vient de notre site, pas de jsDelivr (DEC-10). Il se télécharge dès maintenant, pendant que la caméra démarre,
+  // et non au premier essai de lecture.
+  prepareZXingModule({
+    overrides: { locateFile: (path, prefix) => (path.endsWith(".wasm") ? lecteurWasm : prefix + path) },
+    fireImmediately: true,
+  });
 </script>
 
 <script lang="ts">

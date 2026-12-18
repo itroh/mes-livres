@@ -149,7 +149,7 @@ export async function verifierLivre(livre: { titre: string; auteur?: string }, f
   for (const q of requetesCatalogue(livre)) {
     const xml = await f(sru(q), { headers: { "User-Agent": "mes-livres" }, signal: AbortSignal.timeout(8000) })
       .then((r) => (r.ok ? r.text() : null)).catch(() => null);
-    if (xml === null) { panne = true; continue; }
+    if (xml === null) { panne = true; break; } // le catalogue ne répond pas : inutile d'attendre 8 s de plus par requête
     for (const n of xml.split("<srw:record>").slice(1).map(lireUnimarc)) {
       const titre = n.titre ?? "";
       if (ressemblance(livre.titre, titre) < 0.5 && ressemblance(sansTome(livre.titre), titre) < 0.5) continue;

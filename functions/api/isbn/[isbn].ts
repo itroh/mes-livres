@@ -1,6 +1,7 @@
 // GET /api/isbn/<isbn> : la fiche d'un livre (RM-09), pour une personne connectée.
 // Lit d'abord le cache fiches_isbn ; sinon interroge les sources et garde la fiche si toutes ont répondu.
 // Variables de Cloudflare Pages : SUPABASE_URL, et le secret SUPABASE_SECRET_KEY (jamais dans le navigateur).
+import { createClient } from "@supabase/supabase-js";
 import { verifierSession, type EnvSupabase } from "../../../src/lib/session-serveur.ts";
 import { isbn13, chercherFiche, type Fiche } from "../../../src/lib/fiche.ts";
 
@@ -21,12 +22,14 @@ export async function onRequestGet({ request, params, env, waitUntil }: Contexte
   const repondre = (corps: object) => Response.json(corps, { headers: { "Server-Timing": temps.join(", ") } });
 
   // Seule une personne connectée peut lancer une recherche, et remplir le cache.
-  const base = await verifierSession(request, env);
+  // Le cache est lu pendant que la session est vérifiée (un aller-retour de gagné) ; il n'est rendu qu'à une personne connectée.
+  const service = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const [base, { data: cache }] = await Promise.all([
+    verifierSession(request, env),
+    service.from("fiches_isbn").select("fiche").eq("isbn", isbn).maybeSingle<{ fiche: EnCache }>(),
+  ]);
   if (base instanceof Response) return base;
-  noter("session");
-
-  const { data: cache } = await base.from("fiches_isbn").select("fiche").eq("isbn", isbn).maybeSingle<{ fiche: EnCache }>();
-  noter("cache");
+  noter("session-cache");
   if (cache) return repondre({ isbn, trouve: true, ...cache.fiche });
 
   const { trouve, fiche, sources, complet, durees } = await chercherFiche(isbn);

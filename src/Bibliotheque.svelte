@@ -73,14 +73,36 @@
     filtres = { ...SANS_FILTRE };
   }
 
+  // La liste rechargée ne remplace l'ancienne qu'une fois prête : pas de lignes fantômes, pas de saut.
+  function recharger() {
+    const p = charger();
+    p.then(() => (chargement = p), () => (chargement = p));
+  }
+
+  // Au retour à la liste : la même position, et le focus sur le livre qu'on avait ouvert.
+  let position = 0;
+  let quitte = "";
+  function quitterListe(id = "") {
+    position = scrollY;
+    quitte = id;
+  }
+  function revenir() {
+    requestAnimationFrame(() => {
+      scrollTo(0, position);
+      document.querySelector<HTMLElement>(`[data-id="${quitte}"]`)?.focus({ preventScroll: true });
+    });
+  }
+
   function fermerFiche(change: boolean) {
     ouvert = null;
-    if (change) chargement = charger();
+    if (change) recharger();
+    revenir();
   }
 
   function fermerAjout(ajoute: boolean) {
     ajout = false;
-    if (ajoute) chargement = charger();
+    if (ajoute) recharger();
+    revenir();
   }
 </script>
 
@@ -96,7 +118,7 @@
   {#await chargement then livres}
     {#key ouvert.id}
       <FicheLivre livre={ouvert} {livres} fermer={fermerFiche} ouvrir={(autre, change) => {
-        if (change) chargement = charger();
+        if (change) recharger();
         ouvert = autre;
       }} />
     {/key}
@@ -175,7 +197,7 @@
       <section class="vide">
         <p class="vide-titre">Votre bibliothèque est vide.</p>
         <p>Scannez le code-barres d'un livre : son titre et son auteur s'affichent seuls.</p>
-        <button type="button" class="btn-principal" onclick={() => (ajout = true)}>
+        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (ajout = true))}>
           {@render iconeScan()}Scanner mon premier livre
         </button>
       </section>
@@ -197,7 +219,7 @@
       <ul class="livres">
         {#each visibles as livre (livre.id)}
           <li>
-            <button type="button" class="ligne" onclick={() => (ouvert = livre)}>
+            <button type="button" class="ligne" data-id={livre.id} onclick={() => (quitterListe(livre.id), (ouvert = livre))}>
             {#if livre.couverture && !sansImage.has(livre.id)}
               <img
                 class="couverture"
@@ -237,7 +259,7 @@
         {/each}
       </ul>
       <div class="action">
-        <button type="button" class="btn-principal" onclick={() => (ajout = true)}>
+        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (ajout = true))}>
           {@render iconeScan()}Ajouter un livre
         </button>
       </div>
