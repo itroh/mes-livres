@@ -19,6 +19,10 @@ create table public.livres (
   lieu text, -- où le livre est rangé, texte libre (RM-11)
   pret_sens text check (pret_sens in ('a', 'par')), -- prêté à quelqu'un, ou prêté par quelqu'un (RM-03)
   pret_nom text,
+  -- DEC-25 : mesurés sur le téléphone à l'ajout. Capture : de l'ouverture de la caméra au code lu, à l'ISBN tapé
+  -- ou à la photo de la couverture prise. Fiche : de là à la fiche affichée (recherche ISBN, ou lecture de la couverture).
+  duree_capture_ms int,
+  duree_fiche_ms int,
   check ((pret_sens is null) = (pret_nom is null)) -- un prêt a toujours un nom, et un nom toujours un prêt
 );
 
@@ -46,6 +50,9 @@ alter table public.fiches_isbn enable row level security;
 --   add column pret_sens text check (pret_sens in ('a', 'par')),
 --   add column pret_nom text,
 --   add check ((pret_sens is null) = (pret_nom is null));
+
+-- DEC-25 : les temps d'ajout. À coller seul dans le SQL Editor si la base existe déjà.
+-- alter table public.livres add column duree_capture_ms int, add column duree_fiche_ms int;
 
 -- DEC-14 : les couvertures détourées. À coller seul dans le SQL Editor si la base existe déjà.
 -- Espace public en lecture : la liste affiche les images par leur adresse, impossible à deviner (<propriétaire>/<uuid>.jpg).

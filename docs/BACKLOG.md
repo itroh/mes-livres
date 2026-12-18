@@ -10,10 +10,11 @@ Dernière revue : 2026-12-18
 
 ## Next
 
-1. **La mesure des sources (H3) :** une requête Supabase qui calcule les KPI de la V1. Fait quand : les taux s'affichent pour chaque source et chaque champ.
+- (vide : à remplir avec Hortense)
 
 ## Later
 
+- **Comparer les sources (H3, DEC-25) :** quand la bibliothèque compte une centaine de livres, lancer `scripts/test-isbn.mjs` sur ses ISBN et remplir la colonne « juste ? ». Lire aussi les temps d'ajout avec `supabase/mesures.sql`.
 - **V2, l'ajout en masse :** photographier une étagère, et une IA reconnaît les livres. À dégrossir : voir [`EXPLORATION.md`](EXPLORATION.md).
 - Un service d'envoi d'e-mails dédié (Resend, offre gratuite) avant d'ouvrir l'appli à d'autres personnes : l'envoi par défaut de Supabase est limité à quelques messages par heure, et ses e-mails restent en anglais : leur texte ne se modifie qu'avec un SMTP à soi (DEC-24).
 - La connexion avec Google.

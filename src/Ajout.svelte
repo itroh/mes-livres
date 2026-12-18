@@ -30,6 +30,13 @@
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
   $effect(() => () => apercu && URL.revokeObjectURL(apercu));
 
+  // DEC-25 : les temps d'ajout, mesurés ici et enregistrés avec le livre. La capture part de l'ouverture de la caméra
+  // (le scan à l'ouverture de l'écran, la couverture quand on choisit « Mon livre n'a pas d'ISBN »).
+  let debutCapture = performance.now();
+  let duree_capture_ms: number | null = null;
+  let duree_fiche_ms: number | null = null;
+  const depuis = (t: number) => Math.round(performance.now() - t);
+
   // shortcut: on charge tous les livres pour chercher les doublons et proposer les lieux et les noms ; à revoir au-delà de quelques milliers de livres.
   let livres = $state<{ titre: string; auteur: string | null; annee: number | null; lieu: string | null; pret_nom: string | null }[]>([]);
   base.from("livres").select("titre, auteur, annee, lieu, pret_nom").then(({ data }) => (livres = data ?? []));
@@ -47,6 +54,8 @@
   async function chercher(isbn: string) {
     erreur = erreurIsbn = "";
     saisieIsbn = isbn;
+    duree_capture_ms = depuis(debutCapture);
+    const debutFiche = performance.now();
     attente = "Recherche du livre…";
     const { data } = await base.auth.getSession();
     const rep = await fetch(`/api/isbn/${isbn}`, { headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } }).catch(() => null);
@@ -58,6 +67,7 @@
       return;
     }
     proposition = await rep.json();
+    duree_fiche_ms = depuis(debutFiche);
     const f = proposition!.fiche;
     champs = { titre: f.titre ?? "", auteur: f.auteur ?? "", editeur: f.editeur ?? "", annee: f.annee ?? "" };
   }
@@ -66,6 +76,8 @@
   // DEC-14 : avec ses coins, le téléphone la détoure ; la photo d'origine n'est gardée nulle part.
   async function lireCouverture(image: string, largeur: number, hauteur: number) {
     erreur = "";
+    duree_capture_ms = depuis(debutCapture);
+    const debutFiche = performance.now();
     attente = "Lecture de la couverture…";
     const lecture = await lire(image, largeur, hauteur);
     attente = "";
@@ -73,6 +85,7 @@
       erreur = lecture;
       return;
     }
+    duree_fiche_ms = depuis(debutFiche);
     const { photo: detouree, ...lu } = lecture;
     photo = detouree;
     proposition = { ...lu, isbn: "", lue: true };
@@ -83,6 +96,7 @@
   function saisirSansIsbn() {
     erreur = "";
     proposition = { isbn: "", trouve: false, fiche: {}, sources: {} };
+    duree_capture_ms = duree_fiche_ms = null; // tout est tapé : rien à mesurer
     champs = { titre: "", auteur: "", editeur: "", annee: "" };
   }
 
@@ -109,6 +123,8 @@
       couverture: fiche.couverture || null,
       ...mesurer(fiche, sources, champs),
       ...lieuEtPret(lieuPret),
+      duree_capture_ms,
+      duree_fiche_ms,
     });
     attente = "";
     if (error) {
@@ -171,7 +187,7 @@
     {#if erreur}<Alerte message={erreur} />{/if}
     <button type="submit" class="btn-secondaire" disabled={!!attente}>Chercher le livre</button>
   </form>
-  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = erreurIsbn = ""))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
+  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = erreurIsbn = ""), (debutCapture = performance.now()))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
   <!-- Le livre trouvé, à confirmer (RM-04) : la tête de la fiche en édition. -->
   <form onsubmit={ajouter}>

@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-25 · 2026-12-18 · Les temps d'ajout enregistrés avec le livre ; la comparaison des sources attendra
+
+- **Décision :** chaque livre ajouté garde deux temps, mesurés sur le téléphone : `duree_capture_ms`, de l'ouverture de la caméra jusqu'au code-barres lu, à l'ISBN tapé ou à la photo de la couverture prise ; `duree_fiche_ms`, de là jusqu'à la fiche affichée (la recherche par ISBN, réseau compris, ou la lecture de la couverture par l'IA). Un livre saisi entièrement à la main n'a pas de temps. `supabase/mesures.sql` donne, par mois et par façon d'ajouter, la médiane et le 90e centile. La mesure des sources (H3) n'est pas construite maintenant : quand la bibliothèque sera représentative, `scripts/test-isbn.mjs` comparera les trois sources sur ses ISBN. On ne garde pas la source d'origine d'un champ corrigé.
+- **Pourquoi :** Hortense veut suivre la vitesse ressentie, pas seulement celle du serveur : l'en-tête `Server-Timing` (DEC-16) ne compte ni le scan ni le réseau du téléphone, et rien n'en reste. Pour juger les sources, l'usage ne suffit pas : la cascade n'interroge Inventaire et Open Library que là où la BnF échoue ; le script les interroge toutes sur chaque livre. Et avec une dizaine de livres, aucun taux ne veut rien dire.
+- **Conséquences :** `supabase/schema.sql` (deux colonnes, à ajouter dans Supabase), `supabase/mesures.sql`, `src/Ajout.svelte`, `PRODUCT.md` (KPI), `BACKLOG.md` (la mesure des sources passe dans Later), `AGENTS.md`. Limite : un scan abandonné n'est pas mesuré.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-24 · 2026-12-18 · Le mot de passe oublié : un lien par e-mail, puis un nouveau mot de passe
 
 - **Décision :** l'écran de connexion propose « Mot de passe oublié ? » sous le mot de passe. On y donne son e-mail et on touche « Recevoir le lien » ; la réponse est la même qu'un compte existe ou non (« Si un compte existe pour …, un e-mail vient de partir. »). Le lien ramène dans l'appli, sur « Nouveau mot de passe » (8 caractères au moins) ; « Enregistrer le mot de passe » ouvre la bibliothèque. Un lien expiré ou déjà utilisé ouvre « Mot de passe oublié » avec « Ce lien n'est plus valable. Demandez-en un nouveau. ». Le client Supabase garde le flux par défaut (jeton dans l'adresse, et non PKCE), pour que le lien marche dans un autre navigateur que celui qui l'a demandé.
