@@ -6,7 +6,7 @@ Dernière revue : 2026-12-18
 
 ## Now
 
-- **V2, la recette de l'ajout par étagère (DEC-27) :** l'essayer sur le téléphone avec quelques étagères, une fois publié ; surveiller le temps de lecture et les livres « à vérifier » à tort.
+- (à choisir dans Next, avec Hortense)
 
 ## Next
 

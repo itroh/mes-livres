@@ -52,7 +52,7 @@ Réponds uniquement par :
 2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).
 ```
 
-**Tranché par DEC-27 :** Claude Sonnet 5.5 (environ 0,03 $ par photo), la photo tournée d'un quart de tour, la vérification au catalogue de la BnF, l'écran de validation, et RM-05 (la photo n'est gardée nulle part). **Reste à trancher :** l'échéance des KPI, et un test sur des étagères plus difficiles (reflets, poches serrés, photo de biais).
+**Tranché par DEC-27 :** Claude Sonnet 5.5 (environ 0,03 $ par photo), la photo tournée d'un quart de tour, la vérification au catalogue de la BnF, l'écran de validation, et RM-05 (la photo n'est gardée nulle part). Essayé sur le téléphone d'Hortense après la publication : la lecture marche bien. **Reste à trancher :** l'échéance des KPI, et un test sur des étagères plus difficiles (reflets, poches serrés, photo de biais).
 
 ## Les outils de test
 
