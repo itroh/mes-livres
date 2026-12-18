@@ -55,7 +55,7 @@
 
   async function lire(image: string, largeur: number, hauteur: number) {
     erreur = "";
-    attente = "Lecture de la couverture…";
+    attente = "Préparation de la photo…";
     const lecture = await lireCouverture(image, largeur, hauteur);
     attente = "";
     if (typeof lecture === "string") erreur = lecture;
@@ -165,7 +165,7 @@
       </div>
       {#if reprendre}
         <div class="camera">
-          <Couverture lire={lire} occupe={!!attente} />
+          <Couverture lire={lire} occupe={!!attente} photo />
           <button type="button" class="btn-lien" onclick={() => (reprendre = false)} disabled={!!attente}>Ne pas reprendre la photo</button>
         </div>
       {:else}

@@ -2,7 +2,10 @@
   import Alerte from "./Alerte.svelte";
   // DEC-12 : la couverture se cadre dans la vue caméra, et l'image du moment part à la lecture quand on touche le bouton.
   // image : le JPEG en base64 ; largeur et hauteur servent à situer les coins de la couverture (DEC-14).
-  let { lire, occupe }: { lire: (image: string, largeur: number, hauteur: number) => void; occupe: boolean } = $props();
+  // photo : on change seulement l'image (fiche du livre), on ne lit pas le livre sur la couverture.
+  let { lire, occupe, photo = false }: { lire: (image: string, largeur: number, hauteur: number) => void; occupe: boolean; photo?: boolean } = $props();
+  const action = $derived(photo ? "Prendre la photo" : "Lire la couverture");
+  const attente = $derived(photo ? "Préparation de la photo…" : "Lecture de la couverture…");
 
   let video = $state<HTMLVideoElement>();
   let prete = $state(false);
@@ -65,14 +68,14 @@
     <!-- Sans caméra en direct, l'appareil photo du téléphone prend le relais. -->
     <input id="photo-couverture" class="lecteur" type="file" accept="image/*" capture="environment" onchange={lireFichier} disabled={occupe} />
     <label for="photo-couverture" class="btn-principal">
-      {#if occupe}<span class="roue" aria-hidden="true"></span>Lecture de la couverture…{:else}Photographier la couverture{/if}
+      {#if occupe}<span class="roue" aria-hidden="true"></span>{attente}{:else}Photographier la couverture{/if}
     </label>
   {:else}
     <!-- svelte-ignore a11y_media_has_caption : image de la caméra en direct, sans son ni paroles -->
     <video class="viseur" bind:this={video} playsinline muted aria-label="Image de la caméra"></video>
-    <p class="consigne">Cadrez la couverture en entier, puis touchez « Lire la couverture ».</p>
+    <p class="consigne">Cadrez la couverture en entier, puis touchez « {action} ».</p>
     <button type="button" class="btn-principal" onclick={lireImage} disabled={!prete || occupe}>
-      {#if occupe}<span class="roue" aria-hidden="true"></span>Lecture de la couverture…{:else}Lire la couverture{/if}
+      {#if occupe}<span class="roue" aria-hidden="true"></span>{attente}{:else}{action}{/if}
     </button>
   {/if}
 </div>
