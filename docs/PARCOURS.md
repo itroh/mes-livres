@@ -77,8 +77,8 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ⑥ La fiche d'un livre
 
 - **But :** corriger un livre, noter où il est et à qui il est prêté, ou le retirer.
-- **On renvoie :** la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01), avec « Voir cet exemplaire » (DEC-17). Le lieu et le prêt s'y ajouteront (US-11, US-05).
-- **On demande :** le crayon, « Modifier le livre » (DEC-18) : la couverture (« Reprendre la photo », détourée comme à l'ajout, ou « Retirer la couverture »), le titre, l'auteur, l'éditeur, l'année, puis « Enregistrer » ; plus tard le lieu (RM-11) et le prêt (RM-03). Ou la corbeille : une feuille demande « Supprimer « titre » de votre bibliothèque ? », avec « Supprimer définitivement » ou « Annuler », qui ne change rien (RM-12).
+- **On renvoie :** la couverture, le titre, l'auteur, l'éditeur, l'« Année de l'édition », puis en retrait l'ISBN et la date d'ajout ; un autre exemplaire du même livre (RM-01), avec « Voir cet exemplaire » (DEC-17). Avant l'ISBN, le « Lieu » (« Non renseigné » s'il est vide) et le « Prêt » (sa pastille, ou « Non prêté ») (DEC-22).
+- **On demande :** le crayon, « Modifier le livre » (DEC-18) : la couverture (« Reprendre la photo », détourée comme à l'ajout, ou « Retirer la couverture »), le titre, l'auteur, l'éditeur, l'année, le lieu (RM-11), le prêt (RM-03), puis « Enregistrer ». Le prêt : « Non prêté », « Prêté à » ou « Prêté par », puis « À qui ? » ou « Par qui ? » ; les lieux et les noms déjà saisis sont proposés (DEC-22). Les mêmes champs suivent la fiche trouvée, à l'ajout. Ou la corbeille : une feuille demande « Supprimer « titre » de votre bibliothèque ? », avec « Supprimer définitivement » ou « Annuler », qui ne change rien (RM-12).
 - **Mots bannis :** à définir.
 - **Sortie :** l'enregistrement revient à la fiche, à jour ; la suppression et « Ma bibliothèque » reviennent à ②.
 - **User stories :** US-08, US-09, US-11, US-05.
@@ -111,6 +111,6 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 | livre | ouvrage |
 | bibliothèque, collection | à définir |
 | scanner (le code-barres) | à définir |
-| lieu | à définir |
+| lieu (« Une pièce, une étagère. ») | à définir |
 | photographier (l'étagère, V2) | à définir |
-| prêté à, prêté par | en retard |
+| prêté à, prêté par, non prêté | en retard |

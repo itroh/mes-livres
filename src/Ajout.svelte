@@ -1,10 +1,11 @@
 <script lang="ts">
   import { base } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
-  import { mesurer, messageDoublon } from "./lib/ajout.ts";
+  import { lieuEtPret, mesurer, messageDoublon, type SaisieLieuPret } from "./lib/ajout.ts";
   import Scanner from "./Scanner.svelte";
   import Couverture from "./Couverture.svelte";
   import Alerte from "./Alerte.svelte";
+  import LieuPret from "./LieuPret.svelte";
   import { effacerCouverture, envoyerCouverture, lireCouverture as lire } from "./lib/couvertures.ts";
 
   let { fermer }: { fermer: (ajoute: boolean) => void } = $props();
@@ -16,6 +17,7 @@
   let sansIsbn = $state(false);
   let proposition = $state<Proposition | null>(null);
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
+  let lieuPret = $state<SaisieLieuPret>({ lieu: "", sens: "", nom: "" });
   let erreur = $state("");
   // DEC-21 : un ISBN mal tapé s'affiche sous son champ, et non dans l'encadré d'erreur.
   let erreurIsbn = $state("");
@@ -28,9 +30,9 @@
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
   $effect(() => () => apercu && URL.revokeObjectURL(apercu));
 
-  // shortcut: on charge tous les livres pour chercher les doublons ; à revoir au-delà de quelques milliers de livres.
-  let livres = $state<{ titre: string; auteur: string | null; annee: number | null }[]>([]);
-  base.from("livres").select("titre, auteur, annee").then(({ data }) => (livres = data ?? []));
+  // shortcut: on charge tous les livres pour chercher les doublons et proposer les lieux et les noms ; à revoir au-delà de quelques milliers de livres.
+  let livres = $state<{ titre: string; auteur: string | null; annee: number | null; lieu: string | null; pret_nom: string | null }[]>([]);
+  base.from("livres").select("titre, auteur, annee, lieu, pret_nom").then(({ data }) => (livres = data ?? []));
 
   const doublon = $derived(proposition && champs.titre ? messageDoublon(livres, champs.titre, champs.auteur, champs.annee) : null);
 
@@ -106,6 +108,7 @@
       annee: Number(champs.annee) || null,
       couverture: fiche.couverture || null,
       ...mesurer(fiche, sources, champs),
+      ...lieuEtPret(lieuPret),
     });
     attente = "";
     if (error) {
@@ -210,6 +213,7 @@
         <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />
         <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
       </p>
+      <LieuPret bind:saisie={lieuPret} {livres} />
       {#if proposition.isbn}<p class="isbn">ISBN {proposition.isbn}</p>{/if}
       {#if doublon}<p class="note" role="status">{doublon}</p>{/if}
       {@render etats()}

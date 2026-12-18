@@ -106,10 +106,10 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : depuis la fiche du livre, la suppression demande une confirmation ; « Annuler » ne change rien, et la confirmation efface le livre et sa couverture détourée (RM-12).
 
 **US-11 · Noter où un livre est rangé.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux noter où chaque livre est rangé, pour le retrouver chez moi.
-- Critères d'acceptation : le lieu est un texte libre et facultatif (RM-11), renseigné à l'ajout ou plus tard.
+- Critères d'acceptation : le lieu est un texte libre et facultatif (RM-11), renseigné à l'ajout ou plus tard. Les lieux déjà saisis sont proposés pendant la saisie (DEC-22).
 
 **US-05 · Noter un prêt.** En tant que personne qui prête et emprunte des livres, je veux noter qu'un livre est prêté à quelqu'un, ou prêté par quelqu'un, pour savoir où il est.
-- Critères d'acceptation : à l'ajout ou depuis la fiche du livre, on choisit « prêté à » ou « prêté par » et on saisit le nom de la personne. Le prêt se retire en un geste. Le livre reste dans la collection (RM-03).
+- Critères d'acceptation : à l'ajout ou depuis la fiche du livre, on choisit « prêté à » ou « prêté par » et on saisit le nom de la personne ; les noms déjà saisis sont proposés (DEC-22). Le prêt se retire en un geste. Le livre reste dans la collection (RM-03).
 
 ## Règles métier
 
@@ -158,4 +158,3 @@ Pour la V1 :
 - Le nom définitif du produit (« Mes livres » est provisoire) : tout le projet.
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : « Ce que les gens font aujourd'hui ».
 - La date d'échéance des KPI : « KPI de la V1 ».
-- Le lieu : proposer les lieux déjà saisis pour ne pas les retaper ? RM-11.

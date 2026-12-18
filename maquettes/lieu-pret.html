@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : le lieu et le prêt (US-11, US-05)</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .planche { display: flex; gap: 24px; align-items: flex-start; }
+  .legende { margin: 0 0 8px; max-width: 390px; font: 600 15px/1.3 var(--font); color: var(--color-ink); }
+  .legende small { display: block; font-weight: 400; color: var(--color-muted); }
+  .ecran { position: relative; width: 390px; height: 700px; overflow: hidden; flex: none; background: var(--color-paper); border-radius: 28px; }
+  .defile { padding: 8px 20px 0; color: var(--color-muted); font-size: 13px; text-align: center; border-bottom: 1px dashed var(--color-rule); padding-bottom: 8px; }
+
+  form { padding: 20px 20px 0; display: grid; gap: 16px; }
+  .champ { display: grid; gap: 4px; margin: 0; position: relative; }
+  .champ > label, .champ > .libelle { color: var(--color-ink); font: 600 15px/1.2 var(--font); }
+  .input { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border: 1px solid var(--color-field-border); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+  .input.vide { color: var(--color-muted); }
+  .input.focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 0; }
+  .input .curseur { width: 1.5px; height: 20px; margin-left: 1px; background: var(--color-accent); }
+  .aide { color: var(--color-muted); font-size: 14px; }
+  .courte { max-width: 120px; }
+
+  /* Les suggestions : dessinées comme Chrome sur Android les montre ; l'iPhone les met au-dessus du clavier. */
+  .suggestions { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 2; margin: 0; padding: 4px 0; list-style: none; background: var(--color-paper); border-radius: 8px; box-shadow: var(--shadow-float); }
+  .suggestions li { min-height: 44px; display: flex; align-items: center; padding: 0 14px; color: var(--color-ink); }
+  .suggestions b { font-weight: 600; }
+
+  /* Variante A : trois segments, un seul choix. */
+  .segments { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1.5px solid var(--color-ink); border-radius: var(--radius-control); overflow: hidden; }
+  .segments span { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-weight: 600; font-size: 15px; color: var(--color-ink); }
+  .segments span + span { border-left: 1.5px solid var(--color-ink); }
+  .segments .choisi { background: var(--color-ink); color: var(--color-paper); }
+  .segments svg { width: 16px; height: 16px; }
+
+  /* Variante B : trois boutons radio, en liste. */
+  .radios { display: grid; border-top: 1px solid var(--color-rule); }
+  .radios span { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--color-rule); color: var(--color-ink); }
+  .radios i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--color-field-border); flex: none; }
+  .radios .choisi i { border: 7px solid var(--color-ink); }
+
+  .pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+
+  /* La fiche en lecture. */
+  .bande { position: absolute; inset: 0 0 auto; height: 176px; background: var(--color-aplat); }
+  .barre-m { position: relative; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 20px; }
+  .retour { display: inline-flex; align-items: center; gap: 4px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .retour svg { width: 20px; height: 20px; }
+  .pictos { display: flex; gap: 4px; }
+  .pictos span { width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-ink); }
+  .pictos svg { width: 24px; height: 24px; }
+  .pictos .danger { color: var(--color-danger); }
+  .tete-m { position: relative; display: flex; gap: 18px; align-items: flex-end; padding: 16px 20px 0; }
+  .couv { width: 128px; height: 192px; flex: none; padding: 14px 12px; display: grid; align-content: space-between; border-radius: var(--radius-cover); box-shadow: var(--shadow-cover); font: 700 15px/1.15 var(--font); background: oklch(42% 0.08 250); color: oklch(97% 0.01 250); }
+  .couv small { font-weight: 400; font-size: 11px; }
+  h2 { margin: 0; color: var(--color-ink); font: 700 23px/1.1 var(--font); letter-spacing: -0.03em; }
+  .auteur-f { margin: 6px 0 0; font-size: 17px; }
+  .details { margin: 24px 20px 0; }
+  .details div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .details div:first-child { border-top: 1px solid var(--color-rule); }
+  .details dt { color: var(--color-muted); font-size: 15px; }
+  .details dd { margin: 0; }
+  .details .retrait dt, .details .retrait dd { font-size: 14px; }
+  .details .retrait dd { color: var(--color-muted); }
+  .pastille { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent-soft-ink); font-size: 14px; font-weight: 600; }
+
+  /* La liste. */
+  .tete-liste { background: var(--color-aplat); padding: 0 20px 20px; }
+  .tete-liste .barre-l { height: 56px; }
+  .tete-liste h1 { margin: 0; color: var(--color-ink); font: 700 32px/1.05 var(--font); letter-spacing: -0.04em; }
+  .tete-liste p { margin: 6px 0 0; color: var(--color-muted); font-size: 15px; }
+  .livres { margin: 0 20px; padding: 0; list-style: none; }
+  .livres li { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--color-rule); }
+  .mini { width: 48px; height: 72px; border-radius: var(--radius-cover); }
+  .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; }
+  .auteur { margin: 2px 0 0; font-size: 15px; }
+  .lieu { margin: 4px 0 0; color: var(--color-muted); font-size: 14px; display: flex; align-items: center; gap: 4px; }
+  .lieu svg { width: 16px; height: 16px; flex: none; }
+  .livres .pastille { margin-top: 6px; }
+  .annee { font-size: 15px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="corbeille" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="epingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+</svg>
+
+<div class="planche">
+
+  <div>
+    <p class="legende">① Le lieu : les lieux déjà notés sont proposés<small>« Modifier le livre », en bas du formulaire. Même bloc à l'ajout, sous la fiche trouvée.</small></p>
+    <div class="ecran">
+      <p class="defile">↑ couverture, titre, auteur</p>
+      <form>
+        <p class="champ"><label>Éditeur</label><span class="input">Gallimard</span></p>
+        <p class="champ"><label>Année de l'édition</label><span class="input courte">2006</span></p>
+        <div class="champ"><label>Lieu</label><span class="input focus">Sa<span class="curseur"></span></span>
+          <ul class="suggestions">
+            <li><b>Sa</b>lon, étagère du haut</li>
+            <li><b>Sa</b>lon, meuble télé</li>
+            <li><b>Sa</b>lle à manger</li>
+          </ul>
+        </div>
+        <div class="champ"><span class="libelle">Prêt</span>
+          <div class="segments"><span class="choisi"><svg><use href="#coche"/></svg>Non prêté</span><span>Prêté à</span><span>Prêté par</span></div>
+        </div>
+      </form>
+      <div class="pied"><span class="btn-principal">Enregistrer</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">② Variante A : trois segments<small>« Prêté à » choisi : le nom est demandé, les noms déjà notés sont proposés. « Non prêté » retire le prêt.</small></p>
+    <div class="ecran">
+      <p class="defile">↑ couverture, titre, auteur, éditeur, année</p>
+      <form>
+        <p class="champ"><label>Lieu</label><span class="input">Salon, étagère du haut</span><span class="aide">Une pièce, une étagère.</span></p>
+        <div class="champ"><span class="libelle">Prêt</span>
+          <div class="segments"><span>Non prêté</span><span class="choisi"><svg><use href="#coche"/></svg>Prêté à</span><span>Prêté par</span></div>
+        </div>
+        <div class="champ"><label>À qui ?</label><span class="input focus">Ca<span class="curseur"></span></span>
+          <ul class="suggestions">
+            <li><b>Ca</b>mille</li>
+            <li><b>Ca</b>roline et Paul</li>
+          </ul>
+        </div>
+      </form>
+      <div class="pied"><span class="btn-principal">Enregistrer</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">③ Variante B : trois boutons radio<small>Même chose en liste : plus haut, mais chaque choix a toute la largeur.</small></p>
+    <div class="ecran">
+      <p class="defile">↑ couverture, titre, auteur, éditeur, année</p>
+      <form>
+        <p class="champ"><label>Lieu</label><span class="input">Salon, étagère du haut</span><span class="aide">Une pièce, une étagère.</span></p>
+        <div class="champ"><span class="libelle">Prêt</span>
+          <div class="radios"><span><i></i>Non prêté</span><span><i></i>Prêté à quelqu'un</span><span class="choisi"><i></i>Prêté par quelqu'un</span></div>
+        </div>
+        <p class="champ"><label>Par qui ?</label><span class="input">Lucie</span></p>
+      </form>
+      <div class="pied"><span class="btn-principal">Enregistrer</span></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">④ La fiche<small>Le lieu et le prêt rejoignent les détails, avant l'ISBN. Vides, ils disent « Non renseigné » et « Non prêté ».</small></p>
+    <div class="ecran">
+      <div class="bande"></div>
+      <div class="barre-m"><span class="retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span>
+        <span class="pictos"><span><svg><use href="#crayon"/></svg></span><span class="danger"><svg><use href="#corbeille"/></svg></span></span></div>
+      <div class="tete-m"><div class="couv">Les Bienveillantes<small>Jonathan Littell</small></div>
+        <div><h2>Les Bienveillantes</h2><p class="auteur-f">Jonathan Littell</p></div></div>
+      <dl class="details">
+        <div><dt>Éditeur</dt><dd>Gallimard</dd></div>
+        <div><dt>Année de l'édition</dt><dd>2006</dd></div>
+        <div><dt>Lieu</dt><dd>Salon, étagère du haut</dd></div>
+        <div><dt>Prêt</dt><dd><span class="pastille">Prêté à Camille</span></dd></div>
+        <div class="retrait"><dt>ISBN</dt><dd>9782070780976</dd></div>
+        <div class="retrait"><dt>Ajouté le</dt><dd>17 décembre 2026</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div>
+    <p class="legende">⑤ La liste<small>Sous l'auteur : le lieu (avec une épingle), puis la pastille du prêt. Rien quand ils sont vides.</small></p>
+    <div class="ecran">
+      <div class="tete-liste"><div class="barre-l"></div><h1>Ma bibliothèque</h1><p>3 livres</p></div>
+      <ul class="livres">
+        <li><span class="mini" style="background:oklch(42% 0.08 250)"></span><div><p class="titre">Les Bienveillantes</p><p class="auteur">Jonathan Littell</p><p class="lieu"><svg><use href="#epingle"/></svg>Salon, étagère du haut</p><span class="pastille">Prêté à Camille</span></div><span class="annee">2006</span></li>
+        <li><span class="mini" style="background:oklch(55% 0.17 30)"></span><div><p class="titre">Jurassic Park</p><p class="auteur">Michael Crichton</p><span class="pastille">Prêté par Lucie</span></div><span class="annee">1992</span></li>
+        <li><span class="mini" style="background:oklch(92% 0.01 90);outline:1px solid var(--color-rule)"></span><div><p class="titre">L'Étranger</p><p class="auteur">Albert Camus</p><p class="lieu"><svg><use href="#epingle"/></svg>Chambre</p></div><span class="annee">1942</span></li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

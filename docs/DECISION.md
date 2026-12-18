@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-22 · 2026-12-18 · Le lieu et le prêt : trois colonnes, les valeurs déjà saisies proposées, deux pastilles
+
+- **Décision :** la table `livres` gagne `lieu` (texte libre), `pret_sens` (`a` pour « prêté à », `par` pour « prêté par », ou vide) et `pret_nom` ; la base refuse un prêt sans nom et un nom sans prêt. Le lieu et le nom de la personne proposent les valeurs déjà saisies, par la liste de suggestions du navigateur (`<datalist>`) : on peut toujours taper une valeur nouvelle. Le prêt se choisit par trois segments, « Non prêté », « Prêté à », « Prêté par » ; le champ « À qui ? » ou « Par qui ? » n'apparaît qu'avec un prêt. Les deux prêts ont chacun leur pastille : « Prêté à » sur `--color-accent-soft` avec une personne, « Prêté par » sur `--color-aplat` avec une étiquette. Dans la liste, le lieu suit l'auteur, précédé d'une épingle ; sur la fiche, « Lieu » et « Prêt » rejoignent les détails, avant l'ISBN.
+- **Pourquoi :** on retape souvent les mêmes lieux et les mêmes proches. La liste du navigateur ne demande aucun code en plus ; son apparence est celle du système, au-dessus du clavier sur iPhone. Les segments font le choix en un geste et sur une ligne. Hortense veut distinguer les deux prêts d'un coup d'œil : les flèches ont été écartées (on ne sait jamais laquelle entre ou sort), la personne et l'étiquette retenues parmi cinq paires (`maquettes/pret-pictos-2.html`). Le texte « à » ou « par » porte toujours l'information.
+- **Conséquences :** `supabase/schema.sql` (trois colonnes, à ajouter dans Supabase), `src/LieuPret.svelte`, `src/Pret.svelte`, `src/lib/ajout.ts` (`lieuEtPret`, `dejaSaisis`), `Ajout.svelte`, `FicheLivre.svelte`, `Bibliotheque.svelte`, `DESIGN.md`, `PRODUCT.md` (US-11, US-05, RM-11, questions ouvertes), `PARCOURS.md` (⑥, lexique). Maquettes : `maquettes/lieu-pret.html`, `pret-liste.html`, `pret-pictos.html`, `pret-pictos-2.html`.
+- **Source :** échange avec Hortense dans Claude Code, 2026-12-18.
+
+---
+
 ### DEC-21 · 2026-12-17 · L'attente et les erreurs : des fantômes, la roue dans le bouton, le rouge pour ce qui échoue
 
 - **Décision :** une liste qui se charge montre des lignes fantômes à la forme des vraies. Une action en cours (enregistrer, ajouter, supprimer, lire une couverture, se connecter) s'affiche dans son bouton : une roue et le mot (« Enregistrement… »), annoncés aux lecteurs d'écran. Une erreur d'écran est un encadré (`src/Alerte.svelte`) : un pictogramme, ce qui s'est passé en gras, le conseil, et « Réessayer » quand on peut réessayer. Une erreur de champ (un ISBN mal tapé) s'affiche sous le champ en cause, avec son bord. Les erreurs sont en rouge (`--color-danger`, fond `--color-danger-soft`) : le rouge signale ce qui efface et ce qui a échoué, ce qui élargit la règle de DEC-18.

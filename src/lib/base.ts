@@ -18,6 +18,10 @@ export type Livre = {
   annee: number | null;
   couverture: string | null;
   ajoute_le: string;
+  // RM-11 et RM-03 : toujours saisis, jamais mesurés (RM-08).
+  lieu: string | null;
+  pret_sens: "a" | "par" | null;
+  pret_nom: string | null;
   // RM-08 : la source de chaque champ et les champs corrigés, mis à jour quand on modifie le livre (US-08).
   sources: Partial<Record<Champ, Source | "manuel">> | null;
   champs_corriges: string[] | null;

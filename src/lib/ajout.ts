@@ -68,3 +68,15 @@ export function mesurerModification(livre: Enregistre, saisie: Notice) {
   }
   return { sources, champs_corriges: [...champs_corriges] };
 }
+
+export type SaisieLieuPret = { lieu: string; sens: "" | "a" | "par"; nom: string };
+
+/** RM-11 et RM-03 : ce qu'on enregistre. Un prêt sans nom n'est pas un prêt, un nom sans prêt n'est rien. */
+export function lieuEtPret({ lieu, sens, nom }: SaisieLieuPret) {
+  const qui = nom.trim();
+  return { lieu: lieu.trim() || null, pret_sens: sens && qui ? sens : null, pret_nom: sens && qui ? qui : null };
+}
+
+/** Les valeurs déjà saisies, sans doublon, pour l'aide à la saisie (datalist). */
+export const dejaSaisis = (valeurs: (string | null)[]) =>
+  [...new Set(valeurs.map((v) => v?.trim()).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, "fr"));

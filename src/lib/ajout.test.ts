@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mesurer, messageDoublon, memeLivre, mesurerModification } from "./ajout.ts";
+import { mesurer, messageDoublon, memeLivre, mesurerModification, lieuEtPret, dejaSaisis } from "./ajout.ts";
 
 test("mesurer (RM-08) : source gardée, champ corrigé, champ manquant rempli, champ vide laissé vide", () => {
   const proposee = { titre: "Le parfum", auteur: "Patrick Süskind", editeur: "", annee: "1995", couverture: "https://x/c.jpg" };
@@ -46,4 +46,14 @@ test("mesurerModification (RM-08, US-08) : champ modifié en « manuel », corre
     sources: { titre: "manuel", auteur: "bnf", annee: "manuel", couverture: "photo" },
     champs_corriges: ["annee", "titre"],
   });
+});
+
+test("lieuEtPret (RM-11, RM-03) : un prêt a toujours un nom, « Non prêté » efface le nom", () => {
+  assert.deepEqual(lieuEtPret({ lieu: " Salon ", sens: "a", nom: " Camille " }), { lieu: "Salon", pret_sens: "a", pret_nom: "Camille" });
+  assert.deepEqual(lieuEtPret({ lieu: "", sens: "", nom: "Camille" }), { lieu: null, pret_sens: null, pret_nom: null });
+  assert.deepEqual(lieuEtPret({ lieu: "", sens: "par", nom: "  " }), { lieu: null, pret_sens: null, pret_nom: null });
+});
+
+test("dejaSaisis : sans vide ni doublon, dans l'ordre alphabétique", () => {
+  assert.deepEqual(dejaSaisis(["Salon", null, " Chambre", "Salon", "", "Étagère"]), ["Chambre", "Étagère", "Salon"]);
 });

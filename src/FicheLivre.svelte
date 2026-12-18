@@ -1,10 +1,12 @@
 <script lang="ts">
   // La fiche d'un livre (PARCOURS ⑥) : le récapitulatif, puis modifier (US-08) ou supprimer après confirmation (US-09, RM-12).
   import { base, type Livre } from "./lib/base.ts";
-  import { memeLivre, mesurerModification } from "./lib/ajout.ts";
+  import { lieuEtPret, memeLivre, mesurerModification, type SaisieLieuPret } from "./lib/ajout.ts";
   import { effacerCouverture, envoyerCouverture, lireCouverture } from "./lib/couvertures.ts";
   import Couverture from "./Couverture.svelte";
   import Alerte from "./Alerte.svelte";
+  import LieuPret from "./LieuPret.svelte";
+  import Pret from "./Pret.svelte";
 
   let { livre, livres, fermer, ouvrir }: {
     livre: Livre;
@@ -26,6 +28,7 @@
 
   // La modification : les champs, et la couverture reprise en photo (DEC-14) ou retirée.
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
+  let lieuPret = $state<SaisieLieuPret>({ lieu: "", sens: "", nom: "" });
   let photo = $state<Blob | null>(null);
   let retirer = $state(false);
   let reprendre = $state(false);
@@ -42,6 +45,7 @@
 
   function modifier() {
     champs = { titre: courant.titre, auteur: courant.auteur ?? "", editeur: courant.editeur ?? "", annee: courant.annee ? String(courant.annee) : "" };
+    lieuPret = { lieu: courant.lieu ?? "", sens: courant.pret_sens ?? "", nom: courant.pret_nom ?? "" };
     photo = null;
     retirer = false;
     reprendre = false;
@@ -92,6 +96,7 @@
         couverture,
         sources,
         champs_corriges,
+        ...lieuEtPret(lieuPret),
       })
       .eq("id", courant.id)
       .select()
@@ -193,6 +198,7 @@
         <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />
         <span id="aide-annee" class="aide">Quatre chiffres, par exemple 1988.</span>
       </p>
+      <LieuPret bind:saisie={lieuPret} {livres} />
       {#if erreur}<Alerte message={erreur} />{/if}
     </div>
 
@@ -233,10 +239,11 @@
     <dl class="details">
       <div><dt>Éditeur</dt><dd>{#if courant.editeur}{courant.editeur}{:else}<span class="inconnu">Inconnu</span>{/if}</dd></div>
       <div><dt>Année de l'édition</dt><dd class="chiffres">{#if courant.annee}{courant.annee}{:else}<span class="inconnu">Inconnue</span>{/if}</dd></div>
+      <div><dt>Lieu</dt><dd>{#if courant.lieu}{courant.lieu}{:else}<span class="inconnu">Non renseigné</span>{/if}</dd></div>
+      <div><dt>Prêt</dt><dd>{#if courant.pret_sens && courant.pret_nom}<Pret sens={courant.pret_sens} nom={courant.pret_nom} />{:else}<span class="inconnu">Non prêté</span>{/if}</dd></div>
       <div class="retrait"><dt>ISBN</dt><dd class="chiffres">{#if courant.isbn}{courant.isbn}{:else}<span class="inconnu">Sans ISBN</span>{/if}</dd></div>
       <div class="retrait"><dt>Ajouté le</dt><dd>{ajouteLe}</dd></div>
     </dl>
-    <!-- Le lieu et le prêt (US-11, US-05) prendront place ici, avec la carte « Le lieu et le prêt ». -->
 
     {#if autre}
       <p class="doublon">

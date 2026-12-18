@@ -15,7 +15,11 @@ create table public.livres (
   sources jsonb not null default '{}',
   champs_manquants text[] not null default '{}',
   champs_corriges text[] not null default '{}',
-  ajoute_le timestamptz not null default now()
+  ajoute_le timestamptz not null default now(),
+  lieu text, -- où le livre est rangé, texte libre (RM-11)
+  pret_sens text check (pret_sens in ('a', 'par')), -- prêté à quelqu'un, ou prêté par quelqu'un (RM-03)
+  pret_nom text,
+  check ((pret_sens is null) = (pret_nom is null)) -- un prêt a toujours un nom, et un nom toujours un prêt
 );
 
 create index livres_proprietaire on public.livres (proprietaire, ajoute_le desc);
@@ -35,6 +39,13 @@ create table public.fiches_isbn (
 );
 
 alter table public.fiches_isbn enable row level security;
+
+-- DEC-22 : le lieu et le prêt. À coller seul dans le SQL Editor si la base existe déjà.
+-- alter table public.livres
+--   add column lieu text,
+--   add column pret_sens text check (pret_sens in ('a', 'par')),
+--   add column pret_nom text,
+--   add check ((pret_sens is null) = (pret_nom is null));
 
 -- DEC-14 : les couvertures détourées. À coller seul dans le SQL Editor si la base existe déjà.
 -- Espace public en lecture : la liste affiche les images par leur adresse, impossible à deviner (<propriétaire>/<uuid>.jpg).

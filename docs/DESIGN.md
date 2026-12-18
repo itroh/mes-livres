@@ -67,7 +67,10 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Feuille du compte :** « Mon compte », « Votre adresse de connexion : … », « Me déconnecter » en bouton principal, « Fermer » en lien, qui reçoit le focus.
 - **Ligne de livre :** couverture 48 × 72 px à gauche ; titre puis auteur au centre, puis le lieu et la pastille du prêt s'ils sont renseignés ; année à droite. Toute la ligne est un lien vers la fiche (cible d'au moins 44 px).
 - **Couverture manquante :** cadre en pointillé avec une icône de livre barré, et « Pas de couverture » pour les lecteurs d'écran. Une année inconnue s'écrit « Année inconnue ».
-- **Pastille du prêt :** « Prêté à Camille », fond `--color-accent-soft`. Le texte porte l'information, pas la couleur.
+- **Pastille du prêt** (`src/Pret.svelte`, DEC-22) : « Prêté à Camille », fond `--color-accent-soft`, pictogramme d'une personne ; « Prêté par Lucie », fond `--color-aplat`, texte `--color-ink`, pictogramme d'une étiquette. Le texte porte l'information ; la couleur et le pictogramme la redoublent.
+- **Lieu dans la liste :** sous l'auteur, en `--color-muted` à 14 px, précédé d'une épingle.
+- **Segments** (`src/LieuPret.svelte`) : pour un choix unique parmi trois au plus (le prêt) ; de vrais boutons radio, dans un contour noir de 1,5 px, 48 px de haut ; le choix fait en noir avec une coche.
+- **Suggestions d'un champ :** la liste du navigateur (`<datalist>`), nourrie des valeurs déjà saisies ; son apparence est celle du système.
 - **Bouton secondaire** (`.btn-secondaire`) : contour noir de 1,5 px, fond blanc, 48 px de haut, toute la largeur. Pour une action en second quand l'écran a déjà son bouton principal (« Chercher le livre », à côté du scan).
 - **Viseur** (`.viseur`) : l'image de la caméra, rayon de 12 px, `--shadow-cover`, à cheval sur l'aplat comme une couverture ; 240 px de haut pour le code-barres, 340 px pour une couverture.
 - **Bouton principal :** noir, texte blanc, 52 px de haut, toute la largeur, icône de code-barres. Un seul par écran.

@@ -3,6 +3,7 @@
   import Ajout from "./Ajout.svelte";
   import FicheLivre from "./FicheLivre.svelte";
   import Alerte from "./Alerte.svelte";
+  import Pret from "./Pret.svelte";
 
   let { email }: { email: string } = $props();
 
@@ -10,7 +11,7 @@
   const charger = () =>
     base
       .from("livres")
-      .select("id, isbn, titre, auteur, editeur, annee, couverture, ajoute_le, sources, champs_corriges")
+      .select("id, isbn, titre, auteur, editeur, annee, couverture, ajoute_le, sources, champs_corriges, lieu, pret_sens, pret_nom")
       .order("ajoute_le", { ascending: false })
       .then(({ data, error }) => {
         if (error) throw error;
@@ -113,6 +114,15 @@
             <div class="texte">
               <p class="titre">{livre.titre}</p>
               <p class="auteur">{#if livre.auteur}{livre.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
+              {#if livre.lieu}
+                <p class="lieu">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM14.2 10a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0" />
+                  </svg>
+                  <span class="lecteur">Lieu :</span>{livre.lieu}
+                </p>
+              {/if}
+              {#if livre.pret_sens && livre.pret_nom}<p class="pret"><Pret sens={livre.pret_sens} nom={livre.pret_nom} /></p>{/if}
             </div>
             {#if livre.annee}
               <span class="annee">{livre.annee}</span>
@@ -172,6 +182,9 @@
   .texte { min-width: 0; }
   .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
   .auteur { margin: 2px 0 0; font-size: 0.9375rem; overflow-wrap: break-word; }
+  .lieu { display: flex; align-items: flex-start; gap: 4px; margin: 4px 0 0; color: var(--color-muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+  .lieu svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  .pret { margin: 6px 0 0; }
   .annee { padding-top: 2px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .annee.inconnu { max-width: 7ch; text-align: right; font-size: 0.8125rem; line-height: 1.3; }
   .inconnu { color: var(--color-muted); }
