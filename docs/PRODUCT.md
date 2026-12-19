@@ -69,7 +69,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 | Erreurs et manques : pour chaque source et chaque champ (titre, auteur, éditeur, année, couverture), la part des fiches corrigées et la part des fiches incomplètes | titre ou auteur corrigé dans au plus 5 % des fiches ; les autres champs sont suivis sans cible | première version de l'app (date à définir) | colonnes des champs corrigés et manquants de la table `livres` (RM-08) ; comparaison des sources par `scripts/test-isbn.mjs` (DEC-25) |
 | Temps d'ajout : de l'ouverture de la caméra à l'ISBN ou à la photo (capture), puis à la fiche affichée | suivis sans cible | première version de l'app (date à définir) | colonnes `duree_capture_ms` et `duree_fiche_ms` de la table `livres`, lues par `supabase/mesures.sql` (DEC-25) |
 
-**Métrique d'activation :** le premier livre scanné entre dans la bibliothèque. On la compte à la main au début. Aucun outil d'analytics n'est prévu dans la V1.
+**Métrique d'activation :** le premier livre scanné entre dans la bibliothèque. PostHog la mesure par l'événement `livre_ajoute` (propriété `premier`), avec les entonnoirs d'ajout et la rétention (DEC-32) ; d'ici sa mise en place, on la compte à la main.
 
 ## User stories
 

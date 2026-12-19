@@ -6,6 +6,21 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-32 · 2026-12-19 · PostHog suit les parcours, sans cookie ni contenu
+
+- **Décision :** l'appli envoie des événements à PostHog, hébergé en Europe (eu.posthog.com). La personne est identifiée par son id Supabase, jamais par son e-mail ; pas de cookie (`persistence: 'memory'`), l'IP masquée, pas de replay de sessions. Aucune propriété ne porte de contenu : ni titre, ni ISBN, ni texte de recherche, ni nom lié à un prêt. PostHog ne reprend pas ce que la base mesure déjà (sources RM-08, temps d'ajout DEC-25) : il suit les parcours, les abandons et les erreurs. Les événements :
+  - Compte : `connexion`, `mot_de_passe_oublie`.
+  - Ajout d'un livre : `ajout_ouvert` (`mode` : scan, isbn, couverture, manuel), `camera_refusee` (`ecran`), `isbn_lu` (`via` : scan, saisie ; `duree_ms`), `fiche_affichee` (`resultat` : trouvee, introuvable, erreur ; `depuis_cache`), `couverture_lue` (`resultat`), `doublon_signale` (`suite` : ajoute, annule), `livre_ajoute` (`mode`, `premier`, `lieu_note`, `pret_note`), `ajout_abandonne` (`etape`, `duree_ms`).
+  - La liste : `recherche_faite` (`nb_resultats`), `filtres_appliques` (`filtres`), `tri_change` (`tri`), `fiche_ouverte`, `livre_modifie` (`champs` : les noms des champs), `livre_supprime`.
+  - L'étagère : `etagere_photo_prise` (`via` : camera, fichier), `etagere_lue` (`resultat`, `nb_livres`, `duree_ms`), `etagere_validee` (`nb_proposes`, `nb_ajoutes`, `nb_a_scanner`), `etagere_abandonnee` (`etape`).
+  - Partout : `erreur_affichee` (`type` : la clé de `src/lib/erreurs.ts`).
+  - Les vues suivies : l'activation (le premier `livre_ajoute`, `premier` vrai), l'entonnoir d'ajout ISBN (`ajout_ouvert` → `isbn_lu` → `fiche_affichee` → `livre_ajoute`, par mode), l'entonnoir de l'étagère (photo → lecture → validation) et la rétention (`livre_ajoute` d'une semaine sur l'autre).
+- **Pourquoi :** GoatCounter, envisagé, ne compte que des pages vues, et l'appli n'a presque qu'un écran. PostHog suit des événements, des entonnoirs et la rétention, et son offre gratuite suffit. Il mesure l'activation, comptée jusqu'ici à la main, et les scans abandonnés, que la base ne voit pas (limite de DEC-25). Sans cookie, pas de bandeau de consentement. Pas de `compte_cree` : l'inscription est fermée (DEC-30). Pas de replay : il montrerait les noms des personnes liées aux prêts.
+- **Conséquences :** `PRODUCT.md` (activation), `BACKLOG.md` (à mettre en place). Au moment du code : `.env` et variables GitHub (clé PostHog), `src/` (les appels), `AGENTS.md` (stack et données personnelles).
+- **Source :** choix d'Hortense dans Claude Code, 2026-12-19.
+
+---
+
 ### DEC-31 · 2026-12-18 · Le retour du téléphone ramène à la liste
 
 - **Décision :** ouvrir la fiche d'un livre ou l'ajout écrit une entrée dans l'historique du navigateur. Le retour du téléphone (geste ou bouton) ferme alors cet écran et ramène à la liste, à la même position ; la liste est relue, sans clignoter. Fermer l'écran par l'appli retire son entrée : un retour depuis la liste quitte l'appli. Les étapes à l'intérieur de l'ajout et de l'étagère n'ont pas d'entrée : le retour ferme tout l'écran, et une liste d'étagère non validée est perdue sans confirmation.
