@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COCHE, CROIX } from "./lib/icones.ts";
   // V2 (DEC-27) : ajouter les livres d'une étagère par une photo. On prend la photo, l'IA lit les tranches, le catalogue de la BnF
   // confirme chaque livre ; on valide la liste (RM-04), puis on scanne les livres illisibles un par un.
   import { base, type Livre as LivreRange } from "./lib/base.ts";
@@ -191,7 +192,7 @@
   <div class="barre">
     <h1 class="titre-ecran" bind:this={titre} tabindex="-1">{nom}</h1>
     <button type="button" class="picto" aria-label={retour ? "Reprendre la photo" : "Fermer"} onclick={() => (retour ? confirmerReprise?.showModal() : fermer(ajoutes > 0))} disabled={!!attente && etape !== "lecture"}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={CROIX} /></svg>
     </button>
   </div>
 {/snippet}
@@ -226,7 +227,7 @@
       <fieldset class="segments seg-mode">
         <legend class="lecteur">Ce que vous ajoutez</legend>
         <label><input type="radio" name="mode" onchange={unLivre} />Un livre</label>
-        <label><input type="radio" name="mode" checked /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Une étagère</label>
+        <label><input type="radio" name="mode" checked /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>Une étagère</label>
       </fieldset>
     {/if}
     {#if etape === "lecture" && photo}

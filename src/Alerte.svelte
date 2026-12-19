@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { EXCLAMATION } from "./lib/icones.ts";
   // Une erreur d'écran (DEC-21) : le pictogramme, ce qui s'est passé en gras, le conseil, et au besoin « Réessayer ».
   let { message, reessayer }: { message: string; reessayer?: () => void } = $props();
 
@@ -8,7 +9,7 @@
 
 <div class="alerte" role="alert">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" />
+    <circle cx="12" cy="12" r="9" /><path d={EXCLAMATION} />
   </svg>
   <p class="quoi">{phrases[0]}</p>
   {#if phrases.length > 1}<p>{phrases.slice(1).join(" ")}</p>{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COCHE, CROIX, EXCLAMATION, SANS_COUVERTURE } from "./lib/icones.ts";
   import { base, type Livre } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import { lieuEtPret, mesurer, messageDoublon, type SaisieLieuPret } from "./lib/ajout.ts";
@@ -163,7 +164,7 @@
   <div class="barre">
     <h1 class="titre-ecran" bind:this={titre} tabindex="-1">Ajouter un livre</h1>
     <button type="button" class="picto" aria-label="Annuler l'ajout" onclick={() => fermer(false)} disabled={!!attente}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={CROIX} /></svg>
     </button>
   </div>
 {/snippet}
@@ -193,7 +194,7 @@
     {#if lieu === undefined}
       <fieldset class="segments seg-mode">
         <legend class="lecteur">Ce que vous ajoutez</legend>
-        <label><input type="radio" name="mode" checked /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Un livre</label>
+        <label><input type="radio" name="mode" checked /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>Un livre</label>
         <label><input type="radio" name="mode" onchange={() => (etagere = true)} disabled={!!attente} />Une étagère</label>
       </fieldset>
     {/if}
@@ -211,7 +212,7 @@
       />
       {#if erreurIsbn}
         <span id="erreur-isbn" class="erreur-champ" role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d={EXCLAMATION} /></svg>
           {erreurIsbn}
         </span>
       {/if}
@@ -232,7 +233,7 @@
         {:else}
           <span class="couv-tete couv-absente">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
+              <path d={SANS_COUVERTURE} />
             </svg>
             <span class="lecteur">Pas de couverture</span>
           </span>

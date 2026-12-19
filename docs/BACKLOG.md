@@ -7,7 +7,7 @@ Dernière revue : 2026-12-18
 ## Now
 
 - **Fin de la revue (2026-12-18), à faire :**
-  - Design : les pictogrammes recopiés d'un écran à l'autre (coche des segments, croix, « pas de couverture ») ; un survol pour `.btn-danger`.
+  - Design : un survol pour `.btn-danger`.
 
 ## Next
 

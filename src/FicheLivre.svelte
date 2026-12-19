@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CROIX, SANS_COUVERTURE } from "./lib/icones.ts";
   // La fiche d'un livre (PARCOURS ⑥) : le récapitulatif, puis modifier (US-08) ou supprimer après confirmation (US-09, RM-12).
   import { base, type Livre } from "./lib/base.ts";
   import { lieuEtPret, memeLivre, mesurerModification, type SaisieLieuPret } from "./lib/ajout.ts";
@@ -127,9 +128,7 @@
   const RETOUR = "M15 5l-7 7 7 7";
   const CRAYON = "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
   const CORBEILLE = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
-  const CROIX = "M6 6l12 12M18 6L6 18";
   const PHOTO = "M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0";
-  const SANS_COUVERTURE = "M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16";
 
   async function supprimer() {
     erreur = "";
@@ -152,7 +151,7 @@
 {#snippet sansCouverture()}
   <span class="couv-tete couv-absente">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
+      <path d={SANS_COUVERTURE} />
     </svg>
     <span class="lecteur">Pas de couverture</span>
   </span>

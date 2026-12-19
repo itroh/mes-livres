@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COCHE, CROIX, LOUPE, SANS_COUVERTURE } from "./lib/icones.ts";
   import { base, type Livre } from "./lib/base.ts";
   import Ajout from "./Ajout.svelte";
   import FicheLivre from "./FicheLivre.svelte";
@@ -182,7 +183,7 @@
           <!-- Ces deux pictos ne servent qu'à la liste (DEC-23) ; un point dit qu'une recherche ou un filtre est en cours. -->
           <span class="pictos">
             <button type="button" class="picto" class:marque={!!recherche.trim()} aria-label="Chercher un livre" aria-expanded={rechercheOuverte} onclick={() => (rechercheOuverte = true)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M16 16l4.5 4.5" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={LOUPE} /></svg>
             </button>
             <button type="button" class="picto" class:marque={filtresActifs} aria-label="Trier et filtrer" onclick={ouvrirFiltres}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
@@ -196,7 +197,7 @@
   {#if rechercheOuverte}
     <form class="recherche" role="search" onsubmit={(e) => ((e.preventDefault(), (rechercheOuverte = false)))}>
       <span class="champ-recherche">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M16 16l4.5 4.5" /></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={LOUPE} /></svg>
         <!-- svelte-ignore a11y_autofocus : le champ s'ouvre parce qu'on veut y taper -->
         <input type="search" bind:value={recherche} placeholder="Titre ou auteur" aria-label="Titre ou auteur" enterkeyhint="search" autocomplete="off" autofocus />
       </span>
@@ -265,7 +266,7 @@
             {:else}
               <span class="couverture sans-couverture">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16" />
+                  <path d={SANS_COUVERTURE} />
                 </svg>
                 <span class="lecteur">Pas de couverture</span>
               </span>
@@ -304,7 +305,7 @@
             <p id="filtres-titre" class="question">Trier et filtrer</p>
             <!-- Fermer sans rien changer : le brouillon est oublié (Échap fait de même). -->
             <button type="button" class="picto" aria-label="Fermer sans rien changer" onclick={() => feuilleFiltres?.close()}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={CROIX} /></svg>
             </button>
           </div>
           <fieldset class="champ">
@@ -313,7 +314,7 @@
               {#each [["titre", "Titre"], ["auteur", "Auteur"], ["date", "Date d'ajout"]] as const as [valeur, libelle] (valeur)}
                 <label>
                   <input type="radio" name="tri" value={valeur} bind:group={brouillon.tri} />
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>
                   {libelle}
                 </label>
               {/each}
@@ -325,7 +326,7 @@
               {#each [["", "Tous"], ["non", "Non prêté"], ["a", "Prêté à"], ["par", "Prêté par"]] as const as [valeur, libelle] (valeur)}
                 <label>
                   <input type="radio" name="pret-filtre" value={valeur} bind:group={brouillon.pret} />
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>
                   {libelle}
                 </label>
               {/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { COCHE } from "./lib/icones.ts";
   // Le lieu (RM-11) et le prêt (RM-03), à l'ajout et sur la fiche (DEC-22).
   // Les lieux et les noms déjà notés sont proposés par le navigateur (datalist) ; on peut toujours en taper un nouveau.
   import { dejaSaisis, type SaisieLieuPret } from "./lib/ajout.ts";
@@ -26,7 +27,7 @@
     {#each CHOIX as [valeur, libelle] (valeur)}
       <label>
         <input type="radio" name="pret" value={valeur} bind:group={saisie.sens} />
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>
         {libelle}
       </label>
     {/each}
