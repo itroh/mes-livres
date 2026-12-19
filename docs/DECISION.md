@@ -21,7 +21,16 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
-### DEC-32 · 2026-12-19 · Le doublon en ambre, en haut de l'écran, et « Annuler » sous l'ajout
+### DEC-34 · 2026-12-19 · Le titre du doublon tient sur une ligne
+
+- **Décision :** le titre de l'avertissement de doublon devient « Déjà dans votre bibliothèque », et pour une autre édition « Édition 2012 déjà présente ». La suite ne change pas (« Vous pouvez l'ajouter quand même. », « Vous pouvez ajouter celle de 2019. »). Remplace, dans DEC-33, les deux titres.
+- **Pourquoi :** Hortense veut un titre sur une ligne. Sur un téléphone de 390 px, l'avertissement laisse 247 px au titre en gras : « Déjà présent dans votre bibliothèque » en demandait 301, « Vous avez déjà ce livre dans une autre édition (2012). » bien plus. Mesuré dans Chrome avec la police de l'appli.
+- **Conséquences :** `src/lib/ajout.ts` (`messageDoublon`) et son test, `PARCOURS.md` (④).
+- **Source :** choix d'Hortense dans Claude Code, 2026-12-19.
+
+---
+
+### DEC-33 · 2026-12-19 · Le doublon en ambre, en haut de l'écran, et « Annuler » sous l'ajout
 
 - **Décision :** le doublon (RM-01) s'affiche en haut de la confirmation, sous la couverture, dans un avertissement : la forme de l'erreur d'écran (pictogramme, première phrase en gras, suite en texte courant), en ambre, une nouvelle couleur (`--color-attention`, `-soft`, `-ink`). Les textes deviennent « Ce livre est déjà dans votre bibliothèque. » / « Vous pouvez l'ajouter quand même. », et pour une autre édition « Vous avez déjà ce livre dans une autre édition (2012). » / « Vous pouvez ajouter celle de 2019. ». Sous le bouton d'ajout, « Annuler » en lien, à chaque ajout ; les deux boutons restent l'un sous l'autre. L'erreur d'écran perd ses coins arrondis, comme la note et l'avertissement.
 - **Pourquoi :** la note du doublon était tout en bas du formulaire, sous le lieu et le prêt, hors de l'écran : on ne voyait que « Ajouter quand même », sans savoir pourquoi. En gris et noir, elle se lisait comme une description. L'ambre dit « attention » sans être une erreur (rouge), et ne se confond ni avec la pastille du prêt (bleu-vert) ni avec l'aplat (bleu). Hortense a comparé trois places (en haut, au-dessus du bouton, une pastille) et trois teintes (bleu-vert, ambre, bleu) sur captures. Les boutons empilés : pleine largeur sous le pouce, des libellés longs, l'action d'abord dans l'ordre de lecture, comme les feuilles de confirmation.

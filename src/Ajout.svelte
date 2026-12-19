@@ -247,7 +247,7 @@
           {/if}
         </p>
       </div>
-      <!-- DEC-32 : le doublon se lit en arrivant, avant les champs. -->
+      <!-- DEC-33 : le doublon se lit en arrivant, avant les champs. -->
       {#if doublon}
         <div class="attention" role="status">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -287,7 +287,7 @@
   .consigne { margin: 0 0 16px; color: var(--color-ink-2); }
   .identite .consigne { margin: 0; padding-bottom: 2px; font-size: 0.9375rem; }
   .tete .attention { margin-top: 16px; }
-  /* « Annuler » sous le bouton d'ajout, comme dans les feuilles de confirmation (DEC-32). */
+  /* « Annuler » sous le bouton d'ajout, comme dans les feuilles de confirmation (DEC-33). */
   .pied { display: grid; gap: 4px; }
   .pied .btn-lien { justify-self: center; }
   .viseur-attente { display: grid; place-items: center; }

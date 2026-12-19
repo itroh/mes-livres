@@ -35,7 +35,7 @@ Toutes passent par ces jetons CSS, déclarés dans `src/app.css` ; aucune couleu
 | `--color-aplat` | `oklch(94.5% 0.013 250)` | l'aplat de la tête de fiche (DEC-18), seul grand aplat de l'appli |
 | `--color-danger` | `oklch(50% 0.18 28)` | ce qui efface et ce qui a échoué : la corbeille, « Supprimer définitivement », les erreurs (6,5:1 sur le blanc, DEC-21) |
 | `--color-danger-soft` | `oklch(96% 0.02 28)` | le fond d'un encadré d'erreur |
-| `--color-attention` / `--color-attention-soft` / `--color-attention-ink` | `oklch(58% 0.13 70)` / `oklch(96% 0.045 85)` / `oklch(30% 0.06 60)` | l'ambre d'un avertissement (un doublon, DEC-32) : le filet et le pictogramme, le fond, le texte (plus de 10:1) |
+| `--color-attention` / `--color-attention-soft` / `--color-attention-ink` | `oklch(58% 0.13 70)` / `oklch(96% 0.045 85)` / `oklch(30% 0.06 60)` | l'ambre d'un avertissement (un doublon, DEC-33) : le filet et le pictogramme, le fond, le texte (plus de 10:1) |
 | `--color-field-border` | `oklch(64% 0 0)` | le bord d'un champ de saisie (3,3:1 sur le blanc) |
 
 Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans teinte : c'est voulu.
@@ -86,11 +86,11 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Connexion** (DEC-19) : l'aplat porte « Mes livres » (700, 40 px) et la promesse ; dessous, « Se connecter », les champs et le bouton principal. L'inscription est fermée (DEC-30) : pas de lien « Créer un compte ».
 - **Icône de l'appli** (DEC-20, provisoire) : un signet noir sur l'aplat, `public/icone.svg`.
 - **Attente** (DEC-21) : une liste qui se charge montre quatre lignes fantômes (`.fantome`, qui pulsent, immobiles si le téléphone demande moins d'animations) ; une action en cours, la roue (`.roue`) et le mot dans son bouton, qui reste lisible (opacité de 85 %).
-- **Erreur d'écran** (`src/Alerte.svelte`) : à angles droits, comme l'avertissement et la note (DEC-32) ; fond `--color-danger-soft`, filet rouge de 3 px à gauche, pictogramme rouge, la première phrase (ce qui s'est passé) en 600, la suite (le conseil) en texte courant, « Réessayer » en bouton secondaire quand on peut réessayer.
+- **Erreur d'écran** (`src/Alerte.svelte`) : à angles droits, comme l'avertissement et la note (DEC-33) ; fond `--color-danger-soft`, filet rouge de 3 px à gauche, pictogramme rouge, la première phrase (ce qui s'est passé) en 600, la suite (le conseil) en texte courant, « Réessayer » en bouton secondaire quand on peut réessayer.
 - **Erreur de champ** : le bord du champ en rouge (2 px, `aria-invalid`), et sous lui la phrase en rouge, en 600 à 14 px, avec le pictogramme, reliée au champ par `aria-describedby`.
-- **Avertissement** (`.attention`, DEC-32) : ce qui demande l'attention sans être une erreur. La même forme que l'erreur d'écran : fond `--color-attention-soft`, filet ambre de 3 px à gauche, pictogramme ambre, la première phrase en 600, la suite en texte courant, en `--color-attention-ink`.
+- **Avertissement** (`.attention`, DEC-33) : ce qui demande l'attention sans être une erreur. La même forme que l'erreur d'écran : fond `--color-attention-soft`, filet ambre de 3 px à gauche, pictogramme ambre, la première phrase en 600, la suite en texte courant, en `--color-attention-ink`.
 - **Note** (`.note`) : pour une information à ne pas manquer, comme un e-mail envoyé ; fond `--color-paper-2`, filet noir de 3 px à gauche.
-- **Doublon signalé** (RM-01, DEC-32) : un avertissement en haut de l'écran, sous la couverture, avec le pictogramme de deux livres ; le bouton principal devient « Ajouter quand même ».
+- **Doublon signalé** (RM-01, DEC-33) : un avertissement en haut de l'écran, sous la couverture, avec le pictogramme de deux livres ; le bouton principal devient « Ajouter quand même ».
 - **Pied de l'ajout** : le bouton principal, puis « Annuler » en lien centré dessous, à chaque ajout. Les boutons sont l'un sous l'autre, jamais côte à côte : pleine largeur sous le pouce, l'action d'abord dans l'ordre de lecture.
 - **Choix du mode d'ajout** (DEC-27) : des segments « Un livre » et « Une étagère », sous la barre de « Ajouter un livre », sur fond blanc.
 - **Photo d'étagère** (`src/Etagere.svelte`, DEC-27) : le viseur fait 260 px de haut ; pendant la lecture, la photo prise reste à sa place, à 70 % d'opacité. Dans la liste, une bande de 230 px pleine largeur, collée en haut quand on fait défiler, montre la photo agrandie et centrée sur le livre touché. Chaque livre y a un cadre blanc filet noir et son numéro dans une pastille noire de 22 px ; le livre touché a un cadre plus épais, sa pastille en blanc, et le reste de la photo s'assombrit. Un livre illisible a un cadre en pointillé.

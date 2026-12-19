@@ -13,7 +13,7 @@
   --color-aplat: oklch(94.5% 0.013 250);
   --color-danger: oklch(50% 0.18 28);
   --color-danger-soft: oklch(96% 0.02 28);
-  /* DEC-32 : ce qui demande l'attention sans être une erreur (un doublon). */
+  /* DEC-33 : ce qui demande l'attention sans être une erreur (un doublon). */
   --color-attention: oklch(58% 0.13 70);
   --color-attention-soft: oklch(96% 0.045 85);
   --color-attention-ink: oklch(30% 0.06 60);
@@ -190,7 +190,7 @@ fieldset.champ legend { padding: 0; margin-bottom: 4px; color: var(--color-ink);
 .fantome::after { content: ""; height: 12px; margin-top: 4px; border-radius: 6px; background: var(--color-paper-3); box-shadow: 0 22px 0 -1px var(--color-paper-3); width: 70%; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
-/* Un avertissement (DEC-32) : le pictogramme, ce qui se passe en gras, ce qu'on peut faire. Même forme que l'erreur (Alerte). */
+/* Un avertissement (DEC-33) : le pictogramme, ce qui se passe en gras, ce qu'on peut faire. Même forme que l'erreur (Alerte). */
 .attention {
   display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 10px; margin: 0; padding: 12px 16px 12px 12px;
   background: var(--color-attention-soft); border-left: 3px solid var(--color-attention); color: var(--color-attention-ink);

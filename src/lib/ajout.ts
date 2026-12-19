@@ -31,7 +31,7 @@ export const normal = (s: string | null | undefined) => (s ?? "").normalize("NFD
 type LivreConnu = { titre: string; auteur: string | null; annee: number | null };
 
 /** Le message de doublon à afficher, ou null. Un doublon est signalé, jamais bloqué (RM-01). */
-/** Le message d'un doublon (RM-01) : un titre court, en gras, qui tient sur une ligne, puis ce qu'on peut faire (DEC-32, DEC-33). */
+/** Le message d'un doublon (RM-01) : un titre court, en gras, qui tient sur une ligne, puis ce qu'on peut faire (DEC-33, DEC-34). */
 export function messageDoublon(livres: LivreConnu[], titre: string, auteur: string, annee: string): { quoi: string; suite: string } | null {
   const memes = livres.filter((l) => normal(l.titre) === normal(titre) && normal(l.auteur) === normal(auteur));
   if (!memes.length) return null;
