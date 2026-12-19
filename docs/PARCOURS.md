@@ -60,11 +60,11 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 
 - **But :** avoir une fiche juste avant de l'enregistrer.
 - **On demande :** les corrections éventuelles, le lieu et le prêt si on veut les noter, puis la confirmation.
-- **On renvoie :** le titre, l'auteur, la couverture, l'éditeur et l'« Année de l'édition » (RM-10). Les champs vides le restent, et tous sont modifiables. Si le livre est déjà dans la bibliothèque (RM-01), un message le dit :
-  - même année d'édition : « Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ? » ;
-  - autre année : « Vous avez déjà ce livre dans une autre édition (2012). Ajouter celle de 2019 ? ».
+- **On renvoie :** le titre, l'auteur, la couverture, l'éditeur et l'« Année de l'édition » (RM-10). Les champs vides le restent, et tous sont modifiables. Si le livre est déjà dans la bibliothèque (RM-01), un avertissement le dit en haut, sous la couverture (DEC-32), et le bouton devient « Ajouter quand même » :
+  - même année d'édition : « Ce livre est déjà dans votre bibliothèque. » puis « Vous pouvez l'ajouter quand même. » ;
+  - autre année : « Vous avez déjà ce livre dans une autre édition (2012). » puis « Vous pouvez ajouter celle de 2019. ».
 - **Mots bannis :** à définir.
-- **Sortie :** vers ② après la confirmation. L'enregistrement garde la source, les champs corrigés et les champs manquants (RM-08).
+- **Sortie :** vers ② après la confirmation, ou par « Annuler », sous le bouton d'ajout (DEC-32), comme par la croix. L'enregistrement garde la source, les champs corrigés et les champs manquants (RM-08).
 - **User stories :** US-03, US-04.
 
 ## ⑤ Saisir le livre à la main

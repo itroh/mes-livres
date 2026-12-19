@@ -396,7 +396,7 @@
   .puce svg { width: 16px; height: 16px; }
   .aucun { padding-top: 24px; }
   .aucun p { margin: 0 0 4px; }
-  .filtres { display: grid; gap: 14px; }
+  .filtres { display: grid; gap: 16px; }
   .haut-feuille { display: flex; align-items: center; justify-content: space-between; margin: -10px -12px -4px 0; }
   .filtres .btn-lien { justify-self: center; }
   .nombre { margin: 6px 0 0; color: var(--color-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }

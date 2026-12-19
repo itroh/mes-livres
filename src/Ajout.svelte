@@ -247,6 +247,16 @@
           {/if}
         </p>
       </div>
+      <!-- DEC-32 : le doublon se lit en arrivant, avant les champs. -->
+      {#if doublon}
+        <div class="attention" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 4h10a1 1 0 0 1 1 1v13M5 7h10a1 1 0 0 1 1 1v12H6a1 1 0 0 1-1-1z" />
+          </svg>
+          <p class="quoi">{doublon.quoi}</p>
+          <p>{doublon.suite}</p>
+        </div>
+      {/if}
     </div>
 
     <div class="champs">
@@ -260,7 +270,6 @@
       </p>
       <LieuPret bind:saisie={lieuPret} {livres} />
       {#if proposition.isbn}<p class="isbn">ISBN {proposition.isbn}</p>{/if}
-      {#if doublon}<p class="note" role="status">{doublon}</p>{/if}
       {@render etats()}
     </div>
 
@@ -268,15 +277,19 @@
       <button type="submit" class="btn-principal" disabled={!!attente}>
         {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}{doublon ? "Ajouter quand même" : "Ajouter à ma bibliothèque"}{/if}
       </button>
+      <button type="button" class="btn-lien" onclick={() => fermer(false)} disabled={!!attente}>Annuler</button>
     </div>
   </form>
 {/if}
 
 <style>
   .titre-ecran:focus { outline: none; }
-  .seg-mode { margin: 0 0 16px; padding: 0; background: var(--color-paper); }
   .consigne { margin: 0 0 16px; color: var(--color-ink-2); }
   .identite .consigne { margin: 0; padding-bottom: 2px; font-size: 0.9375rem; }
+  .tete .attention { margin-top: 16px; }
+  /* « Annuler » sous le bouton d'ajout, comme dans les feuilles de confirmation (DEC-32). */
+  .pied { display: grid; gap: 4px; }
+  .pied .btn-lien { justify-self: center; }
   .viseur-attente { display: grid; place-items: center; }
   .viseur-attente p { display: flex; gap: 10px; align-items: center; margin: 0; color: var(--color-paper); }
   .suite { margin: 16px 0 0; text-align: center; }

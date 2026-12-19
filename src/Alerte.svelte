@@ -18,7 +18,7 @@
 <style>
   .alerte {
     display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 4px 10px;
-    padding: 14px 14px 14px 12px; border-radius: var(--radius-control);
+    padding: 12px 16px 12px 12px;
     background: var(--color-danger-soft); border-left: 3px solid var(--color-danger); color: var(--color-ink-2);
   }
   svg { width: 22px; height: 22px; margin-top: 1px; color: var(--color-danger); grid-row: 1; }

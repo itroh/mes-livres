@@ -346,7 +346,6 @@
 
 <style>
   .titre-ecran:focus { outline: none; }
-  .seg-mode { margin: 0 0 16px; padding: 0; background: var(--color-paper); }
   .viseur-etagere { height: 260px; }
   .fige { opacity: 0.7; }
   .consigne { margin: 16px 0; color: var(--color-ink-2); text-align: center; }
@@ -393,7 +392,7 @@
 
   .a-scanner { display: grid; gap: 20px; margin-top: 16px; }
   .un-livre { display: grid; gap: 8px; }
-  .un-livre .zoom { border-radius: 10px; }
+  .un-livre .zoom { border-radius: var(--radius-control); }
   .un-livre .titre { margin: 0; }
   label.btn-principal { cursor: pointer; }
 </style>

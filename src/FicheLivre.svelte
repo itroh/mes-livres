@@ -263,7 +263,9 @@
 
   <dialog class="feuille" bind:this={feuille} aria-labelledby="confirmer-titre" aria-describedby="confirmer-texte">
     <p id="confirmer-titre" class="question">Supprimer « {courant.titre} » de votre bibliothèque ?</p>
-    <p id="confirmer-texte">Le livre et sa couverture seront effacés. Ils ne pourront pas être récupérés.</p>
+    <p id="confirmer-texte">
+      {courant.couverture ? "Le livre et sa couverture seront effacés. Ils ne pourront pas être récupérés." : "Le livre sera effacé. Il ne pourra pas être récupéré."}
+    </p>
     {#if erreur}<Alerte message={erreur} />{/if}
     <button type="button" class="btn-danger" onclick={supprimer} disabled={!!attente}>
       {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}{@render picto(CORBEILLE)}Supprimer définitivement{/if}

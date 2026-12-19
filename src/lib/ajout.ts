@@ -31,14 +31,15 @@ export const normal = (s: string | null | undefined) => (s ?? "").normalize("NFD
 type LivreConnu = { titre: string; auteur: string | null; annee: number | null };
 
 /** Le message de doublon à afficher, ou null. Un doublon est signalé, jamais bloqué (RM-01). */
-export function messageDoublon(livres: LivreConnu[], titre: string, auteur: string, annee: string): string | null {
+/** Le message d'un doublon (RM-01) : ce qui se passe, en gras, puis ce qu'on peut faire (DEC-32). */
+export function messageDoublon(livres: LivreConnu[], titre: string, auteur: string, annee: string): { quoi: string; suite: string } | null {
   const memes = livres.filter((l) => normal(l.titre) === normal(titre) && normal(l.auteur) === normal(auteur));
   if (!memes.length) return null;
   const autre = memes.find((l) => l.annee && annee && String(l.annee) !== annee.trim());
   if (autre && !memes.some((l) => String(l.annee) === annee.trim())) {
-    return `Vous avez déjà ce livre dans une autre édition (${autre.annee}). Ajouter celle de ${annee.trim()} ?`;
+    return { quoi: `Vous avez déjà ce livre dans une autre édition (${autre.annee}).`, suite: `Vous pouvez ajouter celle de ${annee.trim()}.` };
   }
-  return "Ce livre est déjà dans votre bibliothèque. L'ajouter quand même ?";
+  return { quoi: "Ce livre est déjà dans votre bibliothèque.", suite: "Vous pouvez l'ajouter quand même." };
 }
 
 /** RM-01 : deux livres sont le même livre s'ils ont le même titre et le même auteur, sans majuscules ni accents. */

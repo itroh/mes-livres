@@ -21,6 +21,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-32 · 2026-12-19 · Le doublon en ambre, en haut de l'écran, et « Annuler » sous l'ajout
+
+- **Décision :** le doublon (RM-01) s'affiche en haut de la confirmation, sous la couverture, dans un avertissement : la forme de l'erreur d'écran (pictogramme, première phrase en gras, suite en texte courant), en ambre, une nouvelle couleur (`--color-attention`, `-soft`, `-ink`). Les textes deviennent « Ce livre est déjà dans votre bibliothèque. » / « Vous pouvez l'ajouter quand même. », et pour une autre édition « Vous avez déjà ce livre dans une autre édition (2012). » / « Vous pouvez ajouter celle de 2019. ». Sous le bouton d'ajout, « Annuler » en lien, à chaque ajout ; les deux boutons restent l'un sous l'autre. L'erreur d'écran perd ses coins arrondis, comme la note et l'avertissement.
+- **Pourquoi :** la note du doublon était tout en bas du formulaire, sous le lieu et le prêt, hors de l'écran : on ne voyait que « Ajouter quand même », sans savoir pourquoi. En gris et noir, elle se lisait comme une description. L'ambre dit « attention » sans être une erreur (rouge), et ne se confond ni avec la pastille du prêt (bleu-vert) ni avec l'aplat (bleu). Hortense a comparé trois places (en haut, au-dessus du bouton, une pastille) et trois teintes (bleu-vert, ambre, bleu) sur captures. Les boutons empilés : pleine largeur sous le pouce, des libellés longs, l'action d'abord dans l'ordre de lecture, comme les feuilles de confirmation.
+- **Conséquences :** `src/app.css` (jetons, `.attention`, `.seg-mode` devenu commun), `src/Ajout.svelte`, `src/lib/ajout.ts` (`messageDoublon` rend deux phrases), `src/Alerte.svelte`, `DESIGN.md`, `PARCOURS.md` (④). Avec la revue : l'échelle de 4 px tenue (14 et 18 px), et la feuille de suppression ne parle de couverture que si le livre en a une.
+- **Source :** choix d'Hortense dans Claude Code, sur captures, 2026-12-19.
+
+---
+
 ### DEC-31 · 2026-12-18 · Le retour du téléphone ramène à la liste
 
 - **Décision :** ouvrir la fiche d'un livre ou l'ajout écrit une entrée dans l'historique du navigateur. Le retour du téléphone (geste ou bouton) ferme alors cet écran et ramène à la liste, à la même position ; la liste est relue, sans clignoter. Fermer l'écran par l'appli retire son entrée : un retour depuis la liste quitte l'appli. Les étapes à l'intérieur de l'ajout et de l'étagère n'ont pas d'entrée : le retour ferme tout l'écran, et une liste d'étagère non validée est perdue sans confirmation.
