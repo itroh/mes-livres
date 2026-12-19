@@ -8,7 +8,7 @@ Dernière revue : 2026-12-18
 
 - **Fin de la revue (2026-12-18), à faire :**
   - Sécurité : une CSP et `frame-ancestors 'none'` dans `public/_headers`, à tester sur le téléphone (module WASM du scanner, images des catalogues) ; une taille maximale pour les colonnes texte de `livres` ; un plafond aussi sur `/api/verifier`.
-  - Accessibilité : retirer l'`aria-label` des lignes de l'étagère (il cache le titre et la raison du doute) ; un focus visible sur « Prendre la photo » sans caméra (`.lecteur:focus-visible + label` dans `app.css`) ; la couleur du placeholder de la recherche ; `aria-live` sur le nombre de livres ; le focus au changement d'écran de la connexion ; `<span>` au lieu de `<div>` et `<p>` dans le bouton d'une ligne.
+  - Accessibilité : la fiche, l'ajout et l'étagère n'ont pas de `h1`, et `document.title` ne change pas d'un écran à l'autre.
   - Design : l'échelle de 4 px (18 et 14 px), le rayon de `.alerte`, `.seg-mode` et les pictogrammes recopiés ; « Le livre et sa couverture seront effacés » même sans couverture.
   - Rapidité : des vignettes plus petites dans la liste (Open Library `-M`, vignette de la photo détourée) ; charger l'ajout et la fiche à la demande ; un `Intl.Collator` partagé pour le tri.
 

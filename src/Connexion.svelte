@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { base } from "./lib/base.ts";
   import { messageErreur } from "./lib/erreurs.ts";
   import Alerte from "./Alerte.svelte";
@@ -22,9 +23,13 @@
   const ATTENTES = { connexion: "Connexion…", oubli: "Envoi…", nouveau: "Enregistrement…" };
   const nouveauMotDePasse = $derived(mode === "nouveau");
 
-  function changer(vers: Mode) {
+  // Le titre reçoit le focus quand on change d'écran, pour que les lecteurs d'écran l'annoncent.
+  let titre = $state<HTMLElement>();
+  async function changer(vers: Mode) {
     mode = vers;
     erreur = info = "";
+    await tick();
+    titre?.focus();
   }
 
   // Les appels à Supabase, chacun ramené à { error } ; une panne réseau devient le code « reseau ».
@@ -56,7 +61,7 @@
 </header>
 
 <form class="champs" onsubmit={valider}>
-  <h2>{TITRES[mode]}</h2>
+  <h2 bind:this={titre} tabindex="-1">{TITRES[mode]}</h2>
   {#if mode !== "nouveau"}
     <p class="champ">
       <label for="email">E-mail</label>

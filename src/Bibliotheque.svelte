@@ -167,7 +167,7 @@
         {#await chargement then livres}
           {@const n = filtrer(livres, recherche, filtres).length}
           {#if livres.length > 0}
-            <p class="nombre">{n} {n > 1 ? "livres" : "livre"}{#if n !== livres.length}{` sur ${livres.length}`}{/if}</p>
+            <p class="nombre" aria-live="polite">{n} {n > 1 ? "livres" : "livre"}{#if n !== livres.length}{` sur ${livres.length}`}{/if}</p>
           {/if}
         {/await}
       </div>
@@ -264,19 +264,19 @@
                 <span class="lecteur">Pas de couverture</span>
               </span>
             {/if}
-            <div class="texte">
-              <p class="titre">{livre.titre}</p>
-              <p class="auteur">{#if livre.auteur}{livre.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
+            <span class="texte">
+              <span class="titre">{livre.titre}</span>
+              <span class="auteur">{#if livre.auteur}{livre.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</span>
               {#if livre.lieu}
-                <p class="lieu">
+                <span class="lieu">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM14.2 10a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0" />
                   </svg>
                   <span class="lecteur">Lieu :</span>{livre.lieu}
-                </p>
+                </span>
               {/if}
-              {#if livre.pret_sens && livre.pret_nom}<p class="pret"><Pret sens={livre.pret_sens} nom={livre.pret_nom} /></p>{/if}
-            </div>
+              {#if livre.pret_sens && livre.pret_nom}<span class="pret"><Pret sens={livre.pret_sens} nom={livre.pret_nom} /></span>{/if}
+            </span>
             {#if livre.annee}
               <span class="annee">{livre.annee}</span>
             {:else}
@@ -424,12 +424,12 @@
     background: var(--color-paper); outline: 1px dashed var(--color-muted);
   }
   .sans-couverture svg { width: 22px; height: 22px; }
-  .texte { min-width: 0; }
-  .titre { margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
-  .auteur { margin: 2px 0 0; font-size: 0.9375rem; overflow-wrap: break-word; }
+  .texte { display: block; min-width: 0; }
+  .titre { display: block; margin: 0; color: var(--color-ink); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+  .auteur { display: block; margin: 2px 0 0; font-size: 0.9375rem; overflow-wrap: break-word; }
   .lieu { display: flex; align-items: flex-start; gap: 4px; margin: 4px 0 0; color: var(--color-muted); font-size: 0.875rem; overflow-wrap: anywhere; }
   .lieu svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
-  .pret { margin: 6px 0 0; }
+  .pret { display: block; margin: 6px 0 0; }
   .annee { padding-top: 2px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
   .annee.inconnu { max-width: 7ch; text-align: right; font-size: 0.8125rem; line-height: 1.3; }
   .inconnu { color: var(--color-muted); }
@@ -446,8 +446,4 @@
   .vide-titre { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
   .vide .btn-principal { margin-top: 20px; }
 
-  .lecteur {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); white-space: nowrap;
-  }
 </style>

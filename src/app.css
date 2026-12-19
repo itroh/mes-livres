@@ -198,6 +198,11 @@ fieldset.champ legend { padding: 0; margin-bottom: 4px; color: var(--color-ink);
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+/* Un champ fichier caché : son libellé, qui fait bouton, montre le focus. */
+.lecteur:focus-visible + label { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+/* Le texte d'exemple d'un champ reste lisible (4,5:1) : Safari le met sinon en gris clair. */
+::placeholder { color: var(--color-muted); opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-principal, .picto { transition: none; }

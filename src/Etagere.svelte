@@ -287,7 +287,7 @@
   {#snippet ligne(l: Livre)}
     <li class:choisie={l === actif}>
       <label class="case"><input type="checkbox" bind:checked={l.coche} aria-label="Ajouter « {l.titre} »" /></label>
-      <button type="button" class="livre" onclick={() => (choisi = liste.indexOf(l))} aria-label="Montrer le livre n° {l.n} sur la photo">
+      <button type="button" class="livre" onclick={() => (choisi = liste.indexOf(l))}>
         <span class="num">{l.n}</span>
         <span>
           <span class="titre">{l.titre}</span>
@@ -378,7 +378,7 @@
   .lignes li.choisie { margin: 0 -20px; padding: 0 20px; background: var(--color-paper-2); }
   /* La case fait 22 px ; son libellé donne la cible de 44 × 48 px. */
   .case { display: grid; place-items: center; width: 44px; height: 48px; margin-left: -11px; cursor: pointer; }
-  .case input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-ink); }
+  .case input { width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--color-ink); }
   .livre {
     display: grid; grid-template-columns: 28px 1fr; gap: 8px; min-height: 48px; padding: 12px 0; text-align: left;
     border: 0; background: none; color: inherit; font: inherit; cursor: pointer;

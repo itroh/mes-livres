@@ -85,5 +85,4 @@
   .viseur { height: 340px; object-fit: contain; }
   .consigne { margin: 0; color: var(--color-muted); font-size: 0.9375rem; }
   label.btn-principal { cursor: pointer; }
-  input:focus-visible + label { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 </style>
