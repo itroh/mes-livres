@@ -5,6 +5,7 @@
   import Alerte from "./Alerte.svelte";
   import Pret from "./Pret.svelte";
   import { dejaSaisis } from "./lib/ajout.ts";
+  import { vignette } from "./lib/photo.ts";
   import { filtrer, trier, SANS_FILTRE, type Filtres, type Tri } from "./lib/liste.ts";
 
   let { email }: { email: string } = $props();
@@ -251,7 +252,7 @@
             {#if livre.couverture && !sansImage.has(livre.id)}
               <img
                 class="couverture"
-                src={livre.couverture}
+                src={vignette(livre.couverture)}
                 alt=""
                 loading="lazy"
                 onerror={() => (sansImage = new Set(sansImage).add(livre.id))}

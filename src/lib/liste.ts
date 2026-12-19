@@ -24,7 +24,8 @@ export function filtrer<L extends LivreListe>(livres: L[], recherche: string, f:
   );
 }
 
-const compare = (a: string, b: string) => a.localeCompare(b, "fr", { sensitivity: "base" });
+// Un seul comparateur pour tout le tri : localeCompare en recrée un à chaque comparaison.
+const compare = new Intl.Collator("fr", { sensitivity: "base" }).compare;
 
 /** Par titre, par nom d'auteur (les auteurs inconnus à la fin), ou du plus récent au plus ancien ajout. */
 export function trier<L extends LivreListe>(livres: L[], tri: Tri): L[] {

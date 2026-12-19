@@ -25,3 +25,10 @@ export function cheminPhoto(url: string | null | undefined): string | null {
   const m = url?.match(/\/storage\/v1\/object\/public\/couvertures\/([^?#]+)$/);
   return m ? decodeURIComponent(m[1]) : null;
 }
+
+/** DEC-36 : l'image d'une couverture à la taille d'une vignette de la liste (48 × 72 px), quand la source sait la réduire.
+ * Open Library : la taille moyenne plutôt que la grande ; Inventaire : 200 × 300. Les autres sont rendues telles quelles. */
+export function vignette(url: string): string {
+  if (url.startsWith("https://covers.openlibrary.org/")) return url.replace(/-L\.jpg/, "-M.jpg");
+  return url.replace(/^(https:\/\/inventaire\.io\/img\/entities\/)([0-9a-f]{40})$/, "$1200x300/$2");
+}

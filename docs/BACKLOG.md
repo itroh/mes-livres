@@ -9,7 +9,6 @@ Dernière revue : 2026-12-18
 - **Fin de la revue (2026-12-18), à faire :**
   - Accessibilité : la fiche, l'ajout et l'étagère n'ont pas de `h1`, et `document.title` ne change pas d'un écran à l'autre.
   - Design : les pictogrammes recopiés d'un écran à l'autre (coche des segments, croix, « pas de couverture ») ; un survol pour `.btn-danger`.
-  - Rapidité : des vignettes plus petites dans la liste (Open Library `-M`, vignette de la photo détourée) ; charger l'ajout et la fiche à la demande ; un `Intl.Collator` partagé pour le tri.
 
 ## Next
 
@@ -20,6 +19,7 @@ Dernière revue : 2026-12-18
 
 ## Later
 
+- **Vignette de la couverture détourée (DEC-36) :** la liste charge la photo détourée en entier (600 px de haut) ; une vignette de 216 px, faite au détourage, l'allégerait. Supabase ne réduit les images qu'en offre payante.
 - **La liste lisible hors ligne (DEC-30) :** un service worker qui garde l'enveloppe de l'appli (`index.html`, `/assets/`, le module du scanner) et la dernière liste lue, pour ouvrir l'appli sans réseau. À concevoir : ce qu'on montre hors ligne, ce qu'on désactive (ajout, modification), et à quoi sert l'appli sans réseau (vérifier un doublon en librairie ? retrouver un livre ?). Repoussée par Hortense le 2026-12-18.
 - **Écran noir à la sortie de l'appli installée avec Firefox (DEC-31) :** un retour depuis la liste laisse un écran noir. C'est un bogue de Firefox ([1967825](https://bugzilla.mozilla.org/show_bug.cgi?id=1967825)), pas de l'appli ; Hortense le tolère (2026-12-18). À revoir si Firefox le corrige, ou si l'appli est installée depuis Chrome.
 - **Comparer les sources (H3, DEC-25) :** quand la bibliothèque compte une centaine de livres, lancer `scripts/test-isbn.mjs` sur ses ISBN et remplir la colonne « juste ? ». Lire aussi les temps d'ajout avec `supabase/mesures.sql`.
