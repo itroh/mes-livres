@@ -194,9 +194,9 @@
     </div>
 
     <div class="champs">
-      <p class="champ"><label for="titre">Titre</label><input id="titre" bind:value={champs.titre} required /></p>
-      <p class="champ"><label for="auteur">Auteur</label><input id="auteur" bind:value={champs.auteur} /></p>
-      <p class="champ"><label for="editeur">Éditeur</label><input id="editeur" bind:value={champs.editeur} /></p>
+      <p class="champ"><label for="titre">Titre</label><input id="titre" bind:value={champs.titre} required maxlength="1000" /></p>
+      <p class="champ"><label for="auteur">Auteur</label><input id="auteur" bind:value={champs.auteur} maxlength="1000" /></p>
+      <p class="champ"><label for="editeur">Éditeur</label><input id="editeur" bind:value={champs.editeur} maxlength="1000" /></p>
       <p class="champ">
         <label for="annee">Année de l'édition</label>
         <input id="annee" class="courte" bind:value={champs.annee} inputmode="numeric" pattern={"[0-9]{4}"} maxlength="4" aria-describedby="aide-annee" />

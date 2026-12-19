@@ -243,7 +243,7 @@
     <p class="consigne">Une étagère à la fois, entière dans le cadre, prise de face.</p>
     <p class="champ">
       <label for="lieu-etagere">Lieu de ces livres</label>
-      <input id="lieu-etagere" bind:value={lieu} list="lieux-etagere" autocomplete="off" aria-describedby="aide-lieu-etagere" />
+      <input id="lieu-etagere" bind:value={lieu} list="lieux-etagere" autocomplete="off" maxlength="200" aria-describedby="aide-lieu-etagere" />
       <span id="aide-lieu-etagere" class="aide">Pour tous les livres de la photo. Facultatif.</span>
     </p>
     <datalist id="lieux-etagere">{#each lieux as l (l)}<option value={l}></option>{/each}</datalist>
@@ -266,7 +266,7 @@
     {#if modifierLieu}
       <p class="champ lieu-champ">
         <label for="lieu-liste">Lieu de ces livres</label>
-        <input id="lieu-liste" bind:value={lieu} list="lieux-etagere" autocomplete="off" />
+        <input id="lieu-liste" bind:value={lieu} list="lieux-etagere" autocomplete="off" maxlength="200" />
       </p>
       <datalist id="lieux-etagere">{#each lieux as l (l)}<option value={l}></option>{/each}</datalist>
     {:else}

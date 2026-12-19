@@ -23,7 +23,15 @@ create table public.livres (
   -- ou à la photo de la couverture prise. Fiche : de là à la fiche affichée (recherche ISBN, ou lecture de la couverture).
   duree_capture_ms int,
   duree_fiche_ms int,
-  check ((pret_sens is null) = (pret_nom is null)) -- un prêt a toujours un nom, et un nom toujours un prêt
+  check ((pret_sens is null) = (pret_nom is null)), -- un prêt a toujours un nom, et un nom toujours un prêt
+  -- DEC-35 : des tailles larges pour un vrai livre, qui empêchent d'écrire des mégaoctets par l'API.
+  constraint livres_tailles check (
+    char_length(titre) <= 1000 and char_length(auteur) <= 1000 and char_length(editeur) <= 1000
+    and char_length(isbn) <= 20 and char_length(couverture) <= 2000
+    and char_length(lieu) <= 200 and char_length(pret_nom) <= 200
+    and pg_column_size(sources) <= 4000
+    and cardinality(champs_manquants) <= 10 and cardinality(champs_corriges) <= 10
+  )
 );
 
 create index livres_proprietaire on public.livres (proprietaire, ajoute_le desc);

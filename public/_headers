@@ -1,3 +1,14 @@
 # Les fichiers de /assets/ portent un hash dans leur nom : un nouveau build change le nom, on peut donc les garder un an.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# DEC-35 : la politique de sécurité du contenu. Une adresse absente d'ici est bloquée par le navigateur :
+# une nouvelle source d'images ou un nouveau service (PostHog…) doit y être ajouté.
+# - images : nos fichiers, les aperçus (blob:), les couvertures de Supabase, de la BnF, d'Inventaire et d'Open Library (qui renvoie vers archive.org) ;
+# - script : 'wasm-unsafe-eval' pour compiler le module de lecture du code-barres (DEC-10), aucun script en ligne ;
+# - style : 'unsafe-inline' pour les attributs style que Svelte écrit (le zoom de l'étagère).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://yymyotrylzaplzzopvph.supabase.co https://openapi.bnf.fr https://inventaire.io https://covers.openlibrary.org https://archive.org https://*.archive.org; connect-src 'self' https://yymyotrylzaplzzopvph.supabase.co; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()

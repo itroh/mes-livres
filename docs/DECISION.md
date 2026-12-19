@@ -21,6 +21,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-35 · 2026-12-19 · Une politique de sécurité du contenu, et des tailles maximales dans la base
+
+- **Décision :** `public/_headers` envoie une politique de sécurité du contenu (CSP) sur tout le site. Le navigateur n'accepte que nos fichiers, Supabase (requêtes et couvertures détourées), les images de la BnF, d'Inventaire et d'Open Library (qui renvoie vers `archive.org`), les aperçus `blob:`, la compilation du module du scanner (`'wasm-unsafe-eval'`) et les attributs `style` de Svelte ; aucun script en ligne, aucune page ne peut afficher l'appli dans un cadre (`frame-ancestors 'none'`). S'y ajoutent `X-Content-Type-Options`, `Referrer-Policy` et `Permissions-Policy` (caméra pour le site seul). La table `livres` reçoit une contrainte de tailles (`livres_tailles`) : 1 000 caractères pour le titre, l'auteur et l'éditeur, 200 pour le lieu et le nom du prêt, 2 000 pour l'adresse de la couverture ; les champs de saisie ont les mêmes limites. Pas de plafond sur `/api/verifier`.
+- **Pourquoi :** la session Supabase est gardée dans le navigateur : sans CSP, une faille ou une dépendance compromise pourrait l'envoyer ailleurs, et l'appli pouvait être affichée dans une autre page. Vérifié dans Chrome sur le site servi par `wrangler pages dev` : couvertures de la BnF, d'Inventaire et d'Open Library chargées, scanner et module WebAssembly en marche, aucun blocage ; une image, une requête et un script d'ailleurs bloqués. Les tailles empêchent de remplir la base gratuite par l'API. L'inscription étant fermée (DEC-30), un plafond sur la vérification au catalogue ne protégerait que de soi-même.
+- **Conséquences :** `public/_headers`, `supabase/schema.sql` (la contrainte, à ajouter dans Supabase), `src/Ajout.svelte`, `src/FicheLivre.svelte`, `src/LieuPret.svelte`, `src/Etagere.svelte`, `AGENTS.md`, `BACKLOG.md` (PostHog devra entrer dans la CSP). Toute nouvelle source d'images ou nouveau service passe d'abord par `public/_headers`.
+- **Source :** revue du code, choix d'Hortense dans Claude Code, 2026-12-19.
+
+---
+
 ### DEC-34 · 2026-12-19 · Le titre du doublon tient sur une ligne
 
 - **Décision :** le titre de l'avertissement de doublon devient « Déjà dans votre bibliothèque », et pour une autre édition « Édition 2012 déjà présente ». La suite ne change pas (« Vous pouvez l'ajouter quand même. », « Vous pouvez ajouter celle de 2019. »). Remplace, dans DEC-33, les deux titres.

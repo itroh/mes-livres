@@ -15,7 +15,7 @@
 
 <p class="champ">
   <label for="lieu">Lieu</label>
-  <input id="lieu" bind:value={saisie.lieu} list="lieux" autocomplete="off" aria-describedby="aide-lieu" />
+  <input id="lieu" bind:value={saisie.lieu} list="lieux" autocomplete="off" maxlength="200" aria-describedby="aide-lieu" />
   <span id="aide-lieu" class="aide">Une pièce, une étagère.</span>
 </p>
 <datalist id="lieux">{#each lieux as l (l)}<option value={l}></option>{/each}</datalist>
@@ -36,7 +36,7 @@
 {#if saisie.sens}
   <p class="champ">
     <label for="pret-nom">{saisie.sens === "a" ? "À qui ?" : "Par qui ?"}</label>
-    <input id="pret-nom" bind:value={saisie.nom} list="noms" autocomplete="off" required />
+    <input id="pret-nom" bind:value={saisie.nom} list="noms" autocomplete="off" required maxlength="200" />
   </p>
   <datalist id="noms">{#each noms as n (n)}<option value={n}></option>{/each}</datalist>
 {/if}
