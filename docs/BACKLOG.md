@@ -7,7 +7,6 @@ Dernière revue : 2026-12-18
 ## Now
 
 - **Fin de la revue (2026-12-18), à faire :**
-  - Accessibilité : la fiche, l'ajout et l'étagère n'ont pas de `h1`, et `document.title` ne change pas d'un écran à l'autre.
   - Design : les pictogrammes recopiés d'un écran à l'autre (coche des segments, croix, « pas de couverture ») ; un survol pour `.btn-danger`.
 
 ## Next

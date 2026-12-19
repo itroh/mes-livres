@@ -97,6 +97,11 @@
     quitte = id;
     history.pushState({ ecran: true }, "");
   }
+  // Le titre de l'onglet suit l'écran (DEC-37) : la fiche et l'ajout ont le leur.
+  $effect(() => {
+    if (!ouvert && !ajout) document.title = "Ma bibliothèque · Mes livres";
+  });
+
   // C'est l'appli qui rend la position de la liste (revenir), pas le navigateur.
   history.scrollRestoration = "manual";
   // Fermé par l'appli : on retire aussi son entrée de l'historique.

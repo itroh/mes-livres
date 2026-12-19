@@ -46,6 +46,10 @@
 
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
+  // Le titre de l'onglet : le titre du livre (DEC-37).
+  $effect(() => {
+    document.title = `${mode === "modifier" ? "Modifier le livre" : courant.titre} · Mes livres`;
+  });
 
   function modifier() {
     champs = { titre: courant.titre, auteur: courant.auteur ?? "", editeur: courant.editeur ?? "", annee: courant.annee ? String(courant.annee) : "" };
@@ -162,7 +166,7 @@
   <form class="modifier" onsubmit={enregistrer}>
     <div class="tete tete-cheval">
       <div class="barre">
-        <h2 class="titre-ecran" bind:this={titre} tabindex="-1">Modifier le livre</h2>
+        <h1 class="titre-ecran" bind:this={titre} tabindex="-1">Modifier le livre</h1>
         <button type="button" class="picto" aria-label="Annuler les modifications" onclick={() => ((mode = "voir"), (erreur = ""))} disabled={!!attente}>
           {@render picto(CROIX)}
         </button>
@@ -234,7 +238,7 @@
           {@render sansCouverture()}
         {/if}
         <div class="texte">
-          <h2 bind:this={titre} tabindex="-1">{courant.titre}</h2>
+          <h1 bind:this={titre} tabindex="-1">{courant.titre}</h1>
           <p class="auteur">{#if courant.auteur}{courant.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</p>
         </div>
       </div>
@@ -281,11 +285,11 @@
   .retour :global(svg) { width: 20px; height: 20px; flex: none; }
   .pictos { display: flex; gap: 4px; }
   .picto.danger { color: var(--color-danger); }
-  .titre-ecran:focus, h2:focus { outline: none; }
+  .titre-ecran:focus, h1:focus { outline: none; }
 
   .texte { min-width: 0; padding-bottom: 2px; }
   /* Le titre du livre ; le nom de l'écran garde le style commun (.titre-ecran). */
-  .texte h2 {
+  .texte h1 {
     margin: 0; color: var(--color-ink);
     font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; overflow-wrap: break-word;
   }

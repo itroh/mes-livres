@@ -25,6 +25,9 @@
 
   // Le titre reçoit le focus quand on change d'écran, pour que les lecteurs d'écran l'annoncent.
   let titre = $state<HTMLElement>();
+  $effect(() => {
+    document.title = `${TITRES[mode]} · Mes livres`;
+  });
   async function changer(vers: Mode) {
     mode = vers;
     erreur = info = "";

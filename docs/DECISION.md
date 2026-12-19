@@ -21,6 +21,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-37 · 2026-12-19 · Un titre principal par écran, et le titre de l'onglet qui suit
+
+- **Décision :** chaque écran a un `h1` : « Ma bibliothèque », le titre du livre sur sa fiche, « Modifier le livre », « Ajouter un livre », « Ajouter des livres » (l'étagère, dont les sections passent en `h2`). Le titre de l'onglet suit l'écran : « Ma bibliothèque · Mes livres », « Le Parfum · Mes livres », « Se connecter · Mes livres »… Le rendu ne change pas : les styles des titres étaient déjà fixés.
+- **Pourquoi :** les lecteurs d'écran naviguent par titres et annoncent le titre de la page ; la fiche, l'ajout et l'étagère n'avaient qu'un `h2`, et l'onglet disait toujours « Mes livres » (revue, WCAG 2.4.2 et 1.3.1). Vérifié dans Chrome, écran par écran, retour du téléphone compris.
+- **Conséquences :** `src/Bibliotheque.svelte`, `src/FicheLivre.svelte`, `src/Ajout.svelte`, `src/Etagere.svelte`, `src/Connexion.svelte`, `DESIGN.md` (accessibilité), `BACKLOG.md`.
+- **Source :** revue du code, demande d'Hortense dans Claude Code, 2026-12-19.
+
+---
+
 ### DEC-36 · 2026-12-19 · Des vignettes légères dans la liste
 
 - **Décision :** la liste affiche les couvertures en petite taille quand la source sait la réduire : la taille moyenne d'Open Library (`-M.jpg` au lieu de `-L.jpg`) et le 200 × 300 d'Inventaire (`/img/entities/200x300/…`). L'adresse gardée dans la base ne change pas : la fiche montre toujours l'image entière. La BnF (déjà petite) et la couverture détourée restent telles quelles. Le tri réutilise un seul comparateur (`Intl.Collator`).

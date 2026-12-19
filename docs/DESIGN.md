@@ -102,6 +102,7 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - Contraste du texte d'au moins 4,5:1, cibles tactiles d'au moins 44 px.
 - Jamais une information portée par la seule couleur : toujours un libellé, une icône ou une forme. Cela vaut pour les doublons et les prêts.
 - Chaque icône a un nom lisible par les lecteurs d'écran ; tout se fait au clavier, avec un focus visible.
+- Chaque écran a un seul `h1` (le nom de l'écran, ou le titre du livre sur sa fiche), qui reçoit le focus à l'ouverture ; les sections en `h2`. Le titre de l'onglet suit l'écran : « Ajouter un livre · Mes livres » (DEC-37).
 - Le texte d'exemple d'un champ (placeholder) est en `--color-muted`, pour garder 4,5:1 partout (Safari le met sinon en gris clair).
 - Besoins propres au public : à définir.
 

@@ -28,6 +28,10 @@
   let confirmerReprise = $state<HTMLDialogElement>();
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
+  // Le titre de l'onglet (DEC-37) ; un livre scanné depuis la photo (scan) a celui de l'ajout.
+  $effect(() => {
+    if (!scan) document.title = "Ajouter des livres · Mes livres";
+  });
   $effect(() => () => photo && URL.revokeObjectURL(photo.url));
   // Fermer l'écran pendant la lecture l'arrête : l'appel à l'IA ne continue pas pour rien.
   let ferme = false;
@@ -185,7 +189,7 @@
 
 {#snippet barre(nom: string, retour = false)}
   <div class="barre">
-    <h2 class="titre-ecran" bind:this={titre} tabindex="-1">{nom}</h2>
+    <h1 class="titre-ecran" bind:this={titre} tabindex="-1">{nom}</h1>
     <button type="button" class="picto" aria-label={retour ? "Reprendre la photo" : "Fermer"} onclick={() => (retour ? confirmerReprise?.showModal() : fermer(ajoutes > 0))} disabled={!!attente && etape !== "lecture"}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
@@ -299,15 +303,15 @@
   {/snippet}
 
   {#if doutes.length}
-    <h3 class="section">À vérifier · {doutes.length}</h3>
+    <h2 class="section">À vérifier · {doutes.length}</h2>
     <ul class="lignes">{#each doutes as l (l.n)}{@render ligne(l)}{/each}</ul>
   {/if}
   {#if prets.length}
-    <h3 class="section">Reconnus · {prets.length}</h3>
+    <h2 class="section">Reconnus · {prets.length}</h2>
     <ul class="lignes">{#each prets as l (l.n)}{@render ligne(l)}{/each}</ul>
   {/if}
   {#if illisibles.length}
-    <h3 class="section">Illisibles · {illisibles.length}</h3>
+    <h2 class="section">Illisibles · {illisibles.length}</h2>
     <p class="consigne gauche">Vous les scannerez après l'ajout.</p>
     <ul class="lignes">
       {#each illisibles as l (l.n)}

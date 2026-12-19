@@ -35,6 +35,10 @@
   // Le nom de l'écran reçoit le focus à chaque étape, pour les lecteurs d'écran.
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
+  // Le titre de l'onglet suit l'écran (DEC-37) ; l'étagère a le sien.
+  $effect(() => {
+    if (!etagere) document.title = "Ajouter un livre · Mes livres";
+  });
   // DEC-14 : la couverture détourée, gardée en mémoire jusqu'à la confirmation (RM-04), et son aperçu.
   let photo = $state<Blob | null>(null);
   const apercu = $derived(photo ? URL.createObjectURL(photo) : "");
@@ -157,7 +161,7 @@
 
 {#snippet barre()}
   <div class="barre">
-    <h2 class="titre-ecran" bind:this={titre} tabindex="-1">Ajouter un livre</h2>
+    <h1 class="titre-ecran" bind:this={titre} tabindex="-1">Ajouter un livre</h1>
     <button type="button" class="picto" aria-label="Annuler l'ajout" onclick={() => fermer(false)} disabled={!!attente}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
