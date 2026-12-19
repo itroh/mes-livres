@@ -24,12 +24,12 @@ test("mesurer (RM-08) : source gardée, champ corrigé, champ manquant rempli, c
 test("messageDoublon (RM-01) : sans majuscules ni accents ; autre édition signalée avec son année", () => {
   const livres = [{ titre: "L'affaire Tournesol", auteur: "Hergé", annee: 1981 }];
   assert.equal(messageDoublon(livres, "Maus", "Art Spiegelman", "1998"), null);
-  assert.deepEqual(messageDoublon(livres, "l'affaire tournesol", "HERGE", "1981"), { quoi: "Ce livre est déjà dans votre bibliothèque.", suite: "Vous pouvez l'ajouter quand même." });
+  assert.deepEqual(messageDoublon(livres, "l'affaire tournesol", "HERGE", "1981"), { quoi: "Déjà dans votre bibliothèque", suite: "Vous pouvez l'ajouter quand même." });
   assert.deepEqual(messageDoublon(livres, "L'affaire tournesol", "Hergé", "2013"), {
-    quoi: "Vous avez déjà ce livre dans une autre édition (1981).",
+    quoi: "Édition 1981 déjà présente",
     suite: "Vous pouvez ajouter celle de 2013.",
   });
-  assert.deepEqual(messageDoublon(livres, "L'affaire tournesol", "Hergé", ""), { quoi: "Ce livre est déjà dans votre bibliothèque.", suite: "Vous pouvez l'ajouter quand même." });
+  assert.deepEqual(messageDoublon(livres, "L'affaire tournesol", "Hergé", ""), { quoi: "Déjà dans votre bibliothèque", suite: "Vous pouvez l'ajouter quand même." });
   // Même auteur, autre titre : pas un doublon.
   assert.equal(messageDoublon(livres, "Tintin au Tibet", "Hergé", "1960"), null);
 });
