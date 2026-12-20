@@ -51,6 +51,10 @@ test("verifierLivre confirme un livre trouvé, signale un autre auteur, un livre
   assert.equal((await verifierLivre({ titre: "Un gaffeur sachant gaffer", auteur: "Morris" }, catalogue(notice("Un gaffeur sachant gaffer", "Franquin")))).etat, "auteur");
   assert.equal((await verifierLivre({ titre: "Images de rue" }, catalogue(""))).etat, "introuvable");
   assert.equal((await verifierLivre({ titre: "Tintin n°18", auteur: "Hergé" }, catalogue(notice("Tintin au Tibet", "Hergé")))).etat, "serie");
+  // Une notice d'ensemble (année ouverte « 2001- ») ne confirme pas un tome : elle porte l'année et l'éditeur de la série.
+  const ensemble = notice("Le cycle des robots", "Asimov").replace("</srw:record>", `<mxc:datafield tag="210" ind1=" " ind2=" "><mxc:subfield code="c">Éd. J'ai lu</mxc:subfield><mxc:subfield code="d">2001-</mxc:subfield></mxc:datafield></srw:record>`);
+  assert.equal((await verifierLivre({ titre: "Le Cycle des robots 2", auteur: "Isaac Asimov" }, catalogue(ensemble))).etat, "introuvable");
+  assert.equal((await verifierLivre({ titre: "Le Cycle des robots", auteur: "Isaac Asimov" }, catalogue(ensemble))).etat, "confirme");
   const enPanne = (async () => { throw new Error("réseau"); }) as unknown as typeof fetch;
   assert.equal((await verifierLivre({ titre: "Le Passage", auteur: "Justin Cronin" }, enPanne)).etat, "panne");
 });

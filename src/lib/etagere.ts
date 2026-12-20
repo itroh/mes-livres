@@ -151,7 +151,11 @@ export async function verifierLivre(livre: { titre: string; auteur?: string }, f
     const xml = await f(sru(q), { headers: { "User-Agent": "mes-livres" }, signal: AbortSignal.timeout(8000) })
       .then((r) => (r.ok ? r.text() : null)).catch(() => null);
     if (xml === null) { panne = true; break; } // le catalogue ne répond pas : inutile d'attendre 8 s de plus par requête
-    for (const n of xml.split("<srw:record>").slice(1).map(lireUnimarc)) {
+    for (const rec of xml.split("<srw:record>").slice(1)) {
+      // Une notice d'ensemble (« Le cycle des robots », J'ai lu, 2001-) décrit toute la série, pas un tome : avec un numéro lu, elle
+      // confirmerait le tome avec l'année et l'éditeur de la série. Son année est ouverte (210 ou 214 $d « 2001- »).
+      if (tome(livre.titre) !== null && [...sf(rec, "210", "d"), ...sf(rec, "214", "d")].some((d) => /\d{4}\s*-\s*$/.test(d))) continue;
+      const n = lireUnimarc(rec);
       const titre = n.titre ?? "";
       if (ressemblance(livre.titre, titre) < 0.5 && ressemblance(sansTome(livre.titre), titre) < 0.5) continue;
       if (communs(livre.titre, titre) < Math.min(2, mots(sansTome(livre.titre)).length)) continue; // « Tintin n°18 » n'est pas « Tintin au Tibet »
