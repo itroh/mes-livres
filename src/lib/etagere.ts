@@ -72,9 +72,6 @@ export function nettoyerEtagere(brut: unknown, l: number, h: number): LivreLu[] 
   });
 }
 
-/** DEC-26 : la photo part tournée d'un quart de tour (sens horaire) ; ses cadres reviennent dans la photo à l'endroit, haute de `hauteur` px. */
-export const redresserCadre = ({ x1, y1, x2, y2 }: Cadre, hauteur: number): Cadre => ({ x1: y1, y1: hauteur - x2, x2: y2, y2: hauteur - x1 });
-
 /** L'ordre de l'étagère : les livres debout de gauche à droite, puis les livres couchés de haut en bas. */
 export function ordonner<T extends { cadre: Cadre }>(livres: T[]): T[] {
   const debout = (c: Cadre) => c.y2 - c.y1 >= c.x2 - c.x1;

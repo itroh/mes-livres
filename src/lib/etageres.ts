@@ -2,25 +2,20 @@
 // La photo reste dans la mémoire du téléphone : elle part à l'IA, n'est rangée nulle part, et disparaît avec l'écran (RM-05).
 import { base } from "./base.ts";
 import type { Source } from "./fiche.ts";
-import { redresserCadre, tailleEnvoi, type LivreLu, type Verdict } from "./etagere.ts";
+import { tailleEnvoi, type LivreLu, type Verdict } from "./etagere.ts";
 
 export type Photo = { url: string; largeur: number; hauteur: number; image: string };
 
 const toile = (l: number, h: number) => Object.assign(document.createElement("canvas"), { width: l, height: h });
 
-/** La photo à l'endroit, réduite à la taille que l'IA lira (son adresse, pour l'afficher), et sa copie tournée d'un quart de tour,
- * en JPEG base64, à envoyer (DEC-26 : les tranches à l'horizontale se lisent un peu mieux). */
+/** La photo réduite à la taille que l'IA lira : son adresse, pour l'afficher, et son JPEG en base64, à envoyer.
+ * Envoyée telle que prise, sans quart de tour (DEC-40). */
 export async function preparerPhoto(source: ImageBitmap): Promise<Photo> {
   const [largeur, hauteur] = tailleEnvoi(source.width, source.height);
   const droite = toile(largeur, hauteur);
   droite.getContext("2d")!.drawImage(source, 0, 0, largeur, hauteur);
-  const tournee = toile(hauteur, largeur);
-  const ctx = tournee.getContext("2d")!;
-  ctx.translate(hauteur, 0);
-  ctx.rotate(Math.PI / 2);
-  ctx.drawImage(droite, 0, 0);
   const blob = await new Promise<Blob | null>((fin) => droite.toBlob(fin, "image/jpeg", 0.85));
-  return { url: blob ? URL.createObjectURL(blob) : "", largeur, hauteur, image: tournee.toDataURL("image/jpeg", 0.85).split(",")[1] };
+  return { url: blob ? URL.createObjectURL(blob) : "", largeur, hauteur, image: droite.toDataURL("image/jpeg", 0.85).split(",")[1] };
 }
 
 const entetes = async () => {
@@ -28,12 +23,12 @@ const entetes = async () => {
   return { Authorization: `Bearer ${data.session?.access_token ?? ""}`, "Content-Type": "application/json" };
 };
 
-/** Les livres lus sur la photo, cadres ramenés dans la photo à l'endroit ; sinon le message à afficher. */
+/** Les livres lus sur la photo, avec leurs cadres ; sinon le message à afficher. */
 export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<LivreLu[] | string> {
   const rep = await fetch("/api/etagere", {
     method: "POST",
     headers: await entetes(),
-    body: JSON.stringify({ image: photo.image, largeur: photo.hauteur, hauteur: photo.largeur }),
+    body: JSON.stringify({ image: photo.image, largeur: photo.largeur, hauteur: photo.hauteur }),
     signal,
   }).catch(() => null);
   if (signal.aborted) return "";
@@ -45,7 +40,7 @@ export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<Li
   }
   const livres: LivreLu[] | undefined = (await rep.json().catch(() => null))?.livres;
   if (!Array.isArray(livres)) return "La photo n'a pas pu être lue. Vérifiez votre connexion, puis réessayez.";
-  return livres.map((l) => ({ ...l, cadre: redresserCadre(l.cadre, photo.hauteur) }));
+  return livres;
 }
 
 /** Le verdict du catalogue pour chaque livre, dans l'ordre ; « panne » pour ceux dont le lot n'a pas abouti. */

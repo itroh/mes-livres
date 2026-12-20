@@ -1,5 +1,5 @@
 // POST /api/etagere : lit les livres d'une photo d'étagère (V2, DEC-27), pour une personne connectée.
-// Corps : { image: "<JPEG en base64>", largeur, hauteur }, la photo déjà tournée d'un quart de tour par le téléphone (DEC-26).
+// Corps : { image: "<JPEG en base64>", largeur, hauteur }, la photo telle que prise (DEC-40).
 // Rend { livres: [{ titre, auteur, editeur, cadre }] }, les cadres en pixels de l'image reçue. La photo n'est pas gardée.
 // Variables de Cloudflare Pages : SUPABASE_URL, et les secrets SUPABASE_SECRET_KEY et ANTHROPIC_API_KEY.
 import Anthropic from "@anthropic-ai/sdk";

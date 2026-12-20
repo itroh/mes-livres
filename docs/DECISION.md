@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-40 · 2026-12-20 · La photo d'étagère part à l'endroit, sans quart de tour
+
+- **Décision :** le téléphone envoie la photo d'étagère à Claude Sonnet telle qu'elle a été prise, sans la tourner d'un quart de tour ; les cadres rendus sont donc déjà dans la photo affichée. Remplace la photo tournée de DEC-27.
+- **Pourquoi :** sur une étagère d'une quarantaine de BD debout, photographiée téléphone à la verticale, la photo tournée donne 8, 3 puis 50 livres selon l'essai ; à l'endroit, 43, 40 et 42. La consigne décrit la scène à l'endroit (étagères coupées en haut ou en bas, livres debout ou couchés, de gauche à droite) : tournée, l'étagère ressemble à une pile de livres couchés. Les 5 étagères notées de DEC-26 étaient toutes prises téléphone à l'horizontale ; sur elles, la rotation n'apportait presque rien (138 livres justes sur 145 tournée, 136 à l'endroit, Sonnet).
+- **Conséquences :** `src/lib/etageres.ts` (plus de rotation ni de cadres à redresser), `src/lib/etagere.ts` (`redresserCadre` retiré), `functions/api/etagere.ts`, `EXPLORATION.md`.
+- **Source :** ajout d'une étagère de BD par Hortense (10 livres reconnus sur 20 à 30 lisibles), tests dans Claude Code, 2026-12-20.
+
+---
+
 ### DEC-39 · 2026-12-20 · « Compléter la fiche » : les éditions du catalogue, puis le scan ou l'ISBN tapé
 
 - **Décision :** sur la fiche d'un livre à qui il manque quelque chose (ISBN, année, éditeur ou couverture), un bouton « Compléter la fiche », sous les détails, dit ce qui manque (« Il manque l'année de l'édition et l'ISBN. »). Il ouvre l'écran « Compléter la fiche », qui cherche le livre au catalogue de la BnF avec ce que la fiche a déjà (titre, auteur, éditeur), sans rien faire taper. L'écran liste les éditions trouvées, celle de l'éditeur de la fiche en premier : couverture, éditeur et collection, année, nombre de pages, ISBN ; on touche la sienne (variante A de la maquette). Dessous, « Votre édition n'est pas là ? » : « Scanner » (le code-barres) ou « Taper l'ISBN » (un ISBN imprimé sans code-barres). Le choix, ou l'ISBN, ouvre une feuille « La fiche gagne » : les champs vides sont remplis par le catalogue ; un champ déjà rempli (titre, auteur, éditeur, couverture) est gardé, et l'écart est dit (« Gardé : Folio (au catalogue : Gallimard) »). Rien n'est enregistré sans « Compléter la fiche » (RM-04). Aucune édition trouvée : on le dit, et seuls le scan et l'ISBN tapé restent.
@@ -127,7 +136,7 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
-### DEC-27 · 2026-12-18 · L'ajout par la photo d'une étagère : Sonnet, la photo tournée, la BnF qui confirme, une liste à valider
+### DEC-27 · 2026-12-18 · L'ajout par la photo d'une étagère : Sonnet, la photo tournée, la BnF qui confirme, une liste à valider (la photo tournée : remplacée par DEC-40)
 
 - **Décision :** « Ajouter un livre » propose deux segments, « Un livre » et « Une étagère ». Pour une étagère : le lieu, demandé une fois pour toute la photo (facultatif), puis « Prendre la photo ». Le téléphone tourne la photo d'un quart de tour et l'envoie à Claude Sonnet 5.5 (`/api/etagere`), qui rend chaque livre avec le cadre de sa tranche ; chaque livre lisible est ensuite cherché par titre et auteur dans le catalogue de la BnF (`/api/verifier`, 8 livres par appel). L'écran de validation garde la photo en haut, qui cadre le livre touché dans la liste ; dessous, « À vérifier » d'abord, décochés (introuvable au catalogue, autre auteur au catalogue, série sans tome lisible, doublon), puis « Prêts à ajouter », cochés, dans l'ordre de l'étagère, puis les illisibles, sans case. « Ajouter N livres » les enregistre d'un coup ; les illisibles sont ensuite montrés à leur place sur la photo, avec « Scanner ce livre », qui ouvre l'ajout d'un livre avec le lieu déjà rempli. Les livres gardent le titre, l'auteur et l'éditeur lus sur la tranche, avec la source `ia` : le catalogue confirme, il ne remplace pas (une notice peut être une autre édition). Ni ISBN ni année : ils restent vides.
 - **Pourquoi :** c'est la combinaison qui se trompe le moins sur les 5 étagères notées (DEC-26) ; la vérification signale ce que l'IA aurait mal lu sans rien faire entrer de faux (RM-04). Sonnet coûte environ 0,03 $ par étagère, dix fois Haiku, mais Haiku ajoute des livres qui n'existent pas. La photo n'est rangée nulle part : elle part à Anthropic, reste dans la mémoire du téléphone le temps de la validation, puis disparaît (RM-05). Maquettes : `maquettes/etagere.html`, variante retenue par Hortense (la photo de B, la liste de A, à vérifier d'abord).

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, imagesEditions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
+import { nettoyerEtagere, ordonner, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, imagesEditions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
 
 test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
   assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
@@ -13,11 +13,6 @@ test("nettoyerEtagere borne les cadres, remet les coins dans l'ordre et nomme le
   assert.deepEqual(livres[0], { titre: "Le Passage", auteur: "Justin Cronin", editeur: "", cadre: { x1: 10, y1: 0, x2: 50, y2: 800 } });
   assert.equal(livres[1].titre, "illisible");
   assert.deepEqual(nettoyerEtagere("texte", 10, 10), []);
-});
-
-test("redresserCadre ramène un cadre de la photo tournée dans la photo à l'endroit", () => {
-  // Photo à l'endroit de 400 × 300 ; tournée, elle fait 300 × 400. Le coin en haut à gauche de la photo devient le coin en haut à droite.
-  assert.deepEqual(redresserCadre({ x1: 290, y1: 0, x2: 300, y2: 10 }, 300), { x1: 0, y1: 0, x2: 10, y2: 10 });
 });
 
 test("ordonner met les livres debout de gauche à droite, puis les livres couchés de haut en bas", () => {
