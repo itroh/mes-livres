@@ -13,6 +13,7 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 - **Conséquences :** `maquettes/etagere-couvertures.html`, `DESIGN.md` (ligne à cocher) ; à coder : `src/Etagere.svelte`, `src/lib/etagere.ts`, `functions/api/verifier.ts`, la source de la couverture (RM-08).
 - **Source :** test et maquette dans Claude Code, choix d'Hortense, 2026-12-20.
 - **Mise en œuvre, côté serveur (2026-12-20) :** la priorité est d'identifier les livres par leur tranche ; la couverture peut attendre (choix d'Hortense). La liste s'affiche dès la vérification (`/api/verifier`, 8 livres par appel), puis le téléphone demande les couvertures des livres confirmés en fond (`/api/couvertures`, 3 livres par appel, 16 requêtes au plus par livre : Cloudflare en permet 50 par appel). La chercher dans la même passe allongeait l'attente de la liste (le livre le plus lent : 11 s au lieu de 8). La vérification prend le filtre des textes imprimés, sans perte de livres confirmés (`docs/EXPLORATION.md`).
+- **Mise en œuvre, côté écran (2026-12-20) :** les livres ajoutés gardent leur couverture avec sa source (RM-08 : `bnf`, `openlibrary` ou `inventaire`). « Ajouter N livres » n'attend pas les couvertures : un livre ajouté avant l'arrivée de la sienne entre sans couverture.
 
 ---
 

@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { COCHE, CROIX } from "./lib/icones.ts";
+  import { COCHE, CROIX, SANS_COUVERTURE } from "./lib/icones.ts";
   // V2 (DEC-27) : ajouter les livres d'une étagère par une photo. On prend la photo, l'IA lit les tranches, le catalogue de la BnF
   // confirme chaque livre ; on valide la liste (RM-04), puis on scanne les livres illisibles un par un.
   import { base, type Livre as LivreRange } from "./lib/base.ts";
   import { illisible, ordonner, type Cadre, type LivreLu, type Verdict } from "./lib/etagere.ts";
-  import { lireEtagere, preparerPhoto, verifierLivres, type Photo } from "./lib/etageres.ts";
+  import { couvrirLivres, lireEtagere, preparerPhoto, verifierLivres, type Photo } from "./lib/etageres.ts";
+  import type { Source } from "./lib/fiche.ts";
+  import { vignette } from "./lib/photo.ts";
   import { dejaSaisis, memeLivre, mesurer } from "./lib/ajout.ts";
   import Alerte from "./Alerte.svelte";
   import Ajout from "./Ajout.svelte";
@@ -13,7 +15,7 @@
 
   type LivreConnu = Pick<LivreRange, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">;
   type Etat = Verdict["etat"] | "illisible" | "doublon";
-  type Livre = LivreLu & { n: number; etat: Etat; auteurCatalogue?: string; coche: boolean };
+  type Livre = LivreLu & { n: number; etat: Etat; auteurCatalogue?: string; coche: boolean; couverture?: { url: string; source: Source }; sansImage?: boolean };
 
   let etape = $state<"prise" | "lecture" | "liste" | "fini">("prise");
   let attente = $state("");
@@ -24,6 +26,8 @@
   let ajoutes = $state(0);
   let scan = $state<Livre | null>(null);
   let scannes = $state<number[]>([]);
+  // DEC-38 : les couvertures arrivent après la liste ; tant qu'on les cherche, leur place reste grise.
+  let couvertures = $state<"recherche" | "finies">("finies");
   let lecture: AbortController | undefined;
   // DEC-30 : reprendre la photo efface la lecture de l'IA ; on le demande d'abord.
   let confirmerReprise = $state<HTMLDialogElement>();
@@ -125,6 +129,14 @@
     choisi = Math.max(0, liste.findIndex((l) => aVerifier(l)));
     attente = "";
     etape = "liste";
+    // Identifier les livres passe d'abord : leur couverture est cherchée en fond, la liste ne l'attend pas.
+    const aCouvrir = liste.filter((l) => l.etat === "confirme");
+    if (!aCouvrir.length) return;
+    couvertures = "recherche";
+    await couvrirLivres(aCouvrir, (i, c) => {
+      if (!signal.aborted) aCouvrir[i].couverture = c;
+    });
+    if (!signal.aborted) couvertures = "finies";
   }
 
   function reprendre() {
@@ -156,13 +168,14 @@
     erreur = "";
     attente = "Ajout des livres…";
     const lignes = liste.filter((l) => l.coche).map((l) => {
-      const fiche = { titre: l.titre, auteur: l.auteur || undefined, editeur: l.editeur || undefined };
+      const fiche = { titre: l.titre, auteur: l.auteur || undefined, editeur: l.editeur || undefined, couverture: l.couverture?.url };
       return {
         titre: l.titre,
         auteur: l.auteur || null,
         editeur: l.editeur || null,
-        // RM-08 : lus sur la tranche par l'IA ; le catalogue les a seulement confirmés.
-        ...mesurer(fiche, { titre: "ia", auteur: "ia", editeur: "ia" }, fiche),
+        couverture: l.couverture?.url ?? null,
+        // RM-08 : lus sur la tranche par l'IA ; le catalogue les a seulement confirmés. La couverture garde la source de son image.
+        ...mesurer(fiche, { titre: "ia", auteur: "ia", editeur: "ia", couverture: l.couverture?.source }, fiche),
         lieu: lieu.trim() || null,
       };
     });
@@ -289,11 +302,23 @@
 
   {#if nonVerifies}<p class="note">Le catalogue n'a pas répondu pour {nb(nonVerifies)} : {nonVerifies > 1 ? "ils n'ont" : "il n'a"} pas été vérifié{nonVerifies > 1 ? "s" : ""}.</p>{/if}
 
-  {#snippet ligne(l: Livre)}
+  {#snippet ligne(l: Livre, avecCouverture = false)}
     <li class:choisie={l === actif}>
       <label class="case"><input type="checkbox" bind:checked={l.coche} aria-label="Ajouter « {l.titre} »" /></label>
-      <button type="button" class="livre" onclick={() => (choisi = liste.indexOf(l))}>
+      <button type="button" class="livre" class:avec-couverture={avecCouverture} onclick={() => (choisi = liste.indexOf(l))}>
         <span class="num">{l.n}</span>
+        {#if avecCouverture}
+          {#if l.couverture && !l.sansImage}
+            <img class="vignette" src={vignette(l.couverture.url)} alt="" loading="lazy" onerror={() => (l.sansImage = true)} />
+          {:else if couvertures === "recherche" && l.etat === "confirme" && !l.sansImage}
+            <span class="vignette"></span>
+          {:else}
+            <span class="vignette sans-couverture">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={SANS_COUVERTURE} /></svg>
+              <span class="lecteur">Pas de couverture</span>
+            </span>
+          {/if}
+        {/if}
         <span>
           <span class="titre">{l.titre}</span>
           <span class="auteur">{#if l.auteur}{l.auteur}{:else}<span class="inconnu">Auteur inconnu</span>{/if}</span>
@@ -309,7 +334,7 @@
   {/if}
   {#if prets.length}
     <h2 class="section">Reconnus · {prets.length}</h2>
-    <ul class="lignes">{#each prets as l (l.n)}{@render ligne(l)}{/each}</ul>
+    <ul class="lignes">{#each prets as l (l.n)}{@render ligne(l, true)}{/each}</ul>
   {/if}
   {#if illisibles.length}
     <h2 class="section">Illisibles · {illisibles.length}</h2>
@@ -388,6 +413,15 @@
     border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
   }
   .livre > span:last-child { display: grid; gap: 2px; }
+  /* DEC-38 : la couverture d'un livre reconnu, comme la ligne de la bibliothèque en plus petit. */
+  .livre.avec-couverture { grid-template-columns: 28px 36px 1fr; gap: 12px 8px; }
+  .vignette {
+    display: block; width: 36px; height: 54px; object-fit: cover;
+    border-radius: var(--radius-cover); background: var(--color-paper-3);
+    outline: 1px solid var(--color-rule); outline-offset: -1px;
+  }
+  .sans-couverture { display: grid; place-items: center; color: var(--color-muted); background: var(--color-paper); outline: 1px dashed var(--color-muted); }
+  .sans-couverture svg { width: 18px; height: 18px; }
   .num { color: var(--color-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; padding-top: 2px; }
   .titre { color: var(--color-ink); font-weight: 600; line-height: 1.3; }
   .auteur { font-size: 0.9375rem; }
