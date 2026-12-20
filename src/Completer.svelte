@@ -1,7 +1,7 @@
 <script lang="ts">
   // « Compléter la fiche » (DEC-39) : les éditions du livre au catalogue, trouvées avec ce que la fiche a déjà ; on touche la sienne,
   // ou on scanne ou tape son ISBN. Une feuille dit ce que la fiche gagne ; rien n'est enregistré sans « Compléter la fiche » (RM-04).
-  import { CROIX, EXCLAMATION, SANS_COUVERTURE } from "./lib/icones.ts";
+  import { CROIX, EXCLAMATION, LOUPE, SANS_COUVERTURE } from "./lib/icones.ts";
   import { base, type Livre } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import type { Edition } from "./lib/etagere.ts";
@@ -12,7 +12,8 @@
 
   let { livre, fermer }: { livre: Livre; fermer: (complete: Livre | null) => void } = $props();
 
-  let mode = $state<"editions" | "scan" | "saisie">("editions");
+  // isbn : le scan du code-barres, et la saisie de l'ISBN dessous, comme à l'ajout d'un livre.
+  let mode = $state<"editions" | "isbn">("editions");
   let editions = $state<Edition[] | null>(null);
   let erreur = $state("");
   let attente = $state("");
@@ -49,7 +50,7 @@
       if (liste) editions = liste;
       else {
         editions = [];
-        erreur = rep?.status === 401 ? messageRep(rep) : "Le catalogue n'a pas répondu. Vous pouvez scanner ou taper l'ISBN du livre.";
+        erreur = rep?.status === 401 ? messageRep(rep) : "Le catalogue n'a pas répondu. Vous pouvez scanner ou saisir l'ISBN du livre.";
       }
     })();
     return () => (fini = true);
@@ -99,7 +100,6 @@
   }
 
   const SCAN = "M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6";
-  const CLAVIER = "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8";
 </script>
 
 {#snippet picto(chemin: string)}
@@ -108,25 +108,22 @@
 
 <span class="lecteur" role="status">{attente}</span>
 
-<div class="tete" class:tete-cheval={mode === "scan"} style={mode === "scan" ? "--bande: 110px" : undefined}>
+<div class="tete" class:tete-cheval={mode === "isbn"} style={mode === "isbn" ? "--bande: 150px" : undefined}>
   <div class="barre">
     <h1 class="titre-ecran" bind:this={titre} tabindex="-1">Compléter la fiche</h1>
     <button type="button" class="picto" aria-label="Fermer sans rien changer" onclick={() => fermer(null)} disabled={!!attente}>{@render picto(CROIX)}</button>
   </div>
   <p class="livre-lu">{[livre.titre, livre.auteur, livre.editeur].filter(Boolean).join(" · ")}</p>
-  {#if mode === "scan"}
+  {#if mode === "isbn"}
+    <p class="consigne">Visez le code-barres, au dos du livre.</p>
     {#if attente}<div class="viseur viseur-attente"><p><span class="roue" aria-hidden="true"></span>{attente}</p></div>{:else}<Scanner lu={chercherIsbn} />{/if}
   {/if}
 </div>
 
-{#if mode === "scan"}
-  <p class="consigne">Visez le code-barres, au dos du livre.</p>
-  {#if erreur}<Alerte message={erreur} />{/if}
-  <p class="suite"><button type="button" class="btn-lien" onclick={() => ((mode = "editions"), (erreur = ""))} disabled={!!attente}>Revenir aux éditions</button></p>
-{:else if mode === "saisie"}
+{#if mode === "isbn"}
   <form class="champs" onsubmit={chercherSaisie}>
     <p class="champ">
-      <label for="isbn-completer">ISBN</label>
+      <label for="isbn-completer">Ou saisissez l'ISBN</label>
       <input
         id="isbn-completer" bind:value={saisieIsbn} inputmode="numeric" autocomplete="off" required
         aria-invalid={erreurIsbn ? "true" : undefined}
@@ -143,7 +140,7 @@
     </p>
     {#if erreur}<Alerte message={erreur} />{/if}
     <button type="submit" class="btn-secondaire" disabled={!!attente}>
-      {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}Chercher le livre{/if}
+      {#if attente}<span class="roue" aria-hidden="true"></span>{attente}{:else}{@render picto(LOUPE)}Chercher le livre{/if}
     </button>
   </form>
   <p class="suite"><button type="button" class="btn-lien" onclick={() => ((mode = "editions"), (erreur = erreurIsbn = ""))} disabled={!!attente}>Revenir aux éditions</button></p>
@@ -174,14 +171,11 @@
         {/each}
       </ul>
     {:else if !erreur}
-      <p class="intro">Aucune édition de ce livre n'a été trouvée au catalogue. Scannez ou tapez son ISBN.</p>
+      <p class="intro">Aucune édition de ce livre n'a été trouvée au catalogue. Scannez ou saisissez son ISBN.</p>
     {/if}
     <div class="autre">
       {#if editions.length}<p class="question-autre">Votre édition n'est pas là ?</p>{/if}
-      <div class="deux">
-        <button type="button" class="btn-secondaire" onclick={() => ((mode = "scan"), (erreur = ""))}>{@render picto(SCAN)}Scanner</button>
-        <button type="button" class="btn-secondaire" onclick={() => ((mode = "saisie"), (erreur = ""))}>{@render picto(CLAVIER)}Taper l'ISBN</button>
-      </div>
+      <button type="button" class="btn-secondaire" onclick={() => ((mode = "isbn"), (erreur = ""))}>{@render picto(SCAN)}Scanner ou saisir l'ISBN</button>
     </div>
   {/if}
 {/if}
@@ -223,7 +217,7 @@
   .tete-cheval .livre-lu { margin-bottom: 16px; }
   .intro { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 0.9375rem; }
   .alerte-haut { margin-top: 16px; }
-  .consigne { margin: 16px 0; color: var(--color-ink-2); text-align: center; }
+  .consigne { margin: 0 0 12px; color: var(--color-ink-2); }
   .suite { margin: 8px 0 0; text-align: center; }
 
   .editions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
@@ -246,9 +240,8 @@
 
   .autre { margin-top: 16px; }
   .question-autre { margin: 0 0 8px; color: var(--color-ink); font-weight: 600; }
-  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .deux .btn-secondaire { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
-  .deux :global(svg) { width: 20px; height: 20px; flex: none; }
+  .btn-secondaire :global(svg) { width: 20px; height: 20px; flex: none; }
+  .champs .btn-secondaire :global(svg) { margin-top: -2px; } /* la loupe est dessinée un peu bas dans son carré */
 
   .gains { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
   .gains li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-rule); font-size: 0.9375rem; }

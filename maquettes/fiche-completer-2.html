@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : compléter la fiche, le bouton en haut et le scan avec la saisie</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/epilogue/index.css">
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  /* Un livre ajouté par la photo d'une étagère : titre, auteur et éditeur lus sur la tranche, couverture trouvée (DEC-38), ni ISBN ni année.
+     Les 4 éditions sont celles du catalogue de la BnF (titre et auteur), avec leur collection (225), leur pagination (215) et leur couverture. */
+  body { background: oklch(90% 0.004 100); padding: 24px; }
+  .grille { display: grid; grid-template-columns: repeat(4, 390px); gap: 20px 24px; align-items: start; }
+  .legende { margin: 0 0 8px; font: 600 15px/1.25 var(--font); color: var(--color-ink); }
+  .legende small { display: block; margin-top: 4px; font-weight: 400; color: var(--color-muted); }
+  .ecran { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--color-paper); border-radius: 20px; padding: 0 20px; }
+  .ecran .pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 24px; background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+  .ecran .pied { margin: 0 !important; padding: 12px 20px 24px !important; }
+  .ecran .pied .btn-principal { width: 100%; }
+  .retour { display: inline-flex; align-items: center; gap: 4px; }
+  .retour svg { width: 20px; height: 20px; }
+  .pictos { display: flex; gap: 4px; }
+  .picto.danger { color: var(--color-danger); }
+  .texte h1 { margin: 0; color: var(--color-ink); font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; }
+  .auteur { margin: 6px 0 0; font-size: 1.0625rem; }
+  .details { margin: 24px 0 0; }
+  .details div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .details div:first-child { border-top: 1px solid var(--color-rule); }
+  .details dt { color: var(--color-muted); font-size: 0.9375rem; }
+  .details dd { margin: 0; }
+  .details .retrait dt, .details .retrait dd { font-size: 0.875rem; }
+  .details .retrait dd { color: var(--color-muted); }
+  .inconnu { color: var(--color-muted); }
+  .actions-couverture { display: grid; justify-items: start; }
+  .rangee { display: flex; gap: 8px; align-items: stretch; }
+  .rangee input { flex: 1; min-width: 0; width: auto; }
+  .rangee .btn-secondaire { flex: none; width: auto; margin: 0; padding: 0 16px; }
+  .complete { display: flex; gap: 6px; align-items: center; color: var(--color-ink); font-size: 0.875rem; font-weight: 600; }
+  .complete svg { width: 16px; height: 16px; flex: none; }
+  .ecart { font-size: 0.875rem; }
+  .ecart .btn-lien { font-size: 0.875rem; margin-left: 4px; }
+  /* La feuille, ouverte dans l'écran (la vraie est un <dialog> modal). */
+  .voile { position: absolute; inset: 0; background: color-mix(in oklch, var(--color-ink) 45%, transparent); }
+  .ecran .feuille { display: grid; gap: 12px; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; max-width: none; width: auto; }
+  .gains { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
+  .gains li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-rule); font-size: 0.9375rem; }
+  .gains li span:first-child { color: var(--color-muted); }
+  .gains .garde { color: var(--color-muted); }
+  .mini { display: flex; gap: 12px; align-items: center; }
+  .mini img { width: 48px; height: 72px; object-fit: cover; border-radius: var(--radius-cover); outline: 1px solid var(--color-rule); outline-offset: -1px; }
+  .bouton-completer { margin-top: 20px; }
+  .bouton-completer .btn-secondaire { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .bouton-completer .aide { display: block; margin-top: 6px; text-align: center; }
+  .intro { margin: 16px 0 8px; font-size: 0.9375rem; }
+  .editions { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
+  .editions li { display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .editions img, .editions .vide { width: 48px; height: 72px; object-fit: cover; border-radius: var(--radius-cover); outline: 1px solid var(--color-rule); outline-offset: -1px; }
+  .editions .vide { display: grid; place-items: center; color: var(--color-muted); outline-style: dashed; }
+  .editions .vide svg { width: 20px; height: 20px; }
+  .editions b { display: block; color: var(--color-ink); font-weight: 600; }
+  .editions small { display: block; color: var(--color-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  .editions .marque { display: inline-block; margin-top: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--color-ink); }
+  .autre { margin-top: 16px; }
+  .autre p { margin: 0 0 8px; font-weight: 600; color: var(--color-ink); }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .deux .btn-secondaire { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; margin: 0; }
+  .deux svg { width: 20px; height: 20px; }
+  .proposee { display: grid; grid-template-columns: 96px 1fr; gap: 16px; margin-top: 16px; align-items: end; }
+  .proposee img { width: 96px; height: 144px; object-fit: cover; border-radius: var(--radius-cover); box-shadow: 0 6px 16px oklch(20% 0 0 / 0.18); }
+  .proposee b { display: block; color: var(--color-ink); font: 700 1.0625rem/1.25 var(--font); }
+  .proposee small { display: block; color: var(--color-muted); font-size: 0.875rem; }
+  .question-ecran { margin: 20px 0 0; color: var(--color-ink); font: 700 1.1875rem/1.25 var(--font); }
+  .retour { display: inline-flex; align-items: center; gap: 4px; }
+  .retour svg { width: 20px; height: 20px; }
+  .pictos { display: flex; gap: 4px; }
+  .picto.danger { color: var(--color-danger); }
+  .texte h1 { margin: 0; color: var(--color-ink); font: 700 1.4375rem/1.1 var(--font); letter-spacing: -0.03em; }
+  .auteur { margin: 6px 0 0; font-size: 1.0625rem; }
+  .details { margin: 24px 0 0; }
+  .details div { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); }
+  .details div:first-child { border-top: 1px solid var(--color-rule); }
+  .details dt { color: var(--color-muted); font-size: 0.9375rem; }
+  .details dd { margin: 0; }
+  .details .retrait dt, .details .retrait dd { font-size: 0.875rem; }
+  .details .retrait dd { color: var(--color-muted); }
+  .inconnu { color: var(--color-muted); }
+  .voile { position: absolute; inset: 0; background: color-mix(in oklch, var(--color-ink) 45%, transparent); }
+  .ecran .feuille { display: grid; gap: 12px; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; max-width: none; width: auto; }
+  .gains { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
+  .gains li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-rule); font-size: 0.9375rem; }
+  .gains li span:first-child { color: var(--color-muted); }
+  .gains .garde { color: var(--color-muted); }
+  .manque { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; font-size: 0.9375rem; }
+  .manque .btn-lien { display: inline-flex; align-items: center; gap: 6px; }
+  .manque svg, .barre-txt svg { width: 20px; height: 20px; }
+  .pictos .picto { position: relative; }
+  .point { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-aplat); }
+  .bandeau { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px -20px 0; padding: 10px 20px; background: var(--color-paper-2); font-size: 0.9375rem; }
+  .bandeau .btn-secondaire { width: auto; min-height: 40px; padding: 0 14px; margin: 0; flex: none; }
+  .bandeau svg { width: 18px; height: 18px; }
+  .viseur-faux { height: 200px; border-radius: var(--radius-control); background: oklch(25% 0 0); display: grid; place-items: center; color: oklch(80% 0 0); font-size: 0.875rem; box-shadow: var(--shadow-float); }
+  .consigne { margin: 0 0 12px; color: var(--color-ink-2); text-align: center; }
+  .champs .btn-secondaire svg { width: 20px; height: 20px; }
+  .note-completer { display: grid; gap: 4px; margin-top: 20px; }
+  .note-completer p { margin: 0; }
+  .note-completer .quoi { font-weight: 600; }
+  .note-completer .btn-secondaire { justify-self: start; width: auto; min-height: 44px; margin-top: 8px; background: var(--color-paper); }
+  .note-completer svg { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="corbeille" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="croix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></symbol>
+  <symbol id="clavier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8"/></symbol>
+  <symbol id="loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20"/></symbol>
+  <symbol id="sans" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM6 3v18M4 4l16 16"/></symbol>
+</svg>
+<div class="grille" style="grid-template-columns: repeat(5, 390px)">
+<div><p class="legende">A · Un picto de plus, en haut<small>La loupe rejoint le crayon et la corbeille ; un point dit qu'il manque quelque chose. Discret, mais ce qui manque n'est pas dit avant d'ouvrir.</small></p><div class="ecran"><div class="tete tete-cheval">
+      <div class="barre"><span class="btn-lien retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span><span class="pictos"><span class="picto"><svg><use href="#loupe"/></svg><span class="point"></span></span><span class="picto"><svg><use href="#crayon"/></svg></span><span class="picto danger"><svg><use href="#corbeille"/></svg></span></span></div>
+      <div class="identite">
+        <img class="couv-tete" src="https://covers.openlibrary.org/b/isbn/9782070419609-L.jpg" alt="">
+        <div class="texte"><h1>La Reine des lectrices</h1><p class="auteur">Alan Bennett</p></div>
+      </div>
+    </div><dl class="details">
+      <div><dt>Éditeur</dt><dd>Folio</dd></div>
+      <div><dt>Année de l'édition</dt><dd><span class="inconnu">Inconnue</span></dd></div>
+      <div><dt>Lieu</dt><dd>Salon</dd></div>
+      <div><dt>Prêt</dt><dd><span class="inconnu">Non prêté</span></dd></div>
+      <div class="retrait"><dt>ISBN</dt><dd><span class="inconnu">Sans ISBN</span></dd></div>
+      <div class="retrait"><dt>Ajouté le</dt><dd>20 décembre 2026</dd></div>
+    </dl></div></div>
+<div><p class="legende">B · Un bandeau sous l'aplat<small>Une bande grise sous la couverture : ce qui manque, et « Compléter ». Visible tout de suite, sans quitter le haut de la fiche.</small></p><div class="ecran"><div class="tete tete-cheval">
+      <div class="barre"><span class="btn-lien retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span><span class="pictos"><span class="picto"><svg><use href="#crayon"/></svg></span><span class="picto danger"><svg><use href="#corbeille"/></svg></span></span></div>
+      <div class="identite">
+        <img class="couv-tete" src="https://covers.openlibrary.org/b/isbn/9782070419609-L.jpg" alt="">
+        <div class="texte"><h1>La Reine des lectrices</h1><p class="auteur">Alan Bennett</p></div>
+      </div>
+    </div><div class="bandeau"><span>Il manque l'année et l'ISBN.</span><span class="btn-secondaire"><svg><use href="#loupe"/></svg>Compléter</span></div><dl class="details" style="margin-top:0">
+      <div><dt>Éditeur</dt><dd>Folio</dd></div>
+      <div><dt>Année de l'édition</dt><dd><span class="inconnu">Inconnue</span></dd></div>
+      <div><dt>Lieu</dt><dd>Salon</dd></div>
+      <div><dt>Prêt</dt><dd><span class="inconnu">Non prêté</span></dd></div>
+      <div class="retrait"><dt>ISBN</dt><dd><span class="inconnu">Sans ISBN</span></dd></div>
+      <div class="retrait"><dt>Ajouté le</dt><dd>20 décembre 2026</dd></div>
+    </dl></div></div>
+<div><p class="legende">C · Une ligne sous l'auteur<small>Ce qui manque et le lien « Compléter la fiche », dans l'aplat, sous le titre et l'auteur. Le plus léger ; la ligne disparaît quand rien ne manque.</small></p><div class="ecran"><div class="tete tete-cheval">
+      <div class="barre"><span class="btn-lien retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span><span class="pictos"><span class="picto"><svg><use href="#crayon"/></svg></span><span class="picto danger"><svg><use href="#corbeille"/></svg></span></span></div>
+      <div class="identite">
+        <img class="couv-tete" src="https://covers.openlibrary.org/b/isbn/9782070419609-L.jpg" alt="">
+        <div class="texte"><h1>La Reine des lectrices</h1><p class="auteur">Alan Bennett</p><p class="manque"><span class="inconnu">Il manque l'année et l'ISBN.</span><span class="btn-lien"><svg><use href="#loupe"/></svg>Compléter la fiche</span></p></div>
+      </div>
+    </div><dl class="details">
+      <div><dt>Éditeur</dt><dd>Folio</dd></div>
+      <div><dt>Année de l'édition</dt><dd><span class="inconnu">Inconnue</span></dd></div>
+      <div><dt>Lieu</dt><dd>Salon</dd></div>
+      <div><dt>Prêt</dt><dd><span class="inconnu">Non prêté</span></dd></div>
+      <div class="retrait"><dt>ISBN</dt><dd><span class="inconnu">Sans ISBN</span></dd></div>
+      <div class="retrait"><dt>Ajouté le</dt><dd>20 décembre 2026</dd></div>
+    </dl></div></div>
+<div><p class="legende">D · Une note, à l'emplacement de B<small>Le style « Note » des informations à ne pas manquer (fond gris, filet noir). Ce qui manque en gras, ce que le catalogue peut faire, puis le bouton, comme « Réessayer » dans une erreur.</small></p><div class="ecran"><div class="tete tete-cheval">
+      <div class="barre"><span class="btn-lien retour"><svg><use href="#retour"/></svg>Ma bibliothèque</span><span class="pictos"><span class="picto"><svg><use href="#crayon"/></svg></span><span class="picto danger"><svg><use href="#corbeille"/></svg></span></span></div>
+      <div class="identite">
+        <img class="couv-tete" src="https://covers.openlibrary.org/b/isbn/9782070419609-L.jpg" alt="">
+        <div class="texte"><h1>La Reine des lectrices</h1><p class="auteur">Alan Bennett</p></div>
+      </div>
+    </div>
+    <div class="note note-completer"><p class="quoi">Il manque l'année de l'édition et l'ISBN.</p><p>Le catalogue peut les retrouver.</p><span class="btn-secondaire"><svg><use href="#loupe"/></svg>Compléter la fiche</span></div>
+    <dl class="details">
+      <div><dt>Éditeur</dt><dd>Folio</dd></div>
+      <div><dt>Année de l'édition</dt><dd><span class="inconnu">Inconnue</span></dd></div>
+      <div><dt>Lieu</dt><dd>Salon</dd></div>
+      <div><dt>Prêt</dt><dd><span class="inconnu">Non prêté</span></dd></div>
+      <div class="retrait"><dt>ISBN</dt><dd><span class="inconnu">Sans ISBN</span></dd></div>
+      <div class="retrait"><dt>Ajouté le</dt><dd>20 décembre 2026</dd></div>
+    </dl></div></div>
+<div><p class="legende">Le scan et la saisie, ensemble<small>« Votre édition n'est pas là ? » mène à un seul bouton, « Scanner ou saisir l'ISBN » ; l'écran montre la caméra et le champ, comme à l'ajout d'un livre. « Chercher le livre » prend la loupe.</small></p><div class="ecran"><div class="tete tete-cheval" style="--bande: 150px">
+      <div class="barre"><span class="titre-ecran">Compléter la fiche</span><span class="picto"><svg><use href="#croix"/></svg></span></div>
+      <p class="consigne" style="text-align:left;margin:0 0 12px">Visez le code-barres, au dos du livre.</p>
+      <div class="viseur-faux">l'image de la caméra</div>
+    </div>
+    <div class="champs">
+      <p class="champ"><label>Ou saisissez l'ISBN</label><input value="" inputmode="numeric"><span class="aide">Les 10 ou 13 chiffres, sous le code-barres, au dos du livre ou dans ses dernières pages.</span></p>
+      <span class="btn-secondaire"><svg><use href="#loupe"/></svg>Chercher le livre</span>
+    </div>
+    <p style="text-align:center;margin-top:12px"><span class="btn-lien">Revenir aux éditions</span></p></div></div>
+</div>
+<p style="margin:24px 0 0;max-width:820px">Sous la liste des éditions, les deux boutons deviennent un seul :</p><div style="width:390px;background:var(--color-paper);padding:4px 20px 20px;border-radius:12px;margin-top:8px"><div class="autre"><p>Votre édition n'est pas là ?</p><span class="btn-secondaire" style="display:flex"><svg width="20" height="20"><use href="#scan"/></svg>Scanner ou saisir l'ISBN</span></div></div>
+</body>
+</html>

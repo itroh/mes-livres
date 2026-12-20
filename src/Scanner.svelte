@@ -42,7 +42,7 @@
     }
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      erreur = "Ce navigateur n'a pas accès à la caméra. Tapez l'ISBN ci-dessous.";
+      erreur = "Ce navigateur n'a pas accès à la caméra. Saisissez l'ISBN ci-dessous.";
       return;
     }
     navigator.mediaDevices
@@ -56,8 +56,8 @@
       })
       .catch((e: DOMException) => {
         erreur = e.name === "NotAllowedError"
-          ? "L'accès à la caméra est refusé. Autorisez-le dans les réglages du navigateur, ou tapez l'ISBN ci-dessous."
-          : "La caméra n'a pas pu démarrer. Tapez l'ISBN ci-dessous.";
+          ? "L'accès à la caméra est refusé. Autorisez-le dans les réglages du navigateur, ou saisissez l'ISBN ci-dessous."
+          : "La caméra n'a pas pu démarrer. Saisissez l'ISBN ci-dessous.";
       });
 
     return () => {

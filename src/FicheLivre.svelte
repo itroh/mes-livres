@@ -255,6 +255,15 @@
       </div>
     </div>
 
+    <!-- DEC-39 : ce qui manque, dans une note en haut de la fiche, avec de quoi le chercher au catalogue. -->
+    {#if manque}
+      <div class="note completer">
+        <p class="quoi">{manque}</p>
+        <p>Le catalogue peut aider à les retrouver.</p>
+        <button type="button" class="btn-secondaire" onclick={() => (mode = "completer")}>{@render picto(LOUPE)}Compléter la fiche</button>
+      </div>
+    {/if}
+
     <dl class="details">
       <div><dt>Éditeur</dt><dd>{#if courant.editeur}{courant.editeur}{:else}<span class="inconnu">Inconnu</span>{/if}</dd></div>
       <div><dt>Année de l'édition</dt><dd class="chiffres">{#if courant.annee}{courant.annee}{:else}<span class="inconnu">Inconnue</span>{/if}</dd></div>
@@ -263,13 +272,6 @@
       <div class="retrait"><dt>ISBN</dt><dd class="chiffres">{#if courant.isbn}{courant.isbn}{:else}<span class="inconnu">Sans ISBN</span>{/if}</dd></div>
       <div class="retrait"><dt>Ajouté le</dt><dd>{ajouteLe}</dd></div>
     </dl>
-
-    {#if manque}
-      <div class="completer">
-        <button type="button" class="btn-secondaire avec-picto" aria-describedby="manque" onclick={() => (mode = "completer")}>{@render picto(LOUPE)}Compléter la fiche</button>
-        <p id="manque" class="aide">{manque}</p>
-      </div>
-    {/if}
 
     {#if autre}
       <p class="doublon">
@@ -326,9 +328,12 @@
   .chiffres { font-variant-numeric: tabular-nums; }
   .inconnu { color: var(--color-muted); }
 
-  .completer { margin-top: 20px; text-align: center; }
-  .completer .btn-secondaire { width: 100%; justify-content: center; }
-  .completer .aide { margin: 6px 0 0; }
+  .completer { display: grid; gap: 4px; margin-top: 20px; }
+  .completer p { margin: 0; }
+  .completer .quoi { font-weight: 600; }
+  .completer .btn-secondaire { justify-self: start; width: auto; min-height: 44px; margin-top: 8px; }
+  /* La loupe est dessinée un peu bas dans son carré : on la remonte pour qu'elle soit centrée sur le texte. */
+  .completer .btn-secondaire :global(svg) { width: 20px; height: 20px; flex: none; margin-top: -2px; }
   .doublon { margin: 16px 0 0; font-size: 0.9375rem; }
   .doublon .btn-lien { margin-left: 4px; font-size: 0.9375rem; }
 

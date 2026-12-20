@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { COCHE, CROIX, EXCLAMATION, SANS_COUVERTURE } from "./lib/icones.ts";
+  import { COCHE, CROIX, EXCLAMATION, LOUPE, SANS_COUVERTURE } from "./lib/icones.ts";
   import { base, type Livre } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import { lieuEtPret, mesurer, messageDoublon, type SaisieLieuPret } from "./lib/ajout.ts";
@@ -203,7 +203,7 @@
   </div>
   <form class="champs" onsubmit={chercherSaisie}>
     <p class="champ">
-      <label for="isbn">Ou tapez l'ISBN</label>
+      <label for="isbn">Ou saisissez l'ISBN</label>
       <input
         id="isbn" bind:value={saisieIsbn} inputmode="numeric" autocomplete="off" required
         aria-invalid={erreurIsbn ? "true" : undefined}
@@ -219,7 +219,7 @@
       <span id="aide-isbn" class="aide">Les 10 ou 13 chiffres sous le code-barres.</span>
     </p>
     {#if erreur}<Alerte message={erreur} />{/if}
-    <button type="submit" class="btn-secondaire" disabled={!!attente}>Chercher le livre</button>
+    <button type="submit" class="btn-secondaire" disabled={!!attente}><svg class="loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d={LOUPE} /></svg>Chercher le livre</button>
   </form>
   <p class="suite"><button type="button" class="btn-lien" onclick={() => ((sansIsbn = true), (erreur = erreurIsbn = ""), (debutCapture = performance.now()))} disabled={!!attente}>Mon livre n'a pas d'ISBN</button></p>
 {:else}
@@ -288,6 +288,7 @@
 {/if}
 
 <style>
+  .loupe { width: 20px; height: 20px; flex: none; margin-top: -2px; }
   .titre-ecran:focus { outline: none; }
   .consigne { margin: 0 0 16px; color: var(--color-ink-2); }
   .identite .consigne { margin: 0; padding-bottom: 2px; font-size: 0.9375rem; }
