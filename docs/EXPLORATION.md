@@ -91,7 +91,7 @@ Parmi les notices gardées, l'édition de l'éditeur lu passe d'abord, puis une 
 **Pas d'image au hasard :** sans auteur lu, un titre que portent des livres d'auteurs différents ne dit pas lequel on a. *Arrêts sur images* est le titre de 4 livres (Schneidermann, Guinard…), *Le Skateboard* de 7. Ces titres n'ont pas d'image. Une notice sans auteur compte comme un livre de plus.
 
 **Ce qui reste sans couverture (16 livres) :**
-- 6 ont un ISBN, mais aucune image à la BnF, chez Open Library ou chez Inventaire : *Ratapoil*, *La face nord de René Desmaison*, *Sonates pour un homme seul*, le tome 2 de *Sœur Marie-Thérèse*, *Vida del Buscón* (l'IA a lu un titre plus court que celui de l'édition), *Heureux les humbles* (la réédition de 2017). Google Books serait à tester pour eux ;
+- 6 ont un ISBN, mais aucune image à la BnF, chez Open Library ou chez Inventaire : *Ratapoil*, *La face nord de René Desmaison*, *Sonates pour un homme seul*, le tome 2 de *Sœur Marie-Thérèse*, *Vida del Buscón* (l'IA a lu un titre plus court que celui de l'édition), *Heureux les humbles* (la réédition de 2017). il leur reste l'ISBN tapé ou la photo de la couverture (Google Books reste écarté : DEC-06, confirmé par Hortense le 2026-12-20) ;
 - 6 n'ont aucun ISBN à essayer : les livres anciens (*Lectures morales* 1903, *Romans de Voltaire* 1867), *Langages de rue*, et des titres lus autrement qu'au catalogue (*Yosemite Camp 4* pour *Camp 4, chroniques du Yosemite*, où « 4 » est pris pour un tome ; *Kapital* pour *Kapital, un an de graffiti à Paris*). Pour *Acquefacques : L'Épaisseur du miroir*, la BnF ne renvoie rien, sans qu'on sache pourquoi ;
 - 4 ont un titre ambigu, sans auteur lu (voir plus haut).
 
