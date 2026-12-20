@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apport, manques } from "./completer.ts";
+import { apport, manques, titreDeSerie } from "./completer.ts";
 
 const reine = { isbn: null, auteur: "Alan Bennett", editeur: "Folio", annee: null, couverture: "https://covers.openlibrary.org/b/isbn/9782070419609-L.jpg", sources: { titre: "ia" as const, editeur: "ia" as const, couverture: "openlibrary" as const } };
 
@@ -19,4 +19,11 @@ test("apport (DEC-39) : les champs vides sont remplis avec leur source, ce qui e
   assert.deepEqual(a.maj, { annee: 2010, isbn: "9782070419609", sources: { titre: "ia", editeur: "ia", couverture: "openlibrary", annee: "bnf" } });
   // Rien de nouveau : rien à enregistrer.
   assert.deepEqual(apport({ ...reine, isbn: "9782070419609", annee: 2010 }, { annee: "2010", isbn: "9782070419609" }, {}).maj, {});
+});
+
+test("titreDeSerie (DEC-39) : une série et son numéro, pas un nombre du titre", () => {
+  assert.equal(titreDeSerie("Le Cycle des robots 2"), true);
+  assert.equal(titreDeSerie("Sœur Marie-Thérèse des Batignolles Tome 5"), true);
+  assert.equal(titreDeSerie("Fahrenheit 451"), false);
+  assert.equal(titreDeSerie("La Reine des lectrices"), false);
 });

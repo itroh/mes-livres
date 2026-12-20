@@ -3,6 +3,7 @@
 import type { Livre } from "./base.ts";
 import type { Champ, Notice, Source } from "./fiche.ts";
 import { normal } from "./ajout.ts";
+import { tome } from "./etagere.ts";
 
 type Complet = Pick<Livre, "isbn" | "auteur" | "editeur" | "annee" | "couverture" | "sources">;
 // Dans l'ordre de l'écran ; le titre n'est jamais vide, et celui du catalogue n'est pas plus juste que celui du livre.
@@ -12,6 +13,10 @@ export const NOMS: Record<ChampComplete, string> = { auteur: "Auteur", editeur: 
 const MANQUE: Record<ChampComplete, string> = { auteur: "l'auteur", editeur: "l'éditeur", annee: "l'année de l'édition", isbn: "l'ISBN", couverture: "la couverture" };
 
 const valeur = (l: Complet, c: ChampComplete) => (l[c] == null ? "" : String(l[c]).trim());
+
+/** Un titre de série suivi d'un numéro (« Le Cycle des robots 2 ») : le catalogue range souvent le tome sous son propre titre
+ *  (« Les Cavernes d'acier »), sans le nom de la série. Au-delà de 30, c'est plutôt un titre (« Fahrenheit 451 »). */
+export const titreDeSerie = (titre: string) => { const n = tome(titre); return n !== null && n <= 30; };
 
 /** « Il manque l'année de l'édition et l'ISBN. », ou null quand la fiche est complète. */
 export function manques(livre: Complet): string | null {

@@ -5,7 +5,7 @@
   import { base, type Livre } from "./lib/base.ts";
   import { isbn13, type Champ, type Notice, type Source } from "./lib/fiche.ts";
   import type { Edition } from "./lib/etagere.ts";
-  import { apport, NOMS, type Apport } from "./lib/completer.ts";
+  import { apport, NOMS, titreDeSerie, type Apport } from "./lib/completer.ts";
   import { vignette } from "./lib/photo.ts";
   import Scanner from "./Scanner.svelte";
   import Alerte from "./Alerte.svelte";
@@ -196,7 +196,13 @@
         {/each}
       </ul>
     {:else if !erreur}
-      <p class="intro">Aucune édition de ce livre n'a été trouvée au catalogue. Scannez ou saisissez son ISBN.</p>
+      <p class="intro">Aucune édition de ce livre n'a été trouvée au catalogue.</p>
+      {#if titreDeSerie(livre.titre)}
+        <!-- Le catalogue range souvent un tome sous son propre titre, sans le nom de la série. -->
+        <p class="intro">Ce titre semble être celui d'une série : le catalogue range souvent chaque tome sous son propre titre. Essayez avec le titre du livre (« Modifier »), ou scannez ou saisissez son ISBN.</p>
+      {:else}
+        <p class="intro">Scannez ou saisissez son ISBN.</p>
+      {/if}
     {/if}
     <div class="autre">
       {#if editions.length}<p class="question-autre">Votre édition n'est pas là ?</p>{/if}
