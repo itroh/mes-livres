@@ -9,7 +9,8 @@ import { isbnsDesNotices, lireUnimarc } from '../src/lib/fiche.ts';
 import { lire } from './note-etageres.mjs';
 
 const UA = { 'User-Agent': 'mes-livres' };
-const sru = (q) => `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query=${encodeURIComponent(q)}`;
+// Seulement les textes imprimés (bib.doctype « a ») : pour Tintin, les vidéos et cassettes repoussaient les albums après la 20e notice.
+const sru = (q) => `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query=${encodeURIComponent(`${q} and bib.doctype any "a"`)}`;
 
 const estImage = async (url) => {
   const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000) }).catch(() => null);
@@ -33,8 +34,11 @@ async function couvertureIsbn(isbn) {
   }
 }
 
-// Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue).
-const mots = (t = '') => t.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+// Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue),
+// les nombres en chiffres (« Les Sept Boules de cristal » lu, « Les 7 boules de cristal » au catalogue).
+const NOMBRES = { un: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8', neuf: '9', dix: '10' };
+const mots = (t = '') =>
+  t.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.map((m) => NOMBRES[m] ?? m) ?? [];
 const jaccard = (a, b) => { const A = new Set(mots(a)), B = new Set(mots(b)); const c = [...A].filter((m) => B.has(m)).length; return c / (A.size + B.size - c || 1); };
 const communs = (a, b) => { const B = new Set(mots(b)); return new Set(mots(a).filter((m) => B.has(m))).size; };
 const ROMAINS = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
@@ -49,7 +53,8 @@ const tome = (t) => {
 const sf = (rec, tag, code) => [...rec.matchAll(new RegExp(`<mxc:datafield tag="${tag}"[^>]*>([\\s\\S]*?)</mxc:datafield>`, 'g'))]
   .flatMap(([, corps]) => [...corps.matchAll(new RegExp(`<mxc:subfield code="${code}">([^<]*)<`, 'g'))].map((m) => m[1]));
 
-/** La couverture d'un livre lu : { source, url, isbn, titre } ou undefined. essayes reçoit les ISBN essayés. */
+/** La couverture d'un livre lu : { source, url, isbn, titre }, { ambigu: true } pour un titre que portent plusieurs livres,
+ * ou undefined. essayes reçoit les ISBN essayés. */
 async function couverture(livre, essayes) {
   const n = tome(livre.titre);
   // Le nom de l'auteur collé au titre (« Peter May - L'Île du serment ») est retiré, comme dans requetesCatalogue.
@@ -82,11 +87,18 @@ async function couverture(livre, essayes) {
         if (!numeros.includes(n)) continue;
       }
       // Départage : le titre complet (complément compris) le plus proche passe d'abord ; une notice reconnue par sa série garde ce score.
-      acceptes.push({ rec, titre, proche: Math.max(jaccard(lu.titre, titre), parSerie) });
+      acceptes.push({ rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie), francais: sf(rec, '101', 'a').includes('fre') });
     }
-    acceptes.sort((a, b) => b.proche - a.proche);
-    // Bien moins proche que la meilleure : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis »).
-    for (const { rec, titre } of acceptes.filter((a) => a.proche >= acceptes[0].proche * 0.75))
+    // À moitié moins proche que la meilleure, ou pire : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis », 0,5).
+    // Un complément plus léger reste : « La Ballade des Dalton : et autres histoires » (0,57), « Heureux les humbles : suite romanesque » (0,6).
+    const meilleur = Math.max(0, ...acceptes.map((a) => a.proche));
+    // Une édition en français passe d'abord : « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
+    const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5).sort((a, b) => b.francais - a.francais || b.proche - a.proche);
+    // Sans auteur lu, un titre que portent des livres d'auteurs différents (« Le Skateboard ») ne dit pas lequel : pas d'image au hasard.
+    // On regarde toutes les notices gardées par les garde-fous : le départage ne laisserait que celle au titre exact.
+    const noms = new Set(acceptes.map((a, i) => (a.auteur ? mots(a.auteur.split(',')[0]).at(-1) : `?${i}`))); // sans auteur, rien ne dit que c'est le même livre
+    if (!lu.auteur && noms.size > 1) return { ambigu: true };
+    for (const { rec, titre } of gardes)
       for (const isbn of isbnsDesNotices('<srw:record>' + rec)) {
         essayes.add(isbn);
         const image = await couvertureIsbn(isbn);
@@ -98,7 +110,7 @@ async function couverture(livre, essayes) {
 if (import.meta.main) {
   const fichier = process.argv[2] ?? 'test-ocr/resultats-etageres-tournee-90.md';
   const modele = process.argv[3] ?? 'claude-sonnet-5-5';
-  const total = { lus: 0, confirmes: 0, couvertures: 0, bnf: 0, openlibrary: 0, inventaire: 0, sansImage: 0, sansIsbn: 0 };
+  const total = { lus: 0, confirmes: 0, couvertures: 0, bnf: 0, openlibrary: 0, inventaire: 0, sansImage: 0, sansIsbn: 0, ambigu: 0 };
   const lignes = [], parIsbn = new Map();
   for (const [photo, parModele] of Object.entries(lire(fichier))) {
     const livres = (parModele[modele] ?? []).filter((l) => !illisible(l.titre));
@@ -113,12 +125,15 @@ if (import.meta.main) {
         total.lus++;
         if (etat !== 'confirme') continue;
         total.confirmes++;
-        if (image) {
+        const raison = image?.ambigu ? 'ambigu' : image ? null : essayes.size ? 'sansImage' : 'sansIsbn';
+        if (raison) total[raison]++;
+        else {
           total.couvertures++;
           total[image.source]++;
           (parIsbn.get(image.isbn) ?? parIsbn.set(image.isbn, []).get(image.isbn)).push(l.titre);
-        } else total[essayes.size ? 'sansImage' : 'sansIsbn']++;
-        lignes.push(`| ${photo} | ${l.titre} | ${l.auteur ?? ''} | ${image?.titre ?? ''} | ${image ? `[${image.source}](${image.url})` : essayes.size ? 'pas d\'image' : 'pas d\'ISBN'} | |`.replace(/\n/g, ' '));
+        }
+        const quoi = { ambigu: 'titre ambigu', sansImage: 'pas d\'image', sansIsbn: 'pas d\'ISBN' }[raison] ?? `[${image.source}](${image.url})`;
+        lignes.push(`| ${photo} | ${l.titre} | ${l.auteur ?? ''} | ${image?.titre ?? ''} | ${quoi} | |`.replace(/\n/g, ' '));
       }
       process.stdout.write('.');
     }
@@ -127,7 +142,7 @@ if (import.meta.main) {
   const sortie = [
     '# Couvertures des livres d\'étagère confirmés', '',
     `Bilan : \`${fichier}\`, modèle ${modele}. ${total.lus} livres lus (hors illisibles), ${total.confirmes} confirmés au catalogue.`, '',
-    `**${total.couvertures} couvertures** : BnF ${total.bnf}, Open Library ${total.openlibrary}, Inventaire ${total.inventaire}. Sans couverture : ${total.sansImage} avec un ISBN mais sans image, ${total.sansIsbn} sans aucun ISBN.`, '',
+    `**${total.couvertures} couvertures** : BnF ${total.bnf}, Open Library ${total.openlibrary}, Inventaire ${total.inventaire}. Sans couverture : ${total.sansImage} avec un ISBN mais sans image, ${total.sansIsbn} sans aucun ISBN, ${total.ambigu} au titre ambigu (sans auteur lu, plusieurs livres de ce titre).`, '',
     `Une même image pour des titres différents : ${partages.join(' ; ') || 'aucune'}.`, '',
     '| photo | titre lu | auteur lu | titre de la notice qui donne l\'image | image | juste ? |', '|---|---|---|---|---|---|', ...lignes, '',
   ];

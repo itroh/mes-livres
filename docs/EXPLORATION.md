@@ -58,28 +58,34 @@ Réponds uniquement par :
 
 **Le besoin :** un livre ajouté par la photo d'une étagère n'a ni ISBN, ni année, ni couverture. Dans la liste, chacun affiche « pas de couverture ». Hortense veut d'abord les couvertures. La couverture d'une autre édition du même livre lui va, comme pour la couverture lue (DEC-13). À défaut, l'utilisateur tape l'ISBN ou photographie la couverture.
 
-**Le résultat :** sur les 5 étagères (lecture de Sonnet, photo tournée), 131 des 138 livres lisibles sont confirmés au catalogue. **112 ont une couverture (85 %)**, sans geste de l'utilisateur : 45 de la BnF, 42 d'Open Library, 25 d'Inventaire. Aucune image ne sert à deux titres différents. Les titres des notices ont été relus à la main ; les images, pas encore (colonne « juste ? » du bilan).
+**Le résultat :** sur les 5 étagères (lecture de Sonnet, photo tournée), 132 des 138 livres lisibles sont confirmés au catalogue. **116 ont une couverture (88 %)**, sans geste de l'utilisateur : 49 de la BnF, 41 d'Open Library, 26 d'Inventaire. Aucune image ne sert à deux titres différents. Les titres des notices ont été relus à la main ; les images, pas encore (colonne « juste ? » du bilan).
 
 **Ce qui marchait moins bien :**
 - `couvertureParTexte` (DEC-13), lancée avec ce que l'IA a lu, en trouve 77, dont au moins 14 fausses. Elle coupe le titre au « : », et tous les tomes d'une série prennent la même image.
 - La notice qui confirme le livre (`verifierLivre`) n'en donne que 44. C'est la première qui ressemble : pour Tintin, souvent un DVD ou une cassette, sans ISBN.
 
-**Comment on y arrive :** on reprend les requêtes de la vérification, en gardant 20 notices au lieu de 10. On ne garde que les notices qui sont bien ce livre, puis on essaie leurs ISBN : image de la BnF, sinon d'Open Library, sinon d'Inventaire. Une notice est gardée si :
-- c'est un livre imprimé : pas de vidéo, pas de cassette ;
-- son titre est presque le même, mot pour mot (au moins 0,75 de mots en commun), sans accents ni ligatures : l'IA lit « Sœur », la BnF écrit « Soeur » ;
+**Comment on y arrive :** on reprend les requêtes de la vérification, limitées aux textes imprimés (`bib.doctype any "a"`), en gardant 20 notices au lieu de 10. Sans ce filtre, les albums de Tintin arrivaient après 15 à 18 DVD, cassettes et livres audio, au-delà de la 20e notice. On ne garde que les notices qui sont bien ce livre, puis on essaie leurs ISBN : image de la BnF, sinon d'Open Library, sinon d'Inventaire. Une notice est gardée si :
+- son titre est presque le même, mot pour mot (au moins 0,75 de mots en commun), sans accents ni ligatures, les nombres en chiffres : l'IA lit « Sœur » et « Les Sept Boules de cristal », la BnF écrit « Soeur » et « Les 7 boules de cristal » ;
 - pour une série, la série et le numéro de la notice (zones 225 et 461) correspondent : *Les Cahiers d'Esther Histoires de mes 10 ans*, ou *Le Combat ordinaire* II, qui s'appelle *Les quantités négligeables* au catalogue. Quand le titre lu est écrit « Série : Tome », seul le titre du tome compte, sinon un nom de série long suffit ;
 - le numéro de tome lu (« Tome 5 », « (2) », « IV ») est celui de la notice. Sinon, pas d'image : une image fausse vaut moins que pas d'image ;
 - le titre de partie d'un recueil ne suffit pas : *L'Île noire* n'est pas *Archives Hergé : 1937* ;
-- une notice bien moins proche que la meilleure est écartée : l'album *Astérix chez Rahãzade* passe, son *carnet de croquis* non ;
+- une notice à moitié moins proche que la meilleure, ou pire, est écartée : l'album *Astérix chez Rahãzade* passe, son *carnet de croquis* non. Un complément plus léger reste : *La Ballade des Dalton : et autres histoires*, c'est bien l'album ;
 - le nom de l'auteur collé au titre par l'IA (« Peter May - L'Île du serment ») est retiré.
 
-**Ce qui reste sans couverture :** 8 livres ont un ISBN, mais aucune image à la BnF, chez Open Library ou chez Inventaire. Google Books serait à tester pour eux. 11 n'ont aucun ISBN à essayer : livres anciens (Voltaire 1867), vieilles éditions de Tintin, tome 2 de *Sœur Marie-Thérèse*, que seul l'auteur ferait trouver et que l'IA n'a pas lu.
+Parmi les notices gardées, une édition en français passe d'abord : *El tresor de Rackham le Rouge* (en picard) ressemble assez au titre lu pour passer. Une édition dans une autre langue reste possible : *Trust* et *Vida del Buscón* sont en anglais et en espagnol sur l'étagère.
+
+**Pas d'image au hasard :** sans auteur lu, un titre que portent des livres d'auteurs différents ne dit pas lequel on a. *Arrêts sur images* est le titre de 4 livres (Schneidermann, Guinard…), *Le Skateboard* de 7. Ces titres n'ont pas d'image. Une notice sans auteur compte comme un livre de plus.
+
+**Ce qui reste sans couverture (16 livres) :**
+- 6 ont un ISBN, mais aucune image à la BnF, chez Open Library ou chez Inventaire : *Ratapoil*, *La face nord de René Desmaison*, *Sonates pour un homme seul*, le tome 2 de *Sœur Marie-Thérèse*, *Vida del Buscón* (l'IA a lu un titre plus court que celui de l'édition), *Heureux les humbles* (la réédition de 2017). Google Books serait à tester pour eux ;
+- 6 n'ont aucun ISBN à essayer : les livres anciens (*Lectures morales* 1903, *Romans de Voltaire* 1867), *Langages de rue*, et des titres lus autrement qu'au catalogue (*Yosemite Camp 4* pour *Camp 4, chroniques du Yosemite*, où « 4 » est pris pour un tome ; *Kapital* pour *Kapital, un an de graffiti à Paris*). Pour *Acquefacques : L'Épaisseur du miroir*, la BnF ne renvoie rien, sans qu'on sache pourquoi ;
+- 4 ont un titre ambigu, sans auteur lu (voir plus haut).
 
 **À savoir :**
-- d'un passage à l'autre, 2 ou 3 livres gagnent ou perdent leur image : la BnF répond moins bien quand on enchaîne les requêtes ;
+- d'un passage à l'autre, 2 ou 3 livres gagnent ou perdent leur image, et la vérification confirme de 128 à 132 livres : la BnF répond moins bien quand on enchaîne les requêtes ;
 - une adaptation au même titre peut arriver à égalité avec le livre : pour *Le Rouge et le Noir*, un manga ;
 - les règles sont réglées sur ces 5 étagères seulement ;
-- dans l'appli, la recherche se ferait dans la même passe que la vérification : aucune requête au catalogue en plus, seulement 1 à 3 essais d'image par livre ; le plafond de 8 livres par appel de `/api/verifier` (Cloudflare limite les requêtes sortantes) serait peut-être à baisser.
+- dans l'appli, la recherche se ferait dans la même passe que la vérification, si la vérification prend elle aussi le filtre des textes imprimés (à tester : elle confirme aujourd'hui des Tintin par leur DVD). Il n'y aurait alors aucune requête au catalogue en plus, seulement 1 à 3 essais d'image par livre ; le plafond de 8 livres par appel de `/api/verifier` (Cloudflare limite les requêtes sortantes) serait peut-être à baisser.
 
 ## Les outils de test
 
