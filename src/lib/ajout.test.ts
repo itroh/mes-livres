@@ -34,6 +34,11 @@ test("messageDoublon (RM-01) : sans majuscules ni accents ; autre édition signa
   assert.equal(messageDoublon(livres, "Tintin au Tibet", "Hergé", "1960"), null);
 });
 
+test("memeLivre (RM-01) : « œ » et « oe » s'écrivent pareil (l'IA lit « Sœur », la BnF écrit « Soeur »)", () => {
+  assert.ok(memeLivre({ titre: "Sœur Marie-Thérèse des Batignolles", auteur: "Maëster" }, { titre: "Soeur Marie-Thérèse des Batignolles", auteur: "Maester" }));
+  assert.ok(memeLivre({ titre: "Cæsar", auteur: null }, { titre: "caesar", auteur: null }));
+});
+
 test("memeLivre (RM-01) : même titre et même auteur, sans majuscules ni accents", () => {
   assert.equal(memeLivre({ titre: "Le Parfum", auteur: "Patrick SÜSKIND" }, { titre: "le parfum", auteur: "Patrick Suskind" }), true);
   assert.equal(memeLivre({ titre: "Le Parfum", auteur: "Süskind" }, { titre: "Le Parfum", auteur: null }), false);

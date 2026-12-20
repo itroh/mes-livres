@@ -25,8 +25,8 @@ export function mesurer(proposee: Notice, sources: Partial<Record<Champ, Source>
   return { sources: sourcesFinales, champs_manquants, champs_corriges };
 }
 
-// RM-01 : on compare sans majuscules ni accents.
-export const normal = (s: string | null | undefined) => (s ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+// RM-01 : on compare sans majuscules ni accents ; « œ » et « æ » ne sont pas des accents, on les écrit « oe » et « ae ».
+export const normal = (s: string | null | undefined) => (s ?? "").replace(/œ/gi, "oe").replace(/æ/gi, "ae").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 
 type LivreConnu = { titre: string; auteur: string | null; annee: number | null };
 
