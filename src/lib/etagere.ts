@@ -119,6 +119,9 @@ export const sansTome = (t: string) =>
       .replace(/\s+(I{1,3}|IV|V|VI{0,3}|IX|X)$/, ""),
   );
 
+/** Le nom du premier auteur, pour bib.author : « Isaac Asimov et … » donne « Asimov ». */
+const nomAuteur = (auteur?: string) => motsSeuls(auteur?.split(/,| et | & |\+/)[0]).split(" ").at(-1);
+
 /** Les requêtes, de la plus précise à la plus large : chaque partie du titre avec l'auteur, puis le titre seul. */
 export function requetesCatalogue({ titre, auteur }: { titre: string; auteur?: string }): string[] {
   const premier = motsSeuls(auteur?.split(/,| et | & |\+/)[0]);
@@ -327,7 +330,11 @@ export async function editions(livre: { titre: string; auteur?: string; editeur?
   // une de plus en tête : sans elle, son édition manque souvent, noyée dans les 20 notices des autres (« Malataverne » chez J'ai lu).
   // Envoyées ensemble ; leurs notices gardent l'ordre des requêtes, qui départage les éditions à égalité.
   const avecEditeur = l.lu.editeur ? requeteParTexte({ titre: sansTome(l.lu.titre), auteur: l.lu.auteur, editeur: l.lu.editeur }) : null;
-  const reponses = await Promise.all([...(avecEditeur ? [avecEditeur] : []), ...requetesCatalogue(l.lu)].map((q) =>
+  // Avec un numéro lu, la série et son numéro (« Gaston 7 ») : le catalogue range le tome sous son titre, la série et le numéro à part
+  // (461), et la recherche par titre les trouve ensemble ; sans le numéro, les 226 notices de « Gaston » noient le tome 7.
+  const nom = nomAuteur(l.lu.auteur);
+  const avecNumero = l.n !== null ? `bib.title all "${sansTome(l.lu.titre)} ${l.n}"` + (nom ? ` and bib.author all "${nom}"` : "") : null;
+  const reponses = await Promise.all([...(avecEditeur ? [avecEditeur] : []), ...(avecNumero ? [avecNumero] : []), ...requetesCatalogue(l.lu)].map((q) =>
     f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null)));
   if (reponses.every((xml) => xml === null)) return null;
   const toutes = reponses.flatMap((xml) => (xml === null ? [] : garder(l, xml).gardes));

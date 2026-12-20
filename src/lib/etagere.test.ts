@@ -93,6 +93,16 @@ test("editions (DEC-39) : une ligne par ISBN, l'éditeur de la fiche d'abord, la
   assert.equal(await editions({ titre: "La Reine des lectrices" }, enPanne), null);
 });
 
+test("editions (DEC-39) : avec un numéro lu, une requête garde la série et le numéro (« Gaston 7 »)", async () => {
+  const requetes: string[] = [];
+  const espion = (async (url: string) => { requetes.push(decodeURIComponent(url)); return new Response(""); }) as unknown as typeof fetch;
+  await editions({ titre: "Gaston Tome 7", auteur: "André Franquin" }, espion);
+  assert.ok(requetes.some((u) => u.includes(`bib.title all "Gaston 7" and bib.author all "Franquin"`)));
+  requetes.length = 0;
+  await editions({ titre: "La Reine des lectrices", auteur: "Alan Bennett" }, espion);
+  assert.ok(requetes.every((u) => !/all "[^"]* \d+"/.test(u)));
+});
+
 test("imagesEditions (DEC-39) : l'image de chaque ISBN, dans l'ordre, null sans image", async () => {
   const reseau = (async (url: string) =>
     url.includes("9782070419609") && url.startsWith("https://openapi.bnf.fr/")
