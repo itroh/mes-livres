@@ -33,12 +33,23 @@ async function imageOpenLibrary(isbn, auteur) {
   const auteurs = fiche?.authors?.map((a) => a.name).join(', ') ?? '';
   return memeAuteur(auteurs, auteur) ? url : undefined;
 }
-// Les images d'Inventaire sont déposées par ses utilisateurs, parfois fausses : on n'y va qu'après la BnF et Open Library sur toutes les éditions.
+// Édition par édition : la BnF, Open Library, puis Inventaire. Mettre Inventaire après les deux autres sur toutes les éditions a été
+// essayé : ses images, déposées par des lecteurs, montrent plus souvent l'édition qu'on a ; sur 16 livres, 2 justes de moins.
 const SOURCES = [
   ['bnf', (isbn) => estImage(`https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`)],
   ['openlibrary', imageOpenLibrary],
   ['inventaire', imageInventaire],
 ];
+
+// L'éditeur lu sur la tranche désigne l'édition : on le cherche dans l'éditeur (210, 214 $c) et la collection (225 $a) de la notice.
+// « Le Livre de poche » est publié par la Librairie générale française ; les mots trop communs ne comptent pas.
+const COMMUNS = new Set(['editions', 'edition', 'ed', 'editeur', 'editeurs', 'impr', 'le', 'la', 'les', 'l', 'de', 'du', 'des', 'd', 'et', 'presses', 'publishing', 'books', 'collection']);
+const motsEditeur = (t = '') =>
+  mots(t.replace(/(le )?livre de poche/gi, 'lgf').replace(/librairie g[ée]n[ée]rale fran[çc]aise/gi, 'lgf')).filter((m) => !COMMUNS.has(m));
+const memeEditeur = (lu, rec) => {
+  const notice = new Set(motsEditeur([...sf(rec, '210', 'c'), ...sf(rec, '214', 'c'), ...sf(rec, '225', 'a')].join(' ')));
+  return motsEditeur(lu).some((m) => notice.has(m));
+};
 
 // Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue),
 // les nombres en chiffres (« Les Sept Boules de cristal » lu, « Les 7 boules de cristal » au catalogue).
@@ -93,26 +104,30 @@ async function couverture(livre, essayes) {
         if (!numeros.includes(n)) continue;
       }
       // Départage : le titre complet (complément compris) le plus proche passe d'abord ; une notice reconnue par sa série garde ce score.
-      acceptes.push({ rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie), francais: sf(rec, '101', 'a').includes('fre') });
+      acceptes.push({
+        rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie),
+        francais: sf(rec, '101', 'a').includes('fre'), editeur: !!lu.editeur && memeEditeur(lu.editeur, rec),
+      });
     }
     // À moitié moins proche que la meilleure, ou pire : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis », 0,5).
     // Un complément plus léger reste : « La Ballade des Dalton : et autres histoires » (0,57), « Heureux les humbles : suite romanesque » (0,6).
     const meilleur = Math.max(0, ...acceptes.map((a) => a.proche));
-    // Une édition en français passe d'abord : « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
-    const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5).sort((a, b) => b.francais - a.francais || b.proche - a.proche);
+    // L'édition de l'éditeur lu passe d'abord (« Trust » chez Picador, pas sa traduction française), puis une édition en français :
+    // « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
+    const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5)
+      .sort((a, b) => b.editeur - a.editeur || b.francais - a.francais || b.proche - a.proche);
     // Sans auteur lu, un titre que portent des livres d'auteurs différents (« Le Skateboard ») ne dit pas lequel : pas d'image au hasard.
     // On regarde toutes les notices gardées par les garde-fous : le départage ne laisserait que celle au titre exact.
     const noms = new Set(acceptes.map((a, i) => (a.auteur ? mots(a.auteur.split(',')[0]).at(-1) : `?${i}`))); // sans auteur, rien ne dit que c'est le même livre
     if (!lu.auteur && noms.size > 1) return { ambigu: true };
-    const editions = gardes.flatMap(({ rec, titre, auteur }) => isbnsDesNotices('<srw:record>' + rec).map((isbn) => ({ isbn, titre, auteur: lu.auteur || auteur })));
-    editions.forEach(({ isbn }) => essayes.add(isbn));
-    // La BnF et Open Library sur toutes les éditions, puis Inventaire.
-    for (const passe of [SOURCES.slice(0, 2), SOURCES.slice(2)])
-      for (const { isbn, titre, auteur } of editions)
-        for (const [source, chercher] of passe) {
-          const url = await chercher(isbn, auteur);
-          if (url) return { source, url, isbn, titre };
+    for (const { rec, titre, auteur, editeur } of gardes)
+      for (const isbn of isbnsDesNotices('<srw:record>' + rec)) {
+        essayes.add(isbn);
+        for (const [source, chercher] of SOURCES) {
+          const url = await chercher(isbn, lu.auteur || auteur);
+          if (url) return { source, url, isbn, titre, editeur };
         }
+      }
   }
 }
 
