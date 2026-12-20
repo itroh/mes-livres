@@ -1,0 +1,136 @@
+// V2 : une couverture pour chaque livre d'étagère confirmé au catalogue, sans geste de l'utilisateur (bilan dans docs/EXPLORATION.md).
+// Chaque livre lu est vérifié à la BnF (verifierLivre) ; pour un livre confirmé, on reprend les mêmes requêtes, on garde les notices
+// qui sont bien ce livre (garde-fous ci-dessous), puis on essaie leurs ISBN : image BnF, sinon Open Library, sinon Inventaire.
+// Lancer : node scripts/test-couvertures-etagere.mjs [bilan] [modèle]   (par défaut test-ocr/resultats-etageres-tournee-90.md, claude-sonnet-5-5)
+// Écrit test-ocr/resultats-couvertures-etagere.md, avec une colonne « juste ? » à remplir en regardant les images.
+import { writeFileSync } from 'node:fs';
+import { illisible, memeAuteur, requetesCatalogue, sansTome, verifierLivre } from '../src/lib/etagere.ts';
+import { isbnsDesNotices, lireUnimarc } from '../src/lib/fiche.ts';
+import { lire } from './note-etageres.mjs';
+
+const UA = { 'User-Agent': 'mes-livres' };
+const sru = (q) => `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query=${encodeURIComponent(q)}`;
+
+const estImage = async (url) => {
+  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const ok = r?.ok && r.headers.get('content-type')?.startsWith('image/');
+  r?.body?.cancel().catch(() => {});
+  return ok ? url : undefined;
+};
+async function imageInventaire(isbn) {
+  const rep = await fetch(`https://inventaire.io/api/entities/by-uris?uris=isbn:${isbn}`, { headers: UA, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const chemin = Object.values((await rep?.json().catch(() => null))?.entities ?? {})[0]?.image?.url;
+  return chemin ? estImage(`https://inventaire.io${chemin}`) : undefined;
+}
+async function couvertureIsbn(isbn) {
+  for (const [source, chercher] of [
+    ['bnf', () => estImage(`https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`)],
+    ['openlibrary', () => estImage(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`)],
+    ['inventaire', () => imageInventaire(isbn)],
+  ]) {
+    const url = await chercher();
+    if (url) return { source, url };
+  }
+}
+
+// Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue).
+const mots = (t = '') => t.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const jaccard = (a, b) => { const A = new Set(mots(a)), B = new Set(mots(b)); const c = [...A].filter((m) => B.has(m)).length; return c / (A.size + B.size - c || 1); };
+const communs = (a, b) => { const B = new Set(mots(b)); return new Set(mots(a).filter((m) => B.has(m))).size; };
+const ROMAINS = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+/** Le numéro de tome d'un titre lu : « Tome 5 », « (2) », « 6. », « 1/2 », « IV », un nombre en fin de titre ; null sinon. */
+const tome = (t) => {
+  const r = t.match(/(?:\s|\/\s*)(I{1,3}|IV|VI{0,3}|IX|X)$/)?.[1];
+  if (r) return ROMAINS[r];
+  const m = t.match(/\b(?:tome|t\.|vol\.?|volume|n°|no)\s*(\d+)\b|\((\d+)\)|\b(\d+)\s*\/\s*\d+|(?:^|\s)(\d+)\.(?=\s)|\s(\d+)$/i);
+  return m ? Number(m.slice(1).find(Boolean)) : null;
+};
+/** Les valeurs d'une sous-zone UNIMARC, dans toutes les zones de cette étiquette. */
+const sf = (rec, tag, code) => [...rec.matchAll(new RegExp(`<mxc:datafield tag="${tag}"[^>]*>([\\s\\S]*?)</mxc:datafield>`, 'g'))]
+  .flatMap(([, corps]) => [...corps.matchAll(new RegExp(`<mxc:subfield code="${code}">([^<]*)<`, 'g'))].map((m) => m[1]));
+
+/** La couverture d'un livre lu : { source, url, isbn, titre } ou undefined. essayes reçoit les ISBN essayés. */
+async function couverture(livre, essayes) {
+  const n = tome(livre.titre);
+  // Le nom de l'auteur collé au titre (« Peter May - L'Île du serment ») est retiré, comme dans requetesCatalogue.
+  const premier = livre.auteur?.split(/,| et | & |\+/)[0].trim();
+  const titreLu = premier ? livre.titre.replace(new RegExp(`^${premier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-:]\\s*`, 'i'), '') : livre.titre;
+  const lu = { ...livre, titre: titreLu };
+  const parts = lu.titre.split(/ : /);
+  // Pour une série écrite « Série : Tome », seul le titre du tome compte : un nom de série long suffirait à passer le seuil.
+  const formesLu = parts.length > 1 ? parts.slice(1) : [sansTome(lu.titre), ...lu.titre.split(/ \/ /)];
+  for (const q of requetesCatalogue(lu)) {
+    const xml = await fetch(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => r.text()).catch(() => '');
+    const acceptes = [];
+    for (const rec of xml.split('<srw:record>').slice(1)) {
+      if (rec.match(/<mxc:leader>(.{7})/)?.[1][6] !== 'a') continue; // pas un livre imprimé : les vidéos et cassettes de Tintin
+      const notice = lireUnimarc(rec);
+      const titre = notice.titre ?? '';
+      // Un titre de partie (200 $i) ne compte que si le titre principal est aussi lu : sinon c'est un recueil (« Archives Hergé »).
+      const parties = communs(lu.titre, titre.split(/ : /)[0]) > 0 ? sf(rec, '200', 'i') : [];
+      const formesNotice = [...titre.split(/ : /), ...parties];
+      // Zones de série : 225 (série ou collection, $a nom, $v numéro) et 461 (série, $t titre, $v numéro).
+      // « Les Cahiers d'Esther Histoires de mes 10 ans » se lit « Histoires de mes 10 ans » dans la série « Les cahiers d'Esther » ;
+      // avec un numéro lu, la série suffit (le tome 2 du « Combat ordinaire » s'appelle « Les quantités négligeables »).
+      const series = [...sf(rec, '225', 'a'), ...sf(rec, '461', 't')];
+      const composees = parts.length > 1 ? [] : series.flatMap((serie) => [`${serie} ${titre}`, ...(n !== null ? [serie] : [])]);
+      const parSerie = Math.max(0, ...[lu.titre, sansTome(lu.titre)].flatMap((a) => composees.map((b) => jaccard(a, b))));
+      if (Math.max(parSerie, ...formesLu.flatMap((a) => formesNotice.map((b) => jaccard(a, b)))) <= 0.75) continue;
+      if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur)) continue;
+      if (n !== null) {
+        const numeros = [...sf(rec, '200', 'h'), ...sf(rec, '225', 'v'), ...sf(rec, '461', 'v'), titre].join(' ').match(/\d+/g)?.map(Number) ?? [];
+        if (!numeros.includes(n)) continue;
+      }
+      // Départage : le titre complet (complément compris) le plus proche passe d'abord ; une notice reconnue par sa série garde ce score.
+      acceptes.push({ rec, titre, proche: Math.max(jaccard(lu.titre, titre), parSerie) });
+    }
+    acceptes.sort((a, b) => b.proche - a.proche);
+    // Bien moins proche que la meilleure : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis »).
+    for (const { rec, titre } of acceptes.filter((a) => a.proche >= acceptes[0].proche * 0.75))
+      for (const isbn of isbnsDesNotices('<srw:record>' + rec)) {
+        essayes.add(isbn);
+        const image = await couvertureIsbn(isbn);
+        if (image) return { ...image, isbn, titre };
+      }
+  }
+}
+
+if (import.meta.main) {
+  const fichier = process.argv[2] ?? 'test-ocr/resultats-etageres-tournee-90.md';
+  const modele = process.argv[3] ?? 'claude-sonnet-5-5';
+  const total = { lus: 0, confirmes: 0, couvertures: 0, bnf: 0, openlibrary: 0, inventaire: 0, sansImage: 0, sansIsbn: 0 };
+  const lignes = [], parIsbn = new Map();
+  for (const [photo, parModele] of Object.entries(lire(fichier))) {
+    const livres = (parModele[modele] ?? []).filter((l) => !illisible(l.titre));
+    // 4 livres à la fois : la BnF répond moins bien quand on enchaîne les requêtes.
+    for (let i = 0; i < livres.length; i += 4) {
+      const res = await Promise.all(livres.slice(i, i + 4).map(async (l) => {
+        const { etat } = await verifierLivre(l);
+        const essayes = new Set();
+        return { l, etat, essayes, image: etat === 'confirme' ? await couverture(l, essayes) : undefined };
+      }));
+      for (const { l, etat, essayes, image } of res) {
+        total.lus++;
+        if (etat !== 'confirme') continue;
+        total.confirmes++;
+        if (image) {
+          total.couvertures++;
+          total[image.source]++;
+          (parIsbn.get(image.isbn) ?? parIsbn.set(image.isbn, []).get(image.isbn)).push(l.titre);
+        } else total[essayes.size ? 'sansImage' : 'sansIsbn']++;
+        lignes.push(`| ${photo} | ${l.titre} | ${l.auteur ?? ''} | ${image?.titre ?? ''} | ${image ? `[${image.source}](${image.url})` : essayes.size ? 'pas d\'image' : 'pas d\'ISBN'} | |`.replace(/\n/g, ' '));
+      }
+      process.stdout.write('.');
+    }
+  }
+  const partages = [...parIsbn].filter(([, t]) => new Set(t).size > 1).map(([isbn, t]) => `${isbn} : ${t.join(' / ')}`);
+  const sortie = [
+    '# Couvertures des livres d\'étagère confirmés', '',
+    `Bilan : \`${fichier}\`, modèle ${modele}. ${total.lus} livres lus (hors illisibles), ${total.confirmes} confirmés au catalogue.`, '',
+    `**${total.couvertures} couvertures** : BnF ${total.bnf}, Open Library ${total.openlibrary}, Inventaire ${total.inventaire}. Sans couverture : ${total.sansImage} avec un ISBN mais sans image, ${total.sansIsbn} sans aucun ISBN.`, '',
+    `Une même image pour des titres différents : ${partages.join(' ; ') || 'aucune'}.`, '',
+    '| photo | titre lu | auteur lu | titre de la notice qui donne l\'image | image | juste ? |', '|---|---|---|---|---|---|', ...lignes, '',
+  ];
+  writeFileSync('test-ocr/resultats-couvertures-etagere.md', sortie.join('\n'));
+  console.log('\n' + sortie.slice(2, 7).join('\n'));
+}
