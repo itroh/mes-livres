@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-38 · 2026-12-20 · La couverture des livres d'étagère, en vignette dans la liste à valider
+
+- **Décision :** dans la liste à valider de l'étagère, chaque livre « Reconnu » montre sa couverture en vignette de 36 × 54 px, entre son numéro et son titre, comme la ligne de la bibliothèque en plus petit (variante A de la maquette). Sans couverture trouvée : le cadre en pointillé avec le livre barré, celui de la bibliothèque. Pendant que les images arrivent, un fond `--color-paper-3` à leur place, pour que la liste ne bouge pas. Les livres « à vérifier » et les illisibles n'ont pas de vignette : ils ne sont pas confirmés au catalogue. Une couverture d'une autre édition du même livre n'est pas signalée (comme DEC-13). La couverture est cherchée selon le test de `docs/EXPLORATION.md` ; à défaut, l'utilisateur tape l'ISBN ou photographie la couverture. Google Books reste écarté (DEC-06).
+- **Pourquoi :** un livre ajouté par la photo d'une étagère n'avait pas de couverture ; la liste de la bibliothèque affichait « pas de couverture » pour chacun. Sur les 5 étagères d'Hortense, 88 % des livres confirmés ont une image, et 83 % des images vérifiées à l'œil sont justes, aucune fausse. La vignette à gauche reprend une ligne qu'on connaît et permet de parcourir toutes les couvertures d'un coup d'œil ; le numéro posé sur la vignette (B) chargeait la liste de pastilles noires, la couverture dans la bande de photo (C) obligeait à toucher chaque ligne.
+- **Conséquences :** `maquettes/etagere-couvertures.html`, `DESIGN.md` (ligne à cocher) ; à coder : `src/Etagere.svelte`, `src/lib/etagere.ts`, `functions/api/verifier.ts`, la source de la couverture (RM-08).
+- **Source :** test et maquette dans Claude Code, choix d'Hortense, 2026-12-20.
+
+---
+
 ### DEC-32 · 2026-12-19 · PostHog suit les parcours, sans cookie ni contenu
 
 - **Décision :** l'appli envoie des événements à PostHog, hébergé en Europe (eu.posthog.com). La personne est identifiée par son id Supabase, jamais par son e-mail ; pas de cookie (`persistence: 'memory'`), l'IP masquée, pas de replay de sessions. Aucune propriété ne porte de contenu : ni titre, ni ISBN, ni texte de recherche, ni nom lié à un prêt. PostHog ne reprend pas ce que la base mesure déjà (sources RM-08, temps d'ajout DEC-25) : il suit les parcours, les abandons et les erreurs. Les événements :
