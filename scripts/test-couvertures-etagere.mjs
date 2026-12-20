@@ -23,16 +23,22 @@ async function imageInventaire(isbn) {
   const chemin = Object.values((await rep?.json().catch(() => null))?.entities ?? {})[0]?.image?.url;
   return chemin ? estImage(`https://inventaire.io${chemin}`) : undefined;
 }
-async function couvertureIsbn(isbn) {
-  for (const [source, chercher] of [
-    ['bnf', () => estImage(`https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`)],
-    ['openlibrary', () => estImage(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`)],
-    ['inventaire', () => imageInventaire(isbn)],
-  ]) {
-    const url = await chercher();
-    if (url) return { source, url };
-  }
+// Open Library mélange parfois deux livres sous un ISBN (celui de « On a marché sur la Lune » y est rangé sous l'auteur de « Martine ») :
+// son image ne compte que si l'auteur de sa fiche est celui du livre. Une fiche sans auteur, ou un livre sans auteur connu, ne se juge pas.
+async function imageOpenLibrary(isbn, auteur) {
+  const url = await estImage(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`);
+  if (!url || !auteur) return url;
+  const rep = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: UA, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const fiche = Object.values((await rep?.json().catch(() => null)) ?? {})[0];
+  const auteurs = fiche?.authors?.map((a) => a.name).join(', ') ?? '';
+  return memeAuteur(auteurs, auteur) ? url : undefined;
 }
+// Les images d'Inventaire sont déposées par ses utilisateurs, parfois fausses : on n'y va qu'après la BnF et Open Library sur toutes les éditions.
+const SOURCES = [
+  ['bnf', (isbn) => estImage(`https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`)],
+  ['openlibrary', imageOpenLibrary],
+  ['inventaire', imageInventaire],
+];
 
 // Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue),
 // les nombres en chiffres (« Les Sept Boules de cristal » lu, « Les 7 boules de cristal » au catalogue).
@@ -98,12 +104,15 @@ async function couverture(livre, essayes) {
     // On regarde toutes les notices gardées par les garde-fous : le départage ne laisserait que celle au titre exact.
     const noms = new Set(acceptes.map((a, i) => (a.auteur ? mots(a.auteur.split(',')[0]).at(-1) : `?${i}`))); // sans auteur, rien ne dit que c'est le même livre
     if (!lu.auteur && noms.size > 1) return { ambigu: true };
-    for (const { rec, titre } of gardes)
-      for (const isbn of isbnsDesNotices('<srw:record>' + rec)) {
-        essayes.add(isbn);
-        const image = await couvertureIsbn(isbn);
-        if (image) return { ...image, isbn, titre };
-      }
+    const editions = gardes.flatMap(({ rec, titre, auteur }) => isbnsDesNotices('<srw:record>' + rec).map((isbn) => ({ isbn, titre, auteur: lu.auteur || auteur })));
+    editions.forEach(({ isbn }) => essayes.add(isbn));
+    // La BnF et Open Library sur toutes les éditions, puis Inventaire.
+    for (const passe of [SOURCES.slice(0, 2), SOURCES.slice(2)])
+      for (const { isbn, titre, auteur } of editions)
+        for (const [source, chercher] of passe) {
+          const url = await chercher(isbn, auteur);
+          if (url) return { source, url, isbn, titre };
+        }
   }
 }
 
