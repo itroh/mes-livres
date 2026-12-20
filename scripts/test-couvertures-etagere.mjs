@@ -1,10 +1,10 @@
 // V2 : une couverture pour chaque livre d'étagère confirmé au catalogue, sans geste de l'utilisateur (DEC-38, bilan dans docs/EXPLORATION.md).
-// Chaque livre lu passe par verifierEtCouvrir, comme sur le serveur : vérification à la BnF, puis couverture (règles dans src/lib/etagere.ts).
+// Chaque livre lu passe par le code du serveur : verifierLivre (/api/verifier), puis couvrir (/api/couvertures), règles dans src/lib/etagere.ts.
 // Pour un livre confirmé sans image, la recherche est refaite sans plafond de requêtes, pour en dire la raison.
 // Lancer : node scripts/test-couvertures-etagere.mjs [bilan] [modèle]   (par défaut test-ocr/resultats-etageres-tournee-90.md, claude-sonnet-5-5)
 // Écrit test-ocr/resultats-couvertures-etagere.md, avec une colonne « juste ? » à remplir en regardant les images.
 import { writeFileSync } from 'node:fs';
-import { couvertureLue, illisible, verifierEtCouvrir } from '../src/lib/etagere.ts';
+import { couvertureLue, couvrir, illisible, verifierLivre } from '../src/lib/etagere.ts';
 import { lire } from './note-etageres.mjs';
 
 if (import.meta.main) {
@@ -17,7 +17,8 @@ if (import.meta.main) {
     // 4 livres à la fois : la BnF répond moins bien quand on enchaîne les requêtes.
     for (let i = 0; i < livres.length; i += 4) {
       const res = await Promise.all(livres.slice(i, i + 4).map(async (l) => {
-        const { etat, notice, couverture } = await verifierEtCouvrir(l);
+        const { etat, notice } = await verifierLivre(l);
+        const couverture = etat === 'confirme' ? await couvrir(l) : undefined;
         const essayes = new Set();
         // Sans image : la raison, en cherchant de nouveau sans plafond (une image trouvée alors, c'est le plafond qui a coupé).
         const sans = etat === 'confirme' && !couverture ? await couvertureLue(l, fetch, essayes) : undefined;

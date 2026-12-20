@@ -1,6 +1,7 @@
 // Dans le navigateur : préparer la photo d'une étagère, la faire lire par le serveur, puis vérifier chaque livre au catalogue (V2, DEC-27).
 // La photo reste dans la mémoire du téléphone : elle part à l'IA, n'est rangée nulle part, et disparaît avec l'écran (RM-05).
 import { base } from "./base.ts";
+import type { Source } from "./fiche.ts";
 import { redresserCadre, tailleEnvoi, type LivreLu, type Verdict } from "./etagere.ts";
 
 export type Photo = { url: string; largeur: number; hauteur: number; image: string };
@@ -48,8 +49,8 @@ export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<Li
 }
 
 /** Le verdict du catalogue pour chaque livre, dans l'ordre ; « panne » pour ceux dont le lot n'a pas abouti. */
-export async function verifierLivres(livres: { titre: string; auteur: string; editeur: string }[]): Promise<Verdict[]> {
-  const PAR_APPEL = 3; // la limite de functions/api/verifier.ts
+export async function verifierLivres(livres: { titre: string; auteur: string }[]): Promise<Verdict[]> {
+  const PAR_APPEL = 8; // la limite de functions/api/verifier.ts
   const lots = Array.from({ length: Math.ceil(livres.length / PAR_APPEL) }, (_, i) => livres.slice(i * PAR_APPEL, (i + 1) * PAR_APPEL));
   const headers = await entetes();
   const reponses = await Promise.all(
@@ -60,4 +61,22 @@ export async function verifierLivres(livres: { titre: string; auteur: string; ed
     }),
   );
   return reponses.flat();
+}
+
+/** DEC-38 : la couverture des livres confirmés, cherchée en fond une fois la liste affichée. `recue` est appelée pour chaque livre
+ * dont l'image est trouvée, avec sa place dans `livres`, au fur et à mesure des lots ; un lot qui échoue laisse ses livres sans image. */
+export async function couvrirLivres(
+  livres: { titre: string; auteur: string; editeur: string }[],
+  recue: (i: number, couverture: { url: string; source: Source }) => void,
+): Promise<void> {
+  const PAR_APPEL = 3; // la limite de functions/api/couvertures.ts
+  const headers = await entetes();
+  await Promise.all(
+    Array.from({ length: Math.ceil(livres.length / PAR_APPEL) }, async (_, n) => {
+      const lot = livres.slice(n * PAR_APPEL, (n + 1) * PAR_APPEL);
+      const rep = await fetch("/api/couvertures", { method: "POST", headers, body: JSON.stringify({ livres: lot }) }).catch(() => null);
+      const couvertures: ({ url: string; source: Source } | null)[] | undefined = rep?.ok ? (await rep.json().catch(() => null))?.couvertures : undefined;
+      couvertures?.forEach((c, j) => c && recue(n * PAR_APPEL + j, c));
+    }),
+  );
 }

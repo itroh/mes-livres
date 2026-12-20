@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, verifierEtCouvrir, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
+import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
 
 test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
   assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
@@ -55,24 +55,21 @@ test("verifierLivre confirme un livre trouvé, signale un autre auteur, un livre
   assert.equal((await verifierLivre({ titre: "Le Passage", auteur: "Justin Cronin" }, enPanne)).etat, "panne");
 });
 
-test("verifierEtCouvrir (DEC-38) : la couverture reprend la réponse du catalogue, et s'arrête au plafond de requêtes", async () => {
-  // Un texte imprimé (leader, position 6 « a ») avec un ISBN valide.
-  const imprime = `<mxc:leader>     nam</mxc:leader><mxc:datafield tag="010" ind1=" " ind2=" "><mxc:subfield code="a">9780306406157</mxc:subfield></mxc:datafield>`;
+test("couvrir (DEC-38) : trouve l'image d'un livre du catalogue, et s'arrête au plafond de requêtes", async () => {
+  // 20 éditions imprimées (leader, position 6 « a »), chacune avec son ISBN, clé de contrôle comprise.
+  const isbn = (i: number) => { const d = `9780306400${String(i).padStart(2, "0")}`; const s = [...d].reduce((t, c, k) => t + +c * (k % 2 ? 3 : 1), 0); return d + ((10 - (s % 10)) % 10); };
+  const edition = (i: number) => notice("Le passage", "Cronin").replace("<srw:record>",
+    `<srw:record><mxc:leader>     nam</mxc:leader><mxc:datafield tag="010" ind1=" " ind2=" "><mxc:subfield code="a">${isbn(i)}</mxc:subfield></mxc:datafield>`);
   const appels: string[] = [];
   const reseau = (image: boolean) => (async (url: string) => {
     appels.push(url);
-    if (url.startsWith("https://catalogue.bnf.fr/")) return new Response(notice("Le passage", "Cronin").replace("<srw:record>", `<srw:record>${imprime}`).repeat(20));
+    if (url.startsWith("https://catalogue.bnf.fr/")) return new Response(Array.from({ length: 20 }, (_, i) => edition(i)).join(""));
     return image ? new Response("", { headers: { "content-type": "image/jpeg" } }) : new Response("", { status: 404 });
   }) as unknown as typeof fetch;
 
-  const v = await verifierEtCouvrir({ titre: "Le Passage", auteur: "Justin Cronin" }, reseau(true));
-  assert.equal(v.etat, "confirme");
-  assert.equal(v.couverture?.source, "bnf");
-  assert.equal(appels.filter((u) => u.startsWith("https://catalogue.bnf.fr/")).length, 1);
+  assert.equal((await couvrir({ titre: "Le Passage", auteur: "Justin Cronin" }, reseau(true)))?.source, "bnf");
 
   appels.length = 0;
-  const sans = await verifierEtCouvrir({ titre: "Le Passage", auteur: "Justin Cronin" }, reseau(false));
-  assert.equal(sans.etat, "confirme");
-  assert.equal(sans.couverture, undefined);
-  assert.ok(appels.length <= REQUETES_PAR_LIVRE);
+  assert.equal(await couvrir({ titre: "Le Passage", auteur: "Justin Cronin" }, reseau(false)), undefined);
+  assert.equal(appels.length, REQUETES_PAR_LIVRE);
 });

@@ -141,7 +141,7 @@ const communs = (a: string, b: string) => { const B = new Set(mots(b)); return n
 
 /** confirme : trouvé au catalogue ; auteur : le titre existe, sous un autre auteur ; serie : la tranche ne donne qu'une série et un numéro ;
  * introuvable : rien au catalogue ; panne : le catalogue n'a pas répondu. */
-export type Verdict = { etat: "confirme" | "auteur" | "serie" | "introuvable" | "panne"; notice?: Notice; couverture?: { url: string; source: Source } };
+export type Verdict = { etat: "confirme" | "auteur" | "serie" | "introuvable" | "panne"; notice?: Notice };
 
 export async function verifierLivre(livre: { titre: string; auteur?: string }, f: typeof fetch = fetch): Promise<Verdict> {
   // Un nom de série et un numéro (« Tintin n°18 ») ne disent pas quel livre c'est.
@@ -291,24 +291,13 @@ export async function couvertureLue(livre: { titre: string; auteur?: string; edi
   }
 }
 
-/** Les requêtes sortantes d'un livre, au plus : 3 livres par appel de /api/verifier restent sous les 50 que Cloudflare permet. */
+/** Les requêtes sortantes d'un livre, au plus : 3 livres par appel de /api/couvertures restent sous les 50 que Cloudflare permet. */
 export const REQUETES_PAR_LIVRE = 16;
 
-/** La vérification d'un livre lu, puis, s'il est confirmé, sa couverture. Les réponses du catalogue sont gardées le temps du livre :
- * la couverture reprend les mêmes requêtes sans les refaire. Au-delà de REQUETES_PAR_LIVRE, on s'arrête là. */
-export async function verifierEtCouvrir(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch): Promise<Verdict> {
-  const deja = new Map<string, Promise<string | null>>();
+/** La couverture d'un livre confirmé, ou undefined ; au-delà de REQUETES_PAR_LIVRE, on s'arrête là. */
+export async function couvrir(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch): Promise<{ url: string; source: Source } | undefined> {
   let n = 0;
-  const g = ((url: string, init?: RequestInit) => {
-    if (url.startsWith("https://catalogue.bnf.fr/") && deja.has(url)) return deja.get(url)!.then((t) => (t === null ? Promise.reject(new Error("panne")) : new Response(t)));
-    if (++n > REQUETES_PAR_LIVRE) return Promise.reject(new Error("trop de requêtes"));
-    if (!url.startsWith("https://catalogue.bnf.fr/")) return f(url, init);
-    const texte = f(url, init).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-    deja.set(url, texte);
-    return texte.then((t) => (t === null ? Promise.reject(new Error("panne")) : new Response(t)));
-  }) as typeof fetch;
-  const verdict = await verifierLivre(livre, g);
-  if (verdict.etat !== "confirme") return verdict;
+  const g = ((url: string, init?: RequestInit) => (++n > REQUETES_PAR_LIVRE ? Promise.reject(new Error("trop de requêtes")) : f(url, init))) as typeof fetch;
   const image = await couvertureLue(livre, g);
-  return image && "url" in image ? { ...verdict, couverture: { url: image.url, source: image.source } } : verdict;
+  return image && "url" in image ? { url: image.url, source: image.source } : undefined;
 }
