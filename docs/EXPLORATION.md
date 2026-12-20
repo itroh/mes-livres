@@ -58,7 +58,13 @@ Réponds uniquement par :
 
 **Le besoin :** un livre ajouté par la photo d'une étagère n'a ni ISBN, ni année, ni couverture. Dans la liste, chacun affiche « pas de couverture ». Hortense veut d'abord les couvertures. La couverture d'une autre édition du même livre lui va, comme pour la couverture lue (DEC-13). À défaut, l'utilisateur tape l'ISBN ou photographie la couverture.
 
-**Le résultat :** sur les 5 étagères (lecture de Sonnet, photo tournée), 132 des 138 livres lisibles sont confirmés au catalogue. **116 ont une couverture (88 %)**, sans geste de l'utilisateur : 49 de la BnF, 41 d'Open Library, 26 d'Inventaire. Aucune image ne sert à deux titres différents. Les titres des notices ont été relus à la main ; les images, pas encore (colonne « juste ? » du bilan).
+**Le résultat :** sur les 5 étagères (lecture de Sonnet, photo tournée), 132 des 138 livres lisibles sont confirmés au catalogue. **116 ont une couverture (88 %)**, sans geste de l'utilisateur : 49 de la BnF, 41 d'Open Library, 26 d'Inventaire. Aucune image ne sert à deux titres différents.
+
+**Les images vérifiées par Hortense** (115 sur 116, le 2026-12-20) : 85 justes (74 %), 28 d'une autre édition du même livre (24 %, surtout des BD rééditées et des romans en poche ou en club), 2 fausses. Les deux fausses viennent des sources, pas du tri :
+- *On a marché sur la Lune* : chez Open Library, l'ISBN de l'album est rangé sous Gilbert Delahaye (*Martine*, chez Casterman aussi), avec l'image de cet autre livre ;
+- *La Marque de Windfield* : chez Inventaire, la fiche de l'édition Robert Laffont a le bon titre, mais une image fausse, déposée par un utilisateur.
+
+Pistes : vérifier l'auteur de la fiche d'Open Library avant de prendre son image ; n'aller chez Inventaire qu'après avoir essayé la BnF et Open Library sur toutes les éditions trouvées (pour Windfield, l'édition de poche a une image chez Open Library).
 
 **Ce qui marchait moins bien :**
 - `couvertureParTexte` (DEC-13), lancée avec ce que l'IA a lu, en trouve 77, dont au moins 14 fausses. Elle coupe le titre au « : », et tous les tomes d'une série prennent la même image.
