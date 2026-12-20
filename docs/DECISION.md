@@ -12,6 +12,7 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 - **Pourquoi :** un livre ajouté par la photo d'une étagère n'avait pas de couverture ; la liste de la bibliothèque affichait « pas de couverture » pour chacun. Sur les 5 étagères d'Hortense, 88 % des livres confirmés ont une image, et 83 % des images vérifiées à l'œil sont justes, aucune fausse. La vignette à gauche reprend une ligne qu'on connaît et permet de parcourir toutes les couvertures d'un coup d'œil ; le numéro posé sur la vignette (B) chargeait la liste de pastilles noires, la couverture dans la bande de photo (C) obligeait à toucher chaque ligne.
 - **Conséquences :** `maquettes/etagere-couvertures.html`, `DESIGN.md` (ligne à cocher) ; à coder : `src/Etagere.svelte`, `src/lib/etagere.ts`, `functions/api/verifier.ts`, la source de la couverture (RM-08).
 - **Source :** test et maquette dans Claude Code, choix d'Hortense, 2026-12-20.
+- **Mise en œuvre, côté serveur (2026-12-20) :** `/api/verifier` rend la couverture de chaque livre confirmé, cherchée dans la même passe (`verifierEtCouvrir`), et passe de 8 à 3 livres par appel, 16 requêtes au plus par livre : Cloudflare en permet 50 par appel. La vérification prend le filtre des textes imprimés, sans perte de livres confirmés (`docs/EXPLORATION.md`).
 
 ---
 

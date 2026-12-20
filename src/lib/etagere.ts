@@ -1,6 +1,6 @@
 // La photo d'étagère (V2, DEC-26, DEC-27) : la consigne envoyée à l'IA, le nettoyage de sa réponse,
 // et la vérification de chaque livre lu dans le catalogue de la BnF. Partagé par l'appli, le serveur et les scripts de test.
-import { lireUnimarc, type Notice } from "./fiche.ts";
+import { couvertureBnf, couvertureOpenLibrary, isbnsDesNotices, lireUnimarc, type Notice, type Source } from "./fiche.ts";
 
 export const MODELE_ETAGERE = "claude-sonnet-5-5";
 
@@ -134,13 +134,14 @@ export function requetesCatalogue({ titre, auteur }: { titre: string; auteur?: s
   return [...new Set(qs)].slice(0, 4);
 }
 
+// Seulement les textes imprimés (bib.doctype « a ») : pour Tintin, les vidéos et cassettes repoussaient les albums après la 20e notice.
 const sru = (q: string) =>
-  `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=10&query=${encodeURIComponent(q)}`;
+  `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query=${encodeURIComponent(`${q} and bib.doctype any "a"`)}`;
 const communs = (a: string, b: string) => { const B = new Set(mots(b)); return new Set(mots(a).filter((m) => B.has(m))).size; };
 
 /** confirme : trouvé au catalogue ; auteur : le titre existe, sous un autre auteur ; serie : la tranche ne donne qu'une série et un numéro ;
  * introuvable : rien au catalogue ; panne : le catalogue n'a pas répondu. */
-export type Verdict = { etat: "confirme" | "auteur" | "serie" | "introuvable" | "panne"; notice?: Notice };
+export type Verdict = { etat: "confirme" | "auteur" | "serie" | "introuvable" | "panne"; notice?: Notice; couverture?: { url: string; source: Source } };
 
 export async function verifierLivre(livre: { titre: string; auteur?: string }, f: typeof fetch = fetch): Promise<Verdict> {
   // Un nom de série et un numéro (« Tintin n°18 ») ne disent pas quel livre c'est.
@@ -160,4 +161,154 @@ export async function verifierLivre(livre: { titre: string; auteur?: string }, f
   }
   if (approchant) return { etat: "auteur", notice: approchant };
   return { etat: panne ? "panne" : "introuvable" };
+}
+
+// --- La couverture d'un livre confirmé (DEC-38, test dans docs/EXPLORATION.md) ---
+
+const UA = { "User-Agent": "mes-livres" };
+const DELAI = 6000;
+
+// Les mots, pour comparer des titres : sans accents ni ligatures (« Sœur » lu, « Soeur » au catalogue),
+// les nombres en chiffres (« Les Sept Boules de cristal » lu, « Les 7 boules de cristal » au catalogue).
+const NOMBRES: Record<string, string> = { un: "1", deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10" };
+const motsTitre = (t = "") =>
+  t.replace(/œ/gi, "oe").replace(/æ/gi, "ae").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.map((m) => NOMBRES[m] ?? m) ?? [];
+const jaccard = (a: string, b: string) => {
+  const A = new Set(motsTitre(a)), B = new Set(motsTitre(b));
+  const c = [...A].filter((m) => B.has(m)).length;
+  return c / (A.size + B.size - c || 1);
+};
+const enCommun = (a: string, b: string) => { const B = new Set(motsTitre(b)); return new Set(motsTitre(a).filter((m) => B.has(m))).size; };
+const ROMAINS_TOME: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+/** Le numéro de tome d'un titre lu : « Tome 5 », « (2) », « 6. », « 1/2 », « IV », un nombre en fin de titre ; null sinon. */
+export const tome = (t: string): number | null => {
+  const r = t.match(/(?:\s|\/\s*)(I{1,3}|IV|VI{0,3}|IX|X)$/)?.[1];
+  if (r) return ROMAINS_TOME[r];
+  const m = t.match(/\b(?:tome|t\.|vol\.?|volume|n°|no)\s*(\d+)\b|\((\d+)\)|\b(\d+)\s*\/\s*\d+|(?:^|\s)(\d+)\.(?=\s)|\s(\d+)$/i);
+  return m ? Number(m.slice(1).find(Boolean)) : null;
+};
+/** Les valeurs d'une sous-zone UNIMARC, dans toutes les zones de cette étiquette. */
+const sf = (rec: string, tag: string, code: string) =>
+  [...rec.matchAll(new RegExp(`<mxc:datafield tag="${tag}"[^>]*>([\\s\\S]*?)</mxc:datafield>`, "g"))]
+    .flatMap(([, corps]) => [...corps.matchAll(new RegExp(`<mxc:subfield code="${code}">([^<]*)<`, "g"))].map((m) => m[1]));
+
+// L'éditeur lu sur la tranche désigne l'édition : on le cherche dans l'éditeur (210, 214 $c) et la collection (225 $a) de la notice.
+// « Le Livre de poche » est publié par la Librairie générale française ; les mots trop communs ne comptent pas.
+const EDITEURS_COMMUNS = new Set(["editions", "edition", "ed", "editeur", "editeurs", "impr", "le", "la", "les", "l", "de", "du", "des", "d", "et", "presses", "publishing", "books", "collection"]);
+const motsEditeur = (t = "") =>
+  motsTitre(t.replace(/(le )?livre de poche/gi, "lgf").replace(/librairie g[ée]n[ée]rale fran[çc]aise/gi, "lgf")).filter((m) => !EDITEURS_COMMUNS.has(m));
+const memeEditeur = (lu: string, rec: string) => {
+  const notice = new Set(motsEditeur([...sf(rec, "210", "c"), ...sf(rec, "214", "c"), ...sf(rec, "225", "a")].join(" ")));
+  return motsEditeur(lu).some((m) => notice.has(m));
+};
+
+async function imageInventaire(isbn: string, f: typeof fetch): Promise<string | undefined> {
+  const rep = await f(`https://inventaire.io/api/entities/by-uris?uris=isbn:${isbn}`, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
+  const entites = (await rep?.json().catch(() => null))?.entities as Record<string, { image?: { url?: string } }> | undefined;
+  const chemin = Object.values(entites ?? {})[0]?.image?.url;
+  if (!chemin) return;
+  const url = `https://inventaire.io${chemin}`;
+  const image = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
+  image?.body?.cancel().catch(() => {});
+  return image?.ok && image.headers.get("content-type")?.startsWith("image/") ? url : undefined;
+}
+// Open Library mélange parfois deux livres sous un ISBN (celui de « On a marché sur la Lune » y est rangé sous l'auteur de « Martine ») :
+// son image ne compte que si l'auteur de sa fiche est celui du livre. Une fiche sans auteur, ou un livre sans auteur connu, ne se juge pas.
+async function imageOpenLibrary(isbn: string, f: typeof fetch, auteur?: string): Promise<string | undefined> {
+  const url = await couvertureOpenLibrary(isbn, f);
+  if (!url || !auteur) return url;
+  const rep = await f(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
+  const fiche = Object.values((await rep?.json().catch(() => null)) ?? {})[0] as { authors?: { name: string }[] } | undefined;
+  return memeAuteur(fiche?.authors?.map((a) => a.name).join(", ") ?? "", auteur) ? url : undefined;
+}
+// Édition par édition : la BnF, Open Library, puis Inventaire. Mettre Inventaire après les deux autres sur toutes les éditions a été
+// essayé : ses images, déposées par des lecteurs, montrent plus souvent l'édition qu'on a ; sur 16 livres, 2 justes de moins.
+const SOURCES_IMAGE: [Source, (isbn: string, f: typeof fetch, auteur?: string) => Promise<string | undefined>][] = [
+  ["bnf", (isbn, f) => couvertureBnf(isbn, f)],
+  ["openlibrary", imageOpenLibrary],
+  ["inventaire", imageInventaire],
+];
+
+export type Couverture = { url: string; source: Source; isbn: string; titre: string };
+
+/** La couverture d'un livre lu, cherchée dans les notices de la BnF qui sont bien ce livre ; { ambigu: true } pour un titre
+ * que portent plusieurs livres, ou undefined. essayes reçoit les ISBN essayés (pour les scripts de test). */
+export async function couvertureLue(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch, essayes = new Set<string>()): Promise<Couverture | { ambigu: true } | undefined> {
+  const n = tome(livre.titre);
+  // Le nom de l'auteur collé au titre (« Peter May - L'Île du serment ») est retiré, comme dans requetesCatalogue.
+  const premier = livre.auteur?.split(/,| et | & |\+/)[0].trim();
+  const titreLu = premier ? livre.titre.replace(new RegExp(`^${premier.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[-:]\\s*`, "i"), "") : livre.titre;
+  const lu = { ...livre, titre: titreLu };
+  const parts = lu.titre.split(/ : /);
+  // Pour une série écrite « Série : Tome », seul le titre du tome compte : un nom de série long suffirait à passer le seuil.
+  const formesLu = parts.length > 1 ? parts.slice(1) : [sansTome(lu.titre), ...lu.titre.split(/ \/ /)];
+  for (const q of requetesCatalogue(lu)) {
+    const xml = await f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => r.text()).catch(() => "");
+    const acceptes = [];
+    for (const rec of xml.split("<srw:record>").slice(1)) {
+      if (rec.match(/<mxc:leader>(.{7})/)?.[1][6] !== "a") continue; // pas un livre imprimé
+      const notice = lireUnimarc(rec);
+      const titre = notice.titre ?? "";
+      // Un titre de partie (200 $i) ne compte que si le titre principal est aussi lu : sinon c'est un recueil (« Archives Hergé »).
+      const formesNotice = [...titre.split(/ : /), ...(enCommun(lu.titre, titre.split(/ : /)[0]) > 0 ? sf(rec, "200", "i") : [])];
+      // Zones de série : 225 (série ou collection, $a nom, $v numéro) et 461 (série, $t titre, $v numéro).
+      // « Les Cahiers d'Esther Histoires de mes 10 ans » se lit « Histoires de mes 10 ans » dans la série « Les cahiers d'Esther » ;
+      // avec un numéro lu, la série suffit (le tome 2 du « Combat ordinaire » s'appelle « Les quantités négligeables »).
+      const series = [...sf(rec, "225", "a"), ...sf(rec, "461", "t")];
+      const composees = parts.length > 1 ? [] : series.flatMap((serie) => [`${serie} ${titre}`, ...(n !== null ? [serie] : [])]);
+      const parSerie = Math.max(0, ...[lu.titre, sansTome(lu.titre)].flatMap((a) => composees.map((b) => jaccard(a, b))));
+      if (Math.max(parSerie, ...formesLu.flatMap((a) => formesNotice.map((b) => jaccard(a, b)))) <= 0.75) continue;
+      if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur)) continue;
+      if (n !== null) {
+        const numeros = [...sf(rec, "200", "h"), ...sf(rec, "225", "v"), ...sf(rec, "461", "v"), titre].join(" ").match(/\d+/g)?.map(Number) ?? [];
+        if (!numeros.includes(n)) continue;
+      }
+      acceptes.push({
+        rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie),
+        francais: sf(rec, "101", "a").includes("fre"), editeur: !!lu.editeur && memeEditeur(lu.editeur, rec),
+      });
+    }
+    // À moitié moins proche que la meilleure, ou pire : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis », 0,5).
+    // Un complément plus léger reste : « La Ballade des Dalton : et autres histoires » (0,57), « Heureux les humbles : suite romanesque » (0,6).
+    const meilleur = Math.max(0, ...acceptes.map((a) => a.proche));
+    // L'édition de l'éditeur lu passe d'abord (« Trust » chez Picador, pas sa traduction française), puis une édition en français :
+    // « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
+    const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5)
+      .sort((a, b) => +b.editeur - +a.editeur || +b.francais - +a.francais || b.proche - a.proche);
+    // Sans auteur lu, un titre que portent des livres d'auteurs différents (« Le Skateboard ») ne dit pas lequel : pas d'image au hasard.
+    // Sans auteur, rien ne dit qu'une notice est le même livre qu'une autre.
+    const noms = new Set(acceptes.map((a, i) => (a.auteur ? motsTitre(a.auteur.split(",")[0]).at(-1) : `?${i}`)));
+    if (!lu.auteur && noms.size > 1) return { ambigu: true };
+    for (const { rec, titre, auteur } of gardes)
+      for (const isbn of isbnsDesNotices("<srw:record>" + rec)) {
+        if (essayes.has(isbn)) continue; // plusieurs notices portent souvent le même ISBN
+        essayes.add(isbn);
+        for (const [source, chercher] of SOURCES_IMAGE) {
+          const url = await chercher(isbn, f, lu.auteur || auteur);
+          if (url) return { source, url, isbn, titre };
+        }
+      }
+  }
+}
+
+/** Les requêtes sortantes d'un livre, au plus : 3 livres par appel de /api/verifier restent sous les 50 que Cloudflare permet. */
+export const REQUETES_PAR_LIVRE = 16;
+
+/** La vérification d'un livre lu, puis, s'il est confirmé, sa couverture. Les réponses du catalogue sont gardées le temps du livre :
+ * la couverture reprend les mêmes requêtes sans les refaire. Au-delà de REQUETES_PAR_LIVRE, on s'arrête là. */
+export async function verifierEtCouvrir(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch): Promise<Verdict> {
+  const deja = new Map<string, Promise<string | null>>();
+  let n = 0;
+  const g = ((url: string, init?: RequestInit) => {
+    if (url.startsWith("https://catalogue.bnf.fr/") && deja.has(url)) return deja.get(url)!.then((t) => (t === null ? Promise.reject(new Error("panne")) : new Response(t)));
+    if (++n > REQUETES_PAR_LIVRE) return Promise.reject(new Error("trop de requêtes"));
+    if (!url.startsWith("https://catalogue.bnf.fr/")) return f(url, init);
+    const texte = f(url, init).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    deja.set(url, texte);
+    return texte.then((t) => (t === null ? Promise.reject(new Error("panne")) : new Response(t)));
+  }) as typeof fetch;
+  const verdict = await verifierLivre(livre, g);
+  if (verdict.etat !== "confirme") return verdict;
+  const image = await couvertureLue(livre, g);
+  return image && "url" in image ? { ...verdict, couverture: { url: image.url, source: image.source } } : verdict;
 }

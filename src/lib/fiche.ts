@@ -83,7 +83,7 @@ const sru = (requete: string) =>
   `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=5&query=${encodeURIComponent(requete)}`;
 
 /** L'image de couverture de la BnF pour cet ISBN, ou undefined. */
-async function couvertureBnf(isbn: string, f: typeof fetch, signal = AbortSignal.timeout(DELAI)): Promise<string | undefined> {
+export async function couvertureBnf(isbn: string, f: typeof fetch, signal = AbortSignal.timeout(DELAI)): Promise<string | undefined> {
   // Un livre sans couverture renvoie une erreur 500 : ce n'est pas une panne (doc du Service Couvertures).
   const url = `https://openapi.bnf.fr/couverture/image/image/recupererImage?EAN=${isbn}&couverture=1`;
   const rep = await f(url, { headers: UA, signal }).catch(() => null);
@@ -134,7 +134,7 @@ export function isbnsDesNotices(xml: string): string[] {
 }
 
 /** L'image d'Open Library pour cet ISBN, ou undefined (default=false : 404 plutôt qu'une image vide). */
-async function couvertureOpenLibrary(isbn: string, f: typeof fetch): Promise<string | undefined> {
+export async function couvertureOpenLibrary(isbn: string, f: typeof fetch): Promise<string | undefined> {
   const url = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
   const rep = await f(url, { headers: UA, signal: AbortSignal.timeout(DELAI) }).catch(() => null);
   return rep?.ok && rep.headers.get("content-type")?.startsWith("image/") ? url : undefined;

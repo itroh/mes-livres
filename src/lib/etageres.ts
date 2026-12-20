@@ -48,8 +48,8 @@ export async function lireEtagere(photo: Photo, signal: AbortSignal): Promise<Li
 }
 
 /** Le verdict du catalogue pour chaque livre, dans l'ordre ; « panne » pour ceux dont le lot n'a pas abouti. */
-export async function verifierLivres(livres: { titre: string; auteur: string }[]): Promise<Verdict[]> {
-  const PAR_APPEL = 8; // la limite de functions/api/verifier.ts
+export async function verifierLivres(livres: { titre: string; auteur: string; editeur: string }[]): Promise<Verdict[]> {
+  const PAR_APPEL = 3; // la limite de functions/api/verifier.ts
   const lots = Array.from({ length: Math.ceil(livres.length / PAR_APPEL) }, (_, i) => livres.slice(i * PAR_APPEL, (i + 1) * PAR_APPEL));
   const headers = await entetes();
   const reponses = await Promise.all(
