@@ -60,11 +60,19 @@ Réponds uniquement par :
 
 **Le résultat :** sur les 5 étagères (lecture de Sonnet, photo tournée), 132 des 138 livres lisibles sont confirmés au catalogue. **116 ont une couverture (88 %)**, sans geste de l'utilisateur : 49 de la BnF, 41 d'Open Library, 26 d'Inventaire. Aucune image ne sert à deux titres différents.
 
-**Les images vérifiées par Hortense** (115 sur 116, le 2026-12-20) : 85 justes (74 %), 28 d'une autre édition du même livre (24 %, surtout des BD rééditées et des romans en poche ou en club), 2 fausses. Les deux fausses viennent des sources, pas du tri :
-- *On a marché sur la Lune* : chez Open Library, l'ISBN de l'album est rangé sous Gilbert Delahaye (*Martine*, chez Casterman aussi), avec l'image de cet autre livre ;
-- *La Marque de Windfield* : chez Inventaire, la fiche de l'édition Robert Laffont a le bon titre, mais une image fausse, déposée par un utilisateur.
+**Les images vérifiées par Hortense** (le 2026-12-20, à l'œil, sur trois passages) :
 
-Pistes : vérifier l'auteur de la fiche d'Open Library avant de prendre son image ; n'aller chez Inventaire qu'après avoir essayé la BnF et Open Library sur toutes les éditions trouvées (pour Windfield, l'édition de poche a une image chez Open Library).
+| Passage | Images notées | Justes | Autre édition | Fausses |
+|---|---|---|---|---|
+| Premier | 115 | 85 (74 %) | 28 (24 %) | 2 |
+| Avec l'auteur vérifié chez Open Library et l'éditeur lu d'abord | 98 | 81 (83 %) | 17 (17 %) | 0 |
+
+Le dernier passage ne compte que 98 images : la BnF n'a confirmé que 112 livres, faute de réponses (voir « À savoir »). « Autre édition » : le bon livre, une autre couverture, surtout des BD rééditées (Tintin, Astérix).
+
+Ce que chaque passage a appris :
+- **Les deux fausses du premier passage venaient des sources.** Chez Open Library, l'ISBN de *On a marché sur la Lune* est rangé sous Gilbert Delahaye (*Martine*, chez Casterman aussi), avec l'image de cet autre livre : on vérifie maintenant l'auteur de la fiche d'Open Library avant de prendre son image. Chez Inventaire, la fiche de *La Marque de Windfield* (Robert Laffont) a une image fausse, déposée par un utilisateur.
+- **Mettre Inventaire en dernier ne vaut pas le coup.** Sur les 16 images que ça changeait : 7 justes au lieu de 9, 1 fausse au lieu de 2. Les images d'Inventaire montrent plus souvent l'édition que les lecteurs ont en main : on garde l'ordre BnF, Open Library, Inventaire, édition par édition.
+- **L'éditeur lu sur la tranche vise la bonne édition.** On essaie d'abord la notice dont l'éditeur ou la collection est celui lu (Folio, Actes Sud, Le Livre de poche…) : sur les 15 images que ça changeait, 14 justes au lieu de 10. L'IA lit un éditeur pour 87 livres sur 144 ; elle prend parfois l'auteur pour l'éditeur (« Maester »).
 
 **Ce qui marchait moins bien :**
 - `couvertureParTexte` (DEC-13), lancée avec ce que l'IA a lu, en trouve 77, dont au moins 14 fausses. Elle coupe le titre au « : », et tous les tomes d'une série prennent la même image.
@@ -78,7 +86,7 @@ Pistes : vérifier l'auteur de la fiche d'Open Library avant de prendre son imag
 - une notice à moitié moins proche que la meilleure, ou pire, est écartée : l'album *Astérix chez Rahãzade* passe, son *carnet de croquis* non. Un complément plus léger reste : *La Ballade des Dalton : et autres histoires*, c'est bien l'album ;
 - le nom de l'auteur collé au titre par l'IA (« Peter May - L'Île du serment ») est retiré.
 
-Parmi les notices gardées, une édition en français passe d'abord : *El tresor de Rackham le Rouge* (en picard) ressemble assez au titre lu pour passer. Une édition dans une autre langue reste possible : *Trust* et *Vida del Buscón* sont en anglais et en espagnol sur l'étagère.
+Parmi les notices gardées, l'édition de l'éditeur lu passe d'abord, puis une édition en français : *El tresor de Rackham le Rouge* (en picard) ressemble assez au titre lu pour passer. Une édition dans une autre langue reste possible : *Vida del Buscón* est en espagnol sur l'étagère.
 
 **Pas d'image au hasard :** sans auteur lu, un titre que portent des livres d'auteurs différents ne dit pas lequel on a. *Arrêts sur images* est le titre de 4 livres (Schneidermann, Guinard…), *Le Skateboard* de 7. Ces titres n'ont pas d'image. Une notice sans auteur compte comme un livre de plus.
 
@@ -88,7 +96,7 @@ Parmi les notices gardées, une édition en français passe d'abord : *El tresor
 - 4 ont un titre ambigu, sans auteur lu (voir plus haut).
 
 **À savoir :**
-- d'un passage à l'autre, 2 ou 3 livres gagnent ou perdent leur image, et la vérification confirme de 128 à 132 livres : la BnF répond moins bien quand on enchaîne les requêtes ;
+- d'un passage à l'autre, 2 ou 3 livres gagnent ou perdent leur image, et la vérification confirme de 112 à 132 livres : la BnF répond moins bien quand on enchaîne les requêtes, et de moins en moins après plusieurs passages dans la journée ;
 - une adaptation au même titre peut arriver à égalité avec le livre : pour *Le Rouge et le Noir*, un manga ;
 - les règles sont réglées sur ces 5 étagères seulement ;
 - dans l'appli, la recherche se ferait dans la même passe que la vérification, si la vérification prend elle aussi le filtre des textes imprimés (à tester : elle confirme aujourd'hui des Tintin par leur DVD). Il n'y aurait alors aucune requête au catalogue en plus, seulement 1 à 3 essais d'image par livre ; le plafond de 8 livres par appel de `/api/verifier` (Cloudflare limite les requêtes sortantes) serait peut-être à baisser.
