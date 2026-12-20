@@ -103,6 +103,13 @@ export function ressemblance(a: string, b: string): number {
   return (communs / Math.min(A.size, B.size || 1)) * (communs / Math.max(A.size, B.size || 1)) ** 0.25;
 }
 
+/** Le créateur de la série (rôle 100, « auteur de l'œuvre adaptée ») : Peyo pour « Les Schtroumpfs et la tempête blanche »,
+ * écrit et dessiné par d'autres. Il ne compte que pour reconnaître le livre ; l'auteur de la notice reste celui qu'elle donne. */
+const createurs = (rec: string) =>
+  [...rec.matchAll(/<mxc:datafield tag="70[012]"[^>]*>([\s\S]*?)<\/mxc:datafield>/g)]
+    .filter(([, corps]) => /<mxc:subfield code="4">100</.test(corps))
+    .map(([, corps]) => corps.match(/<mxc:subfield code="a">([^<]*)</)?.[1] ?? "").join(", ");
+
 /** Même auteur : un nom de plus de 2 lettres en commun. Référence sans auteur : on ne juge pas. */
 export const memeAuteur = (ref = "", lu = "") => !mots(ref).length || mots(ref).some((m) => m.length > 2 && mots(lu).includes(m));
 
@@ -134,6 +141,17 @@ export function requetesCatalogue({ titre, auteur }: { titre: string; auteur?: s
   return [...new Set(qs)].slice(0, 4);
 }
 
+/** Quand rien n'est trouvé : le titre sans un de ses mots longs, le plus long d'abord. La BnF veut tous les mots du titre ;
+ * un mot mal lu sur la tranche (« Yakari et la tuileuse des mers ») suffit à ne rien trouver. */
+export function requetesSansUnMot({ titre, auteur }: { titre: string; auteur?: string }, max: number): string[] {
+  const motsDuTitre = sansTome(titre).split(" ");
+  if (motsDuTitre.length < 3) return [];
+  const nom = nomAuteur(auteur);
+  return [...new Set(motsDuTitre.filter((m) => m.length >= 5 && !/\d/.test(m)))]
+    .sort((a, b) => b.length - a.length).slice(0, max)
+    .map((m) => `bib.title all "${motsDuTitre.filter((x) => x !== m).join(" ")}"` + (nom ? ` and bib.author all "${nom}"` : ""));
+}
+
 // Seulement les textes imprimés (bib.doctype « a ») : pour Tintin, les vidéos et cassettes repoussaient les albums après la 20e notice.
 const sru = (q: string) =>
   `https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcXchange&maximumRecords=20&query=${encodeURIComponent(`${q} and bib.doctype any "a"`)}`;
@@ -146,8 +164,13 @@ export type Verdict = { etat: "confirme" | "auteur" | "serie" | "introuvable" | 
 export async function verifierLivre(livre: { titre: string; auteur?: string }, f: typeof fetch = fetch): Promise<Verdict> {
   // Un nom de série et un numéro (« Tintin n°18 ») ne disent pas quel livre c'est.
   if (mots(sansTome(livre.titre)).length < 2 && sansTome(livre.titre) !== motsSeuls(livre.titre)) return { etat: "serie" };
-  let panne = false, approchant: Notice | undefined;
-  for (const q of requetesCatalogue(livre)) {
+  let panne = false, repli = false, approchant: Notice | undefined;
+  // Les requêtes de repli (un mot mal lu) ne partent que si rien n'est trouvé ; 2 au plus : /api/verifier vérifie 8 livres par appel,
+  // 4 + 2 requêtes chacun, et Cloudflare en permet 50.
+  const requetes = requetesCatalogue(livre);
+  const principales = requetes.length;
+  for (let i = 0; i < requetes.length; i++) {
+    const q = requetes[i];
     const xml = await f(sru(q), { headers: { "User-Agent": "mes-livres" }, signal: AbortSignal.timeout(8000) })
       .then((r) => (r.ok ? r.text() : null)).catch(() => null);
     if (xml === null) { panne = true; break; } // le catalogue ne répond pas : inutile d'attendre 8 s de plus par requête
@@ -159,9 +182,13 @@ export async function verifierLivre(livre: { titre: string; auteur?: string }, f
       const titre = n.titre ?? "";
       if (ressemblance(livre.titre, titre) < 0.5 && ressemblance(sansTome(livre.titre), titre) < 0.5) continue;
       if (communs(livre.titre, titre) < Math.min(2, mots(sansTome(livre.titre)).length)) continue; // « Tintin n°18 » n'est pas « Tintin au Tibet »
-      if (!livre.auteur || !n.auteur || memeAuteur(n.auteur, livre.auteur)) return { etat: "confirme", notice: n };
+      // Trouvé sans un mot : le titre doit être presque le même, mot mal lu compris ; sinon « Ratapoil Maillot jaune » confirmerait « Maillot jaune ».
+      if (i >= principales && jaccard(livre.titre, titre) <= 0.75) continue;
+      if (!livre.auteur || !n.auteur || memeAuteur(n.auteur, livre.auteur) || (createurs(rec) && memeAuteur(createurs(rec), livre.auteur)))
+        return { etat: "confirme", notice: n };
       approchant ??= n;
     }
+    if (i === requetes.length - 1 && !approchant && !repli) { repli = true; requetes.push(...requetesSansUnMot(livre, 2)); }
   }
   if (approchant) return { etat: "auteur", notice: approchant };
   return { etat: panne ? "panne" : "introuvable" };
@@ -177,10 +204,24 @@ const DELAI = 6000;
 const NOMBRES: Record<string, string> = { un: "1", deux: "2", trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10" };
 const motsTitre = (t = "") =>
   t.replace(/œ/gi, "oe").replace(/æ/gi, "ae").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.map((m) => NOMBRES[m] ?? m) ?? [];
+/** Deux mots presque identiques, comme une lettre mal lue sur la tranche (« tuileuse » pour « tueuse », « pousssins » pour « poussins ») :
+ * 5 lettres au moins, une erreur par tranche de 4 lettres (distance de Levenshtein). */
+export const voisins = (a: string, b: string) => {
+  if (a === b) return true;
+  const max = Math.floor(Math.max(a.length, b.length) / 4);
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > max) return false;
+  let ligne = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const suivante = [i];
+    for (let j = 1; j <= b.length; j++) suivante[j] = Math.min(ligne[j] + 1, suivante[j - 1] + 1, ligne[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    ligne = suivante;
+  }
+  return ligne[b.length] <= max;
+};
 const jaccard = (a: string, b: string) => {
-  const A = new Set(motsTitre(a)), B = new Set(motsTitre(b));
-  const c = [...A].filter((m) => B.has(m)).length;
-  return c / (A.size + B.size - c || 1);
+  const A = new Set(motsTitre(a)), B = [...new Set(motsTitre(b))];
+  const c = [...A].filter((m) => B.some((x) => voisins(m, x))).length;
+  return c / (A.size + B.length - c || 1);
 };
 const enCommun = (a: string, b: string) => { const B = new Set(motsTitre(b)); return new Set(motsTitre(a).filter((m) => B.has(m))).size; };
 const ROMAINS_TOME: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
@@ -270,7 +311,7 @@ function garder({ lu, n, parts, formesLu }: Lecture, xml: string): { gardes: Gar
     const composees = parts.length > 1 ? [] : series.flatMap((serie) => [`${serie} ${titre}`, ...(n !== null ? [serie] : [])]);
     const parSerie = Math.max(0, ...[lu.titre, sansTome(lu.titre)].flatMap((a) => composees.map((b) => jaccard(a, b))));
     if (Math.max(parSerie, ...formesLu.flatMap((a) => formesNotice.map((b) => jaccard(a, b)))) <= 0.75) continue;
-    if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur)) continue;
+    if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur) && !(createurs(rec) && memeAuteur(createurs(rec), lu.auteur))) continue;
     if (n !== null) {
       const numeros = [...sf(rec, "200", "h"), ...sf(rec, "225", "v"), ...sf(rec, "461", "v"), titre].join(" ").match(/\d+/g)?.map(Number) ?? [];
       if (!numeros.includes(n)) continue;
@@ -337,7 +378,13 @@ export async function editions(livre: { titre: string; auteur?: string; editeur?
   const reponses = await Promise.all([...(avecEditeur ? [avecEditeur] : []), ...(avecNumero ? [avecNumero] : []), ...requetesCatalogue(l.lu)].map((q) =>
     f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null)));
   if (reponses.every((xml) => xml === null)) return null;
-  const toutes = reponses.flatMap((xml) => (xml === null ? [] : garder(l, xml).gardes));
+  let toutes = reponses.flatMap((xml) => (xml === null ? [] : garder(l, xml).gardes));
+  // Rien de trouvé : peut-être un mot mal lu ; le titre sans un de ses mots longs.
+  if (!toutes.length) {
+    const repli = await Promise.all(requetesSansUnMot(l.lu, 4).map((q) =>
+      f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null)));
+    toutes = repli.flatMap((xml) => (xml === null ? [] : garder(l, xml).gardes));
+  }
   const vues = new Set<string>();
   const liste = toutes.sort(ordre).flatMap((a): Edition[] => {
     const notice = lireUnimarc(a.rec);

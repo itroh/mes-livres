@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nettoyerEtagere, ordonner, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, imagesEditions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
+import { nettoyerEtagere, ordonner, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, imagesEditions, verifierLivre, voisins, requetesSansUnMot, REQUETES_PAR_LIVRE } from "./etagere.ts";
 
 test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
   assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
@@ -110,4 +110,32 @@ test("imagesEditions (DEC-39) : l'image de chaque ISBN, dans l'ordre, null sans 
       : new Response("", { status: 404 })) as unknown as typeof fetch;
   const images = await imagesEditions([{ isbn: "9782207260128" }, { isbn: "9782070419609" }], reseau);
   assert.deepEqual(images.map((i) => i?.source ?? null), [null, "bnf"]);
+});
+
+test("voisins et requetesSansUnMot : un mot mal lu sur la tranche", () => {
+  assert.ok(voisins("tuileuse", "tueuse"));
+  assert.ok(voisins("pousssins", "poussins"));
+  assert.ok(!voisins("congo", "tibet"));
+  assert.ok(!voisins("rouge", "rose"));
+  assert.ok(!voisins("lune", "lyne")); // moins de 5 lettres : pas de tolérance
+  assert.deepEqual(requetesSansUnMot({ titre: "Yakari et la tuileuse des mers", auteur: "Derib + Job" }, 2), [
+    `bib.title all "Yakari et la des mers" and bib.author all "Derib"`,
+    `bib.title all "et la tuileuse des mers" and bib.author all "Derib"`,
+  ]);
+  assert.deepEqual(requetesSansUnMot({ titre: "Gaston 7" }, 4), []);
+});
+
+test("verifierLivre : le créateur de la série compte comme auteur, et un mot mal lu se rattrape", async () => {
+  const schtroumpfs = `<srw:record><mxc:datafield tag="200" ind1=" " ind2=" "><mxc:subfield code="a">Les Schtroumpfs et la tempête blanche</mxc:subfield></mxc:datafield>` +
+    `<mxc:datafield tag="700" ind1=" " ind2=" "><mxc:subfield code="a">Jost</mxc:subfield><mxc:subfield code="4">070</mxc:subfield></mxc:datafield>` +
+    `<mxc:datafield tag="702" ind1=" " ind2=" "><mxc:subfield code="a">Peyo</mxc:subfield><mxc:subfield code="4">100</mxc:subfield></mxc:datafield></srw:record>`;
+  assert.equal((await verifierLivre({ titre: "Les Schtroumpfs et la tempête blanche", auteur: "Peyo" }, catalogue(schtroumpfs))).etat, "confirme");
+  // Le catalogue ne trouve rien avec le mot mal lu, et trouve le livre sans lui.
+  const parRequete = (async (url: string) => new Response(decodeURIComponent(url).includes("tuileuse") ? "" : notice("Yakari et la tueuse des mers", "Derib"))) as unknown as typeof fetch;
+  const v = await verifierLivre({ titre: "Yakari et la tuileuse des mers", auteur: "Derib" }, parRequete);
+  assert.equal(v.etat, "confirme");
+  assert.equal(v.notice?.titre, "Yakari et la tueuse des mers");
+  // Sans un mot, un autre livre plus court (« Maillot jaune ») ne confirme pas le titre lu.
+  const autre = (async (url: string) => new Response(decodeURIComponent(url).includes("Ratapoil") ? "" : notice("Maillot jaune", "Ollivier"))) as unknown as typeof fetch;
+  assert.equal((await verifierLivre({ titre: "Ratapoil Maillot jaune" }, autre)).etat, "introuvable");
 });
