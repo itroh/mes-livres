@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
+import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
 
 test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
   assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
@@ -72,4 +72,24 @@ test("couvrir (DEC-38) : trouve l'image d'un livre du catalogue, et s'arrête au
   appels.length = 0;
   assert.equal(await couvrir({ titre: "Le Passage", auteur: "Justin Cronin" }, reseau(false)), undefined);
   assert.equal(appels.length, REQUETES_PAR_LIVRE);
+});
+
+test("editions (DEC-39) : une ligne par ISBN, l'éditeur de la fiche d'abord, la collection et les pages", async () => {
+  const zone = (tag: string, ...sf: [string, string][]) =>
+    `<mxc:datafield tag="${tag}" ind1=" " ind2=" ">${sf.map(([c, v]) => `<mxc:subfield code="${c}">${v}</mxc:subfield>`).join("")}</mxc:datafield>`;
+  const edition = (isbn: string, editeur: string, collection: string, pages: string) =>
+    `<srw:record><mxc:leader>     nam</mxc:leader>${zone("010", ["a", isbn])}${zone("200", ["a", "La reine des lectrices"])}` +
+    `${zone("210", ["c", editeur])}${zone("215", ["a", pages])}${zone("225", ["a", collection])}${zone("700", ["a", "Bennett"], ["4", "070"])}</srw:record>`;
+  const denoel = edition("978-2-207-26012-8", "Denoël", "&amp; d'ailleurs", "1 vol. (173 p.)");
+  const folio = edition("978-2-07-041960-9", "Gallimard", "Folio", "1 vol. (121 p.)");
+  const reseau = (async (url: string) =>
+    url.startsWith("https://catalogue.bnf.fr/") ? new Response(denoel + folio + folio) : new Response("", { status: 404 })) as unknown as typeof fetch;
+
+  const e = await editions({ titre: "La Reine des lectrices", auteur: "Alan Bennett", editeur: "Folio" }, reseau);
+  assert.deepEqual(e?.map((x) => [x.isbn, x.collection, x.pages, x.memeEditeur]), [
+    ["9782070419609", "Folio", 121, true],
+    ["9782207260128", "& d'ailleurs", 173, false],
+  ]);
+  const enPanne = (async () => { throw new Error("réseau"); }) as unknown as typeof fetch;
+  assert.equal(await editions({ titre: "La Reine des lectrices" }, enPanne), null);
 });

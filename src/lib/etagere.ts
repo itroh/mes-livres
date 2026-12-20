@@ -1,6 +1,6 @@
 // La photo d'étagère (V2, DEC-26, DEC-27) : la consigne envoyée à l'IA, le nettoyage de sa réponse,
 // et la vérification de chaque livre lu dans le catalogue de la BnF. Partagé par l'appli, le serveur et les scripts de test.
-import { couvertureBnf, couvertureOpenLibrary, isbnsDesNotices, lireUnimarc, type Notice, type Source } from "./fiche.ts";
+import { couvertureBnf, couvertureOpenLibrary, entites, isbnsDesNotices, lireUnimarc, requeteParTexte, type Notice, type Source } from "./fiche.ts";
 
 export const MODELE_ETAGERE = "claude-sonnet-5-5";
 
@@ -231,9 +231,10 @@ const SOURCES_IMAGE: [Source, (isbn: string, f: typeof fetch, auteur?: string) =
 
 export type Couverture = { url: string; source: Source; isbn: string; titre: string };
 
-/** La couverture d'un livre lu, cherchée dans les notices de la BnF qui sont bien ce livre ; { ambigu: true } pour un titre
- * que portent plusieurs livres, ou undefined. essayes reçoit les ISBN essayés (pour les scripts de test). */
-export async function couvertureLue(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch, essayes = new Set<string>()): Promise<Couverture | { ambigu: true } | undefined> {
+type Lecture = { lu: { titre: string; auteur?: string; editeur?: string }; n: number | null; parts: string[]; formesLu: string[] };
+
+/** Le livre lu, prêt à comparer aux notices. */
+function lecture(livre: { titre: string; auteur?: string; editeur?: string }): Lecture {
   const n = tome(livre.titre);
   // Le nom de l'auteur collé au titre (« Peter May - L'Île du serment ») est retiré, comme dans requetesCatalogue.
   const premier = livre.auteur?.split(/,| et | & |\+/)[0].trim();
@@ -242,53 +243,120 @@ export async function couvertureLue(livre: { titre: string; auteur?: string; edi
   const parts = lu.titre.split(/ : /);
   // Pour une série écrite « Série : Tome », seul le titre du tome compte : un nom de série long suffirait à passer le seuil.
   const formesLu = parts.length > 1 ? parts.slice(1) : [sansTome(lu.titre), ...lu.titre.split(/ \/ /)];
-  for (const q of requetesCatalogue(lu)) {
-    const xml = await f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => r.text()).catch(() => "");
-    const acceptes = [];
-    for (const rec of xml.split("<srw:record>").slice(1)) {
-      if (rec.match(/<mxc:leader>(.{7})/)?.[1][6] !== "a") continue; // pas un livre imprimé
-      const notice = lireUnimarc(rec);
-      const titre = notice.titre ?? "";
-      // Un titre de partie (200 $i) ne compte que si le titre principal est aussi lu : sinon c'est un recueil (« Archives Hergé »).
-      const formesNotice = [...titre.split(/ : /), ...(enCommun(lu.titre, titre.split(/ : /)[0]) > 0 ? sf(rec, "200", "i") : [])];
-      // Zones de série : 225 (série ou collection, $a nom, $v numéro) et 461 (série, $t titre, $v numéro).
-      // « Les Cahiers d'Esther Histoires de mes 10 ans » se lit « Histoires de mes 10 ans » dans la série « Les cahiers d'Esther » ;
-      // avec un numéro lu, la série suffit (le tome 2 du « Combat ordinaire » s'appelle « Les quantités négligeables »).
-      const series = [...sf(rec, "225", "a"), ...sf(rec, "461", "t")];
-      const composees = parts.length > 1 ? [] : series.flatMap((serie) => [`${serie} ${titre}`, ...(n !== null ? [serie] : [])]);
-      const parSerie = Math.max(0, ...[lu.titre, sansTome(lu.titre)].flatMap((a) => composees.map((b) => jaccard(a, b))));
-      if (Math.max(parSerie, ...formesLu.flatMap((a) => formesNotice.map((b) => jaccard(a, b)))) <= 0.75) continue;
-      if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur)) continue;
-      if (n !== null) {
-        const numeros = [...sf(rec, "200", "h"), ...sf(rec, "225", "v"), ...sf(rec, "461", "v"), titre].join(" ").match(/\d+/g)?.map(Number) ?? [];
-        if (!numeros.includes(n)) continue;
-      }
-      acceptes.push({
-        rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie),
-        francais: sf(rec, "101", "a").includes("fre"), editeur: !!lu.editeur && memeEditeur(lu.editeur, rec),
-      });
+  return { lu, n, parts, formesLu };
+}
+
+type Gardee = { rec: string; titre: string; auteur?: string; proche: number; francais: boolean; editeur: boolean };
+
+/** Les notices d'une réponse du catalogue qui sont bien ce livre, la plus probable d'abord ; ambigu : sans auteur lu,
+ * des livres d'auteurs différents portent ce titre. */
+function garder({ lu, n, parts, formesLu }: Lecture, xml: string): { gardes: Gardee[]; ambigu: boolean } {
+  const acceptes: Gardee[] = [];
+  for (const rec of xml.split("<srw:record>").slice(1)) {
+    if (rec.match(/<mxc:leader>(.{7})/)?.[1][6] !== "a") continue; // pas un livre imprimé
+    const notice = lireUnimarc(rec);
+    const titre = notice.titre ?? "";
+    // Un titre de partie (200 $i) ne compte que si le titre principal est aussi lu : sinon c'est un recueil (« Archives Hergé »).
+    // Les anciennes notices collent l'auteur au titre (« Malataverne . Bernard Clavel ») : la partie d'avant compte aussi.
+    const formesNotice = [...titre.split(/ : /), titre.split(/ \. /)[0], ...(enCommun(lu.titre, titre.split(/ : /)[0]) > 0 ? sf(rec, "200", "i") : [])];
+    // Zones de série : 225 (série ou collection, $a nom, $v numéro) et 461 (série, $t titre, $v numéro).
+    // « Les Cahiers d'Esther Histoires de mes 10 ans » se lit « Histoires de mes 10 ans » dans la série « Les cahiers d'Esther » ;
+    // avec un numéro lu, la série suffit (le tome 2 du « Combat ordinaire » s'appelle « Les quantités négligeables »).
+    const series = [...sf(rec, "225", "a"), ...sf(rec, "461", "t")];
+    const composees = parts.length > 1 ? [] : series.flatMap((serie) => [`${serie} ${titre}`, ...(n !== null ? [serie] : [])]);
+    const parSerie = Math.max(0, ...[lu.titre, sansTome(lu.titre)].flatMap((a) => composees.map((b) => jaccard(a, b))));
+    if (Math.max(parSerie, ...formesLu.flatMap((a) => formesNotice.map((b) => jaccard(a, b)))) <= 0.75) continue;
+    if (lu.auteur && notice.auteur && !memeAuteur(notice.auteur, lu.auteur)) continue;
+    if (n !== null) {
+      const numeros = [...sf(rec, "200", "h"), ...sf(rec, "225", "v"), ...sf(rec, "461", "v"), titre].join(" ").match(/\d+/g)?.map(Number) ?? [];
+      if (!numeros.includes(n)) continue;
     }
-    // À moitié moins proche que la meilleure, ou pire : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis », 0,5).
-    // Un complément plus léger reste : « La Ballade des Dalton : et autres histoires » (0,57), « Heureux les humbles : suite romanesque » (0,6).
-    const meilleur = Math.max(0, ...acceptes.map((a) => a.proche));
-    // L'édition de l'éditeur lu passe d'abord (« Trust » chez Picador, pas sa traduction française), puis une édition en français :
-    // « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
-    const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5)
-      .sort((a, b) => +b.editeur - +a.editeur || +b.francais - +a.francais || b.proche - a.proche);
-    // Sans auteur lu, un titre que portent des livres d'auteurs différents (« Le Skateboard ») ne dit pas lequel : pas d'image au hasard.
-    // Sans auteur, rien ne dit qu'une notice est le même livre qu'une autre.
-    const noms = new Set(acceptes.map((a, i) => (a.auteur ? motsTitre(a.auteur.split(",")[0]).at(-1) : `?${i}`)));
-    if (!lu.auteur && noms.size > 1) return { ambigu: true };
+    acceptes.push({
+      rec, titre, auteur: notice.auteur, proche: Math.max(jaccard(lu.titre, titre), parSerie),
+      francais: sf(rec, "101", "a").includes("fre"), editeur: !!lu.editeur && memeEditeur(lu.editeur, rec),
+    });
+  }
+  // À moitié moins proche que la meilleure, ou pire : un autre livre au même titre (« Astérix chez Rahãzade : carnet de croquis », 0,5).
+  // Un complément plus léger reste : « La Ballade des Dalton : et autres histoires » (0,57), « Heureux les humbles : suite romanesque » (0,6).
+  const meilleur = Math.max(0, ...acceptes.map((a) => a.proche));
+  // L'édition de l'éditeur lu passe d'abord (« Trust » chez Picador, pas sa traduction française), puis une édition en français :
+  // « El tresor de Rackham le Rouge » (picard) ressemble assez au titre lu pour être gardé.
+  const gardes = acceptes.filter((a) => a.proche > meilleur * 0.5).sort(ordre);
+  // Sans auteur lu, un titre que portent des livres d'auteurs différents (« Le Skateboard ») ne dit pas lequel.
+  // Sans auteur, rien ne dit qu'une notice est le même livre qu'une autre.
+  const noms = new Set(acceptes.map((a, i) => (a.auteur ? motsTitre(a.auteur.split(",")[0]).at(-1) : `?${i}`)));
+  return { gardes, ambigu: !lu.auteur && noms.size > 1 };
+}
+const ordre = (a: Gardee, b: Gardee) => +b.editeur - +a.editeur || +b.francais - +a.francais || b.proche - a.proche;
+
+/** La couverture d'un livre lu, cherchée dans les notices de la BnF qui sont bien ce livre ; { ambigu: true } pour un titre
+ * que portent plusieurs livres, ou undefined. essayes reçoit les ISBN essayés (pour les scripts de test). */
+export async function couvertureLue(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch, essayes = new Set<string>()): Promise<Couverture | { ambigu: true } | undefined> {
+  const l = lecture(livre);
+  for (const q of requetesCatalogue(l.lu)) {
+    const xml = await f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => r.text()).catch(() => "");
+    const { gardes, ambigu } = garder(l, xml);
+    if (ambigu) return { ambigu: true }; // pas d'image au hasard
     for (const { rec, titre, auteur } of gardes)
       for (const isbn of isbnsDesNotices("<srw:record>" + rec)) {
         if (essayes.has(isbn)) continue; // plusieurs notices portent souvent le même ISBN
         essayes.add(isbn);
         for (const [source, chercher] of SOURCES_IMAGE) {
-          const url = await chercher(isbn, f, lu.auteur || auteur);
+          const url = await chercher(isbn, f, l.lu.auteur || auteur);
           if (url) return { source, url, isbn, titre };
         }
       }
   }
+}
+
+// --- Les éditions d'un livre de la bibliothèque, pour compléter sa fiche (DEC-39) ---
+
+export type Edition = {
+  titre: string; auteur?: string; editeur?: string; collection?: string; annee?: string; pages?: number; isbn?: string;
+  memeEditeur: boolean; couverture?: { url: string; source: Source };
+};
+export const EDITIONS_MAX = 8;
+const REQUETES_PAR_APPEL = 48; // Cloudflare en permet 50 par appel
+
+/** Les éditions du livre au catalogue de la BnF, celle de l'éditeur de la fiche d'abord, EDITIONS_MAX au plus, chacune avec
+ * sa couverture quand une source en a une ; null si le catalogue n'a pas répondu. */
+export async function editions(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch): Promise<Edition[] | null> {
+  let n = 0;
+  const g = ((url: string, init?: RequestInit) => (++n > REQUETES_PAR_APPEL ? Promise.reject(new Error("trop de requêtes")) : f(url, init))) as typeof fetch;
+  const l = lecture(livre);
+  const toutes: Gardee[] = [];
+  let repondu = false;
+  // Toutes les requêtes : la plus précise (titre et auteur) ne trouve pas toujours toutes les éditions. Avec l'éditeur de la fiche,
+  // une de plus en tête : sans elle, son édition manque souvent, noyée dans les 20 notices des autres (« Malataverne » chez J'ai lu).
+  const avecEditeur = l.lu.editeur ? requeteParTexte({ titre: sansTome(l.lu.titre), auteur: l.lu.auteur, editeur: l.lu.editeur }) : null;
+  for (const q of [...(avecEditeur ? [avecEditeur] : []), ...requetesCatalogue(l.lu)]) {
+    const xml = await g(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    if (xml === null) continue;
+    repondu = true;
+    toutes.push(...garder(l, xml).gardes);
+  }
+  if (!repondu) return null;
+  const vues = new Set<string>();
+  const liste = toutes.sort(ordre).flatMap((a): Edition[] => {
+    const notice = lireUnimarc(a.rec);
+    const isbn = isbnsDesNotices("<srw:record>" + a.rec)[0];
+    const cle = isbn ?? `${notice.titre}|${notice.editeur}|${notice.annee}`;
+    if (vues.has(cle)) return [];
+    vues.add(cle);
+    const pages = Number(sf(a.rec, "215", "a").join(" ").match(/(\d+)\s*p\./)?.[1]) || undefined;
+    return [{
+      titre: a.titre, auteur: a.auteur || undefined, editeur: notice.editeur || undefined, collection: sf(a.rec, "225", "a").map(entites)[0],
+      annee: notice.annee || undefined, pages, isbn, memeEditeur: a.editeur,
+    }];
+  }).slice(0, EDITIONS_MAX);
+  await Promise.all(liste.map(async (e) => {
+    if (!e.isbn) return;
+    for (const [source, chercher] of SOURCES_IMAGE) {
+      const url = await chercher(e.isbn, g, l.lu.auteur || e.auteur);
+      if (url) return void (e.couverture = { url, source });
+    }
+  }));
+  return liste;
 }
 
 /** Les requêtes sortantes d'un livre, au plus : 3 livres par appel de /api/couvertures restent sous les 50 que Cloudflare permet. */

@@ -101,6 +101,21 @@ Parmi les notices gardées, l'édition de l'éditeur lu passe d'abord, puis une 
 - les règles sont réglées sur ces 5 étagères seulement ;
 - dans l'appli, la vérification prend elle aussi le filtre des textes imprimés. Testé le 2026-12-20 sur les 5 étagères, livre par livre dans le même passage : il ne fait perdre aucun livre confirmé (132 avec ou sans), il en gagne un (« Les Vieux Fourneaux : La Magicienne »). La couverture (`couvrir`, `src/lib/etagere.ts`) est demandée après la vérification, en fond (`/api/couvertures`) : la chercher dans la même passe faisait passer la vérification d'un livre de 0,4 s à 1 s en médiane, de 1,3 s à 5 s au 90e centile, de 8 s à 11 s au pire, et la liste attend le livre le plus lent. Un livre coûte jusqu'à 15 requêtes ; Cloudflare en permet 50 par appel, d'où 3 livres par appel et un plafond de 16 par livre, qui n'a coupé aucune couverture (116 sur 132 confirmés, les mêmes images qu'avant le portage dans l'appli).
 
+### Les éditions d'un livre, pour compléter sa fiche (test du 2026-12-20, DEC-39)
+
+**Le besoin :** sur la fiche d'un livre sans ISBN ni année, lister ses éditions au catalogue de la BnF, avec ce que la fiche a déjà (titre, auteur, éditeur), pour qu'on touche la sienne.
+
+**Le résultat :** sur les 138 livres lisibles des 5 étagères (lecture de Sonnet, comme s'ils étaient déjà dans la bibliothèque), **133 ont au moins une édition**, 3,6 en moyenne ; 5 n'en ont aucune. Quand l'éditeur est lu sur la tranche (82 livres), l'édition de cet éditeur vient en premier pour 71. La première édition a une image pour 91 livres, un ISBN pour 113. Une recherche prend 2 s en médiane, 4 s au 90e centile, 11 s au pire.
+
+**Ce qu'on en retient :**
+- les règles sont celles de la couverture d'étagère (`garder`, `src/lib/etagere.ts`) : les deux s'appuient sur le même code ;
+- une requête avec l'éditeur passe d'abord (celle de DEC-13) : sans elle, l'édition de l'éditeur lu se perd souvent parmi les 20 notices des autres (68 livres sur 81 l'avaient en premier, 70 sur 82 avec) ;
+- les anciennes notices collent l'auteur au titre (« Malataverne . Bernard Clavel », J'ai lu, 1969) : la partie avant « . » compte aussi (71 sur 82). La couverture des étagères n'en change pas (les mêmes 117 images) ;
+- restent derrière : une édition que la BnF classe en « multimédia multisupport » (« Les Fils de la nuit » chez Libertalia, sans doute avec un disque), écartée comme les DVD de Tintin ; des éditeurs que le catalogue n'a pas pour ce titre ; pour ceux-là, le scan ou l'ISBN tapé ;
+- les couvertures des éditions sont cherchées sur le serveur, avec le contrôle de l'auteur d'Open Library : une image fausse ferait choisir la mauvaise édition. 8 éditions au plus, 48 requêtes au plus par appel (Cloudflare en permet 50).
+
+**À savoir :** deux tests qui interrogent la BnF en même temps se gênent : lancés ensemble, la couverture d'étagère a perdu 5 livres confirmés et changé de source pour 2 images. Les lancer l'un après l'autre.
+
 ## Les outils de test
 
 | Pour… | Regarde… |
@@ -110,6 +125,7 @@ Parmi les notices gardées, l'édition de l'éditeur lu passe d'abord, puis une 
 | tester la photo d'étagère par l'API, avec la place de chaque tranche | `node --env-file=.env scripts/test-etagere.mjs [texte du nom des photos]` : Claude Haiku 5.5 et Claude Sonnet 5.5 côte à côte (un seul : variable `MODELES`), la consigne de référence plus un cadre par tranche ; photos annotées dans `test-ocr/etageres/`, bilan à noter dans `test-ocr/resultats-etageres.md` ; `TOURNER=90` tourne la photo d'un quart de tour |
 | noter les essais de la photo d'étagère | `node scripts/note-etageres.mjs` : compare chaque bilan `test-ocr/resultats-etageres*.md` à la liste juste de chaque photo, corrigée à la main dans `test-ocr/reference-etageres.md` ; livres justes, auteurs faux, illisibles, en trop et oubliés dans `test-ocr/notes-etageres.md` |
 | vérifier les livres lus dans le catalogue de la BnF | `node scripts/test-catalogues.mjs [bilan]` : chaque livre lu est cherché par titre et auteur (requêtes de la plus précise à la plus large) ; confirmé, auteur différent ou à vérifier, comparé à la référence (erreurs attrapées, fausses alertes) dans `test-ocr/resultats-catalogues.md` |
+| lister les éditions de chaque livre d'étagère (DEC-39) | `node scripts/test-editions.mjs [bilan] [modèle]` : pour chaque livre lu, les éditions que montrerait « Compléter la fiche », dans l'ordre de l'écran, avec éditeur, collection, année, pages, ISBN et image, dans `test-ocr/resultats-editions.md`, avec une colonne « la mienne ? » à remplir |
 | trouver une couverture aux livres d'étagère confirmés | `node scripts/test-couvertures-etagere.mjs [bilan] [modèle]` (par défaut le bilan des photos tournées, Sonnet) : chaque livre est vérifié à la BnF, puis sa couverture cherchée avec les garde-fous décrits plus haut ; titre de la notice, image et source dans `test-ocr/resultats-couvertures-etagere.md`, avec une colonne « juste ? » à remplir |
 | chercher ces résultats dans Open Library (H2) | `node scripts/completer-openlibrary.mjs test-ocr/resultats-<modèle>.md` : propositions dans `test-ocr/openlibrary-<fichier>.json`, à charger dans la page de notation ; lent (plusieurs secondes par livre) |
 | noter ces résultats et calculer les KPI | `scripts/noter-test.html`, à ouvrir dans le navigateur : charger le fichier de résultats et les photos, noter chaque ligne, télécharger le bilan |

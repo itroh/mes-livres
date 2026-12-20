@@ -34,7 +34,7 @@ export function isbn13(saisi: string): string | null {
 
 // --- Outils de lecture ---
 
-const entites = (s: string) =>
+export const entites = (s: string) =>
   s.replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 export const annee = (d = "") => d.match(/\d{4}/)?.[0] ?? "";
 
