@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { CROIX, SANS_COUVERTURE } from "./lib/icones.ts";
+  import { CROIX, LOUPE, SANS_COUVERTURE } from "./lib/icones.ts";
   // La fiche d'un livre (PARCOURS ⑥) : le récapitulatif, puis modifier (US-08) ou supprimer après confirmation (US-09, RM-12).
   import { base, type Livre } from "./lib/base.ts";
   import { lieuEtPret, memeLivre, mesurerModification, type SaisieLieuPret } from "./lib/ajout.ts";
   import { effacerCouverture, envoyerCouverture, lireCouverture } from "./lib/couvertures.ts";
   import Couverture from "./Couverture.svelte";
+  import Completer from "./Completer.svelte";
+  import { manques } from "./lib/completer.ts";
   import Alerte from "./Alerte.svelte";
   import LieuPret from "./LieuPret.svelte";
   import Pret from "./Pret.svelte";
@@ -20,7 +22,9 @@
   // svelte-ignore state_referenced_locally
   let courant = $state(livre);
   let change = $state(false);
-  let mode = $state<"voir" | "modifier">("voir");
+  let mode = $state<"voir" | "modifier" | "completer">("voir");
+  // DEC-39 : ce qui manque à la fiche, que « Compléter la fiche » cherche au catalogue.
+  const manque = $derived(manques(courant));
   // La confirmation de suppression (RM-12) : une feuille modale, qui garde le focus et se ferme par Échap.
   let feuille = $state<HTMLDialogElement>();
   let erreur = $state("");
@@ -161,7 +165,15 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={chemin} /></svg>
 {/snippet}
 
-{#if mode === "modifier"}
+{#if mode === "completer"}
+  <Completer
+    livre={courant}
+    fermer={(complete) => {
+      if (complete) ((courant = complete), (change = true), (sansImage = false));
+      mode = "voir";
+    }}
+  />
+{:else if mode === "modifier"}
   <form class="modifier" onsubmit={enregistrer}>
     <div class="tete tete-cheval">
       <div class="barre">
@@ -252,6 +264,13 @@
       <div class="retrait"><dt>Ajouté le</dt><dd>{ajouteLe}</dd></div>
     </dl>
 
+    {#if manque}
+      <div class="completer">
+        <button type="button" class="btn-secondaire avec-picto" aria-describedby="manque" onclick={() => (mode = "completer")}>{@render picto(LOUPE)}Compléter la fiche</button>
+        <p id="manque" class="aide">{manque}</p>
+      </div>
+    {/if}
+
     {#if autre}
       <p class="doublon">
         {#if autre.annee && courant.annee && autre.annee !== courant.annee}
@@ -307,6 +326,9 @@
   .chiffres { font-variant-numeric: tabular-nums; }
   .inconnu { color: var(--color-muted); }
 
+  .completer { margin-top: 20px; text-align: center; }
+  .completer .btn-secondaire { width: 100%; justify-content: center; }
+  .completer .aide { margin: 6px 0 0; }
   .doublon { margin: 16px 0 0; font-size: 0.9375rem; }
   .doublon .btn-lien { margin-left: 4px; font-size: 0.9375rem; }
 

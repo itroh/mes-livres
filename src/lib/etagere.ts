@@ -345,7 +345,8 @@ export async function editions(livre: { titre: string; auteur?: string; editeur?
     vues.add(cle);
     const pages = Number(sf(a.rec, "215", "a").join(" ").match(/(\d+)\s*p\./)?.[1]) || undefined;
     return [{
-      titre: a.titre, auteur: a.auteur || undefined, editeur: notice.editeur || undefined, collection: sf(a.rec, "225", "a").map(entites)[0],
+      // L'imprimeur (« Gallimard, Impr. Maury ») n'est pas l'éditeur.
+      titre: a.titre, auteur: a.auteur || undefined, editeur: notice.editeur?.split(", ").filter((p) => !/^impr/i.test(p)).join(", ") || undefined, collection: sf(a.rec, "225", "a").map(entites)[0],
       annee: notice.annee || undefined, pages, isbn, memeEditeur: a.editeur,
     }];
   }).slice(0, EDITIONS_MAX);
