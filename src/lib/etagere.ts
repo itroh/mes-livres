@@ -318,24 +318,18 @@ export type Edition = {
 export const EDITIONS_MAX = 8;
 const REQUETES_PAR_APPEL = 48; // Cloudflare en permet 50 par appel
 
-/** Les éditions du livre au catalogue de la BnF, celle de l'éditeur de la fiche d'abord, EDITIONS_MAX au plus, chacune avec
- * sa couverture quand une source en a une ; null si le catalogue n'a pas répondu. */
+/** Les éditions du livre au catalogue de la BnF, celle de l'éditeur de la fiche d'abord, EDITIONS_MAX au plus, sans leur couverture
+ * (imagesEditions, demandée ensuite : elle prend plusieurs secondes) ; null si le catalogue n'a pas répondu. */
 export async function editions(livre: { titre: string; auteur?: string; editeur?: string }, f: typeof fetch = fetch): Promise<Edition[] | null> {
-  let n = 0;
-  const g = ((url: string, init?: RequestInit) => (++n > REQUETES_PAR_APPEL ? Promise.reject(new Error("trop de requêtes")) : f(url, init))) as typeof fetch;
   const l = lecture(livre);
-  const toutes: Gardee[] = [];
-  let repondu = false;
   // Toutes les requêtes : la plus précise (titre et auteur) ne trouve pas toujours toutes les éditions. Avec l'éditeur de la fiche,
   // une de plus en tête : sans elle, son édition manque souvent, noyée dans les 20 notices des autres (« Malataverne » chez J'ai lu).
+  // Envoyées ensemble ; leurs notices gardent l'ordre des requêtes, qui départage les éditions à égalité.
   const avecEditeur = l.lu.editeur ? requeteParTexte({ titre: sansTome(l.lu.titre), auteur: l.lu.auteur, editeur: l.lu.editeur }) : null;
-  for (const q of [...(avecEditeur ? [avecEditeur] : []), ...requetesCatalogue(l.lu)]) {
-    const xml = await g(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-    if (xml === null) continue;
-    repondu = true;
-    toutes.push(...garder(l, xml).gardes);
-  }
-  if (!repondu) return null;
+  const reponses = await Promise.all([...(avecEditeur ? [avecEditeur] : []), ...requetesCatalogue(l.lu)].map((q) =>
+    f(sru(q), { headers: UA, signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null)));
+  if (reponses.every((xml) => xml === null)) return null;
+  const toutes = reponses.flatMap((xml) => (xml === null ? [] : garder(l, xml).gardes));
   const vues = new Set<string>();
   const liste = toutes.sort(ordre).flatMap((a): Edition[] => {
     const notice = lireUnimarc(a.rec);
@@ -350,14 +344,21 @@ export async function editions(livre: { titre: string; auteur?: string; editeur?
       annee: notice.annee || undefined, pages, isbn, memeEditeur: a.editeur,
     }];
   }).slice(0, EDITIONS_MAX);
-  await Promise.all(liste.map(async (e) => {
-    if (!e.isbn) return;
-    for (const [source, chercher] of SOURCES_IMAGE) {
-      const url = await chercher(e.isbn, g, l.lu.auteur || e.auteur);
-      if (url) return void (e.couverture = { url, source });
-    }
-  }));
   return liste;
+}
+
+/** La couverture de chaque édition, par son ISBN : la BnF, Open Library (si l'auteur de sa fiche est le bon), puis Inventaire ;
+ * null quand aucune n'en a. EDITIONS_MAX éditions au plus, REQUETES_PAR_APPEL requêtes au plus. */
+export async function imagesEditions(eds: { isbn: string; auteur?: string }[], f: typeof fetch = fetch): Promise<({ url: string; source: Source } | null)[]> {
+  let n = 0;
+  const g = ((url: string, init?: RequestInit) => (++n > REQUETES_PAR_APPEL ? Promise.reject(new Error("trop de requêtes")) : f(url, init))) as typeof fetch;
+  return Promise.all(eds.slice(0, EDITIONS_MAX).map(async ({ isbn, auteur }) => {
+    for (const [source, chercher] of SOURCES_IMAGE) {
+      const url = await chercher(isbn, g, auteur);
+      if (url) return { url, source };
+    }
+    return null;
+  }));
 }
 
 /** Les requêtes sortantes d'un livre, au plus : 3 livres par appel de /api/couvertures restent sous les 50 que Cloudflare permet. */

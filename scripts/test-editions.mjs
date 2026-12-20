@@ -3,7 +3,7 @@
 // Lancer : node scripts/test-editions.mjs [bilan] [modèle]   (par défaut test-ocr/resultats-etageres-tournee-90.md, claude-sonnet-5-5)
 // Écrit test-ocr/resultats-editions.md : pour chaque livre, les éditions dans l'ordre de l'écran, avec une colonne « la mienne ? » à remplir.
 import { writeFileSync } from 'node:fs';
-import { editions, illisible } from '../src/lib/etagere.ts';
+import { editions, imagesEditions, illisible } from '../src/lib/etagere.ts';
 import { lire } from './note-etageres.mjs';
 
 if (import.meta.main) {
@@ -13,11 +13,14 @@ if (import.meta.main) {
   const durees = [], lignes = [];
   for (const [photo, parModele] of Object.entries(lire(fichier))) {
     const livres = (parModele[modele] ?? []).filter((l) => !illisible(l.titre));
-    for (let i = 0; i < livres.length; i += 4) {
-      const res = await Promise.all(livres.slice(i, i + 4).map(async (l) => {
+    // Un livre à la fois, comme dans l'appli : chacun envoie déjà ses requêtes au catalogue en même temps, et la BnF refuse au-delà.
+    for (let i = 0; i < livres.length; i++) {
+      const res = await Promise.all(livres.slice(i, i + 1).map(async (l) => {
         const debut = Date.now();
         const e = await editions(l);
         durees.push(Date.now() - debut);
+        // La couverture de la première édition seulement : l'écran les demande toutes, après la liste (/api/images).
+        if (e?.[0]?.isbn) e[0].couverture = (await imagesEditions([{ isbn: e[0].isbn, auteur: l.auteur ?? e[0].auteur }]))[0] ?? undefined;
         return { l, e };
       }));
       for (const { l, e } of res) {
@@ -43,7 +46,7 @@ if (import.meta.main) {
     `**${t.trouves} livres ont au moins une édition** (${t.editions} éditions en tout, ${(t.editions / (t.trouves || 1)).toFixed(1)} par livre) ; ${t.aucune} n'en ont aucune ; ${t.panne} pannes du catalogue. ` +
       `Quand l'éditeur est lu (${t.avecEditeur} livres), la première édition est de cet éditeur pour ${t.premiereEditeur}. Première édition avec une image : ${t.couverturePremiere} ; avec un ISBN : ${t.isbnPremiere}. ` +
       `Livres dont les éditions ont des auteurs différents : ${t.plusieursAuteurs}.`, '',
-    `Durée par livre : médiane ${q(0.5)} s, 90e centile ${q(0.9)} s, pire ${q(1)} s.`, '',
+    `Durée par livre jusqu'à la liste : médiane ${q(0.5)} s, 90e centile ${q(0.9)} s, pire ${q(1)} s.`, '',
     '**✓** : de l\'éditeur lu. « la mienne ? » : le numéro de mon édition dans la liste, ou « absente ».', '',
     '| photo | titre lu | auteur lu | éditeur lu | éditions | dans l\'ordre de l\'écran | la mienne ? |', '|---|---|---|---|---|---|---|', ...lignes, '',
   ];

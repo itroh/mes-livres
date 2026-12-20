@@ -20,6 +20,8 @@
   let saisieIsbn = $state("");
   let erreurIsbn = $state("");
   let sansImage = $state<string[]>([]);
+  // Les couvertures des éditions arrivent après la liste (plusieurs secondes) ; tant qu'on les cherche, leur place reste grise.
+  let images = $state<"recherche" | "finies">("recherche");
   // Ce qu'on propose d'ajouter à la fiche : le nom de ce qu'on a choisi, et son apport.
   let choix = $state<{ nom: string; note?: string; apport: Apport } | null>(null);
   let feuille = $state<HTMLDialogElement>();
@@ -47,7 +49,10 @@
       }).catch(() => null);
       const liste: Edition[] | undefined = rep?.ok ? (await rep.json().catch(() => null))?.editions : undefined;
       if (fini) return;
-      if (liste) editions = liste;
+      if (liste) {
+        editions = liste;
+        chercherImages(liste);
+      }
       else {
         editions = [];
         erreur = rep?.status === 401 ? messageRep(rep) : "Le catalogue n'a pas répondu. Vous pouvez scanner ou saisir l'ISBN du livre.";
@@ -55,6 +60,24 @@
     })();
     return () => (fini = true);
   });
+
+  async function chercherImages(liste: Edition[]) {
+    const avecIsbn = liste.filter((e) => e.isbn);
+    if (avecIsbn.length) {
+      const rep = await fetch("/api/images", {
+        method: "POST",
+        headers: { Authorization: await jeton(), "Content-Type": "application/json" },
+        body: JSON.stringify({ editions: avecIsbn.map((e) => ({ isbn: e.isbn, auteur: livre.auteur || e.auteur })) }),
+      }).catch(() => null);
+      const trouvees: (Edition["couverture"] | null)[] | undefined = rep?.ok ? (await rep.json().catch(() => null))?.images : undefined;
+      // editions est l'état de l'écran : on y écrit, pas dans la liste reçue.
+      trouvees?.forEach((c, i) => {
+        const e = editions?.find((x) => x.isbn === avecIsbn[i].isbn);
+        if (c && e) e.couverture = c;
+      });
+    }
+    images = "finies";
+  }
 
   const decrire = (e: Edition) => [e.editeur, e.collection && `collection ${e.collection}`].filter(Boolean).join(", ") || "Éditeur inconnu";
   const details = (e: Edition) => [e.annee, e.pages && `${e.pages} pages`, e.isbn && `ISBN ${e.isbn}`].filter(Boolean).join(" · ");
@@ -158,6 +181,8 @@
             <button type="button" class="edition" onclick={() => choisirEdition(e)}>
               {#if e.couverture && !sansImage.includes(e.couverture.url)}
                 <img class="vignette" src={vignette(e.couverture.url)} alt="" loading="lazy" onerror={() => (sansImage = [...sansImage, e.couverture!.url])} />
+              {:else if images === "recherche" && e.isbn}
+                <span class="vignette"></span>
               {:else}
                 <span class="vignette sans-couverture">{@render picto(SANS_COUVERTURE)}<span class="lecteur">Pas de couverture</span></span>
               {/if}

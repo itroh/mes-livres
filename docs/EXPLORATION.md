@@ -105,14 +105,14 @@ Parmi les notices gardées, l'édition de l'éditeur lu passe d'abord, puis une 
 
 **Le besoin :** sur la fiche d'un livre sans ISBN ni année, lister ses éditions au catalogue de la BnF, avec ce que la fiche a déjà (titre, auteur, éditeur), pour qu'on touche la sienne.
 
-**Le résultat :** sur les 138 livres lisibles des 5 étagères (lecture de Sonnet, comme s'ils étaient déjà dans la bibliothèque), **133 ont au moins une édition**, 3,6 en moyenne ; 5 n'en ont aucune. Quand l'éditeur est lu sur la tranche (82 livres), l'édition de cet éditeur vient en premier pour 71. La première édition a une image pour 91 livres, un ISBN pour 113. Une recherche prend 2 s en médiane, 4 s au 90e centile, 11 s au pire.
+**Le résultat :** sur les 138 livres lisibles des 5 étagères (lecture de Sonnet, comme s'ils étaient déjà dans la bibliothèque), **133 ont au moins une édition**, 3,6 en moyenne ; 5 n'en ont aucune. Quand l'éditeur est lu sur la tranche (82 livres), l'édition de cet éditeur vient en premier pour 71. La première édition a une image pour 91 livres, un ISBN pour 113. Une recherche prenait 2 s en médiane, 4 s au 90e centile, 11 s au pire, presque tout pour les images (Open Library : 2 à 4 s) ; la liste arrive maintenant en 0,4 s en médiane, 1,3 s au 90e centile, 8 s au pire (un délai dépassé), et les images après (DEC-39, « Plus rapide »).
 
 **Ce qu'on en retient :**
 - les règles sont celles de la couverture d'étagère (`garder`, `src/lib/etagere.ts`) : les deux s'appuient sur le même code ;
 - une requête avec l'éditeur passe d'abord (celle de DEC-13) : sans elle, l'édition de l'éditeur lu se perd souvent parmi les 20 notices des autres (68 livres sur 81 l'avaient en premier, 70 sur 82 avec) ;
 - les anciennes notices collent l'auteur au titre (« Malataverne . Bernard Clavel », J'ai lu, 1969) : la partie avant « . » compte aussi (71 sur 82). La couverture des étagères n'en change pas (les mêmes 117 images) ;
 - restent derrière : une édition que la BnF classe en « multimédia multisupport » (« Les Fils de la nuit » chez Libertalia, sans doute avec un disque), écartée comme les DVD de Tintin ; des éditeurs que le catalogue n'a pas pour ce titre ; pour ceux-là, le scan ou l'ISBN tapé ;
-- les couvertures des éditions sont cherchées sur le serveur, avec le contrôle de l'auteur d'Open Library : une image fausse ferait choisir la mauvaise édition. 8 éditions au plus, 48 requêtes au plus par appel (Cloudflare en permet 50).
+- les couvertures des éditions sont cherchées sur le serveur, à part (`/api/images`, une fois la liste affichée), avec le contrôle de l'auteur d'Open Library : une image fausse ferait choisir la mauvaise édition. 8 éditions au plus, 48 requêtes au plus par appel (Cloudflare en permet 50).
 
 **À savoir :** deux tests qui interrogent la BnF en même temps se gênent : lancés ensemble, la couverture d'étagère a perdu 5 livres confirmés et changé de source pour 2 images. Les lancer l'un après l'autre.
 

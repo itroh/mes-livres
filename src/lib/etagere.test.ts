@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
+import { nettoyerEtagere, ordonner, redresserCadre, requetesCatalogue, ressemblance, sansTome, tailleEnvoi, couvrir, editions, imagesEditions, verifierLivre, REQUETES_PAR_LIVRE } from "./etagere.ts";
 
 test("tailleEnvoi garde une petite image et réduit une grande sous les limites de Claude", () => {
   assert.deepEqual(tailleEnvoi(1000, 800), [1000, 800]);
@@ -92,4 +92,13 @@ test("editions (DEC-39) : une ligne par ISBN, l'éditeur de la fiche d'abord, la
   ]);
   const enPanne = (async () => { throw new Error("réseau"); }) as unknown as typeof fetch;
   assert.equal(await editions({ titre: "La Reine des lectrices" }, enPanne), null);
+});
+
+test("imagesEditions (DEC-39) : l'image de chaque ISBN, dans l'ordre, null sans image", async () => {
+  const reseau = (async (url: string) =>
+    url.includes("9782070419609") && url.startsWith("https://openapi.bnf.fr/")
+      ? new Response("", { headers: { "content-type": "image/jpeg" } })
+      : new Response("", { status: 404 })) as unknown as typeof fetch;
+  const images = await imagesEditions([{ isbn: "9782207260128" }, { isbn: "9782070419609" }], reseau);
+  assert.deepEqual(images.map((i) => i?.source ?? null), [null, "bnf"]);
 });

@@ -1,6 +1,6 @@
 // POST /api/editions : les éditions d'un livre de la bibliothèque au catalogue de la BnF, pour compléter sa fiche (DEC-39),
 // pour une personne connectée. Corps : { titre, auteur, editeur } ; rend { editions: [...] }, celle de l'éditeur de la fiche d'abord,
-// chacune avec sa couverture quand une source en a une ; 502 si le catalogue n'a pas répondu.
+// sans leur couverture (/api/images, demandée ensuite) ; 502 si le catalogue n'a pas répondu.
 import { verifierSession, type EnvSupabase } from "../../src/lib/session-serveur.ts";
 import { editions } from "../../src/lib/etagere.ts";
 
