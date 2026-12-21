@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-41 · 2026-12-21 · Le brief de V1 retiré de l'historique git
+
+- **Décision :** `mes-livres-brief.md` est retiré de tout l'historique git (réécrit par `git filter-branch`), et le commit qui l'ajoutait disparaît. Le contenu des fichiers ne change pas. Remplace, dans DEC-05, « il reste dans l'historique git (commit `ad3c26e`) ».
+- **Pourquoi :** avant de rendre le dépôt public, Hortense ne veut pas que le portrait du brief soit lisible. Ce qui servait au projet est déjà repris dans la doc (DEC-05).
+- **Conséquences :** les identifiants de tous les commits changent ; le dépôt GitHub demande un push forcé.
+- **Source :** relecture de la doc avant publication, demande d'Hortense dans Claude Code, 2026-12-21.
+
+---
+
 ### DEC-40 · 2026-12-20 · La photo d'étagère part à l'endroit, sans quart de tour
 
 - **Décision :** le téléphone envoie la photo d'étagère à Claude Sonnet telle qu'elle a été prise, sans la tourner d'un quart de tour ; les cadres rendus sont donc déjà dans la photo affichée. Remplace la photo tournée de DEC-27.
@@ -362,7 +371,7 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ### DEC-05 · 2026-12-16 · La V1 ajoute les livres par le code-barres ; la photo d'étagère passe à plus tard
 
-L'ordre des sources et l'écart d'Inventaire.io sont remplacés par DEC-06.
+L'ordre des sources et l'écart d'Inventaire.io sont remplacés par DEC-06. Le brief n'est plus dans l'historique git : remplacé par DEC-41.
 
 - **Décision :**
   - **Le périmètre de la V1 :** on ajoute un livre en scannant son code-barres ISBN. L'appli retrouve sa fiche, l'utilisateur la confirme, et le livre entre dans sa bibliothèque. Si l'ISBN est introuvable, on saisit le livre à la main, ISBN compris. La V1 a quatre écrans : la connexion, la bibliothèque (l'accueil), le scan avec la confirmation, et la saisie à la main.
