@@ -376,7 +376,8 @@
 
 <style>
   .titre-ecran:focus { outline: none; }
-  .viseur-etagere { height: 260px; }
+  /* L'image entière, sans rognage : le viseur montre tout ce que la photo contiendra. */
+  .viseur-etagere { height: 260px; object-fit: contain; }
   .fige { opacity: 0.7; }
   .consigne { margin: 16px 0; color: var(--color-ink-2); text-align: center; }
   .consigne.gauche { margin: 0 0 4px; text-align: left; }
