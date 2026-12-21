@@ -1,4 +1,4 @@
-# Exploration : Mes livres
+# Exploration : La Malle
 
 Ce fichier garde ce que les premiers tests ont appris, et ce qu'il reste à dégrossir pour la V2 : l'ajout en masse par la photo d'une étagère. Il ne décrit pas la V1 : elle est dans [`PRODUCT.md`](PRODUCT.md). Les choix tranchés restent dans [`DECISION.md`](DECISION.md) (DEC-02 à DEC-05).
 

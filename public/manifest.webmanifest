@@ -1,6 +1,6 @@
 {
-  "name": "Mes livres",
-  "short_name": "Mes livres",
+  "name": "La Malle",
+  "short_name": "La Malle",
   "description": "Votre bibliothèque, sans rien saisir.",
   "lang": "fr",
   "start_url": "/",

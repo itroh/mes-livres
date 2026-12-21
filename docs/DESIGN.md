@@ -1,9 +1,9 @@
 ---
-name: "Mes livres"
+name: "La Malle"
 description: "Outil net : blanc, noir sans teinte, Epilogue, coins doux, filets fins (DEC-15)."
 ---
 
-# Design system : Mes livres
+# Design system : La Malle
 
 Ce fichier est la seule source des couleurs, polices et composants. On réutilise un composant existant avant d'en créer un, et on n'invente ni couleur ni police. Un changement passe par une entrée de [`DECISION.md`](DECISION.md).
 
@@ -84,7 +84,7 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - **Compléter la fiche** (DEC-39) : sur la fiche, sous l'aplat et avant les détails, une note (`.note`) : ce qui manque en 600, « Le catalogue peut aider à les retrouver. », puis le bouton secondaire « Compléter la fiche » avec la loupe, posé dans la note comme « Réessayer » dans une erreur. La loupe est dessinée bas dans son carré : remontée de 2 px dans un bouton. L'écran : l'aplat avec « Compléter la fiche » et la croix, le livre en une ligne ; « N éditions trouvées au catalogue. Touchez la vôtre. » ; chaque édition en ligne (vignette 48 × 72, éditeur et collection en 600, année · pages · ISBN en gris, « ✓ L'éditeur de votre fiche » sous la première quand c'est elle) ; puis « Votre édition n'est pas là ? » et un bouton secondaire, « Scanner ou saisir l'ISBN », qui ouvre la caméra et, dessous, « Ou saisissez l'ISBN » et « Chercher le livre » avec la loupe, comme à l'ajout d'un livre. La feuille « La fiche gagne » : l'édition en question, les champs gagnés en lignes, les champs gardés en gris avec l'écart, « Compléter la fiche » en bouton plein, « Annuler » en lien.
 - **Feuille de confirmation :** une `<dialog>` modale qui monte du bas (rayon de 20 px en haut, `--shadow-float`), sur un voile noir à 45 % ; la question en 700 à 19 px, une phrase sur les conséquences, l'action en bouton plein (rouge s'il efface), « Annuler » en lien, qui reçoit le focus.
 - **Champ de saisie :** libellé 600 à 15 px au-dessus, champ de 48 px de haut sur fond blanc, bord `--color-field-border`, rayon de 10 px ; jamais de fond gris, qui se lit comme désactivé (DEC-18).
-- **Connexion** (DEC-19) : l'aplat porte « Mes livres » (700, 40 px) et la promesse ; dessous, « Se connecter », les champs et le bouton principal. L'inscription est fermée (DEC-30) : pas de lien « Créer un compte ».
+- **Connexion** (DEC-19) : l'aplat porte « La Malle » (700, 40 px) et la promesse ; dessous, « Se connecter », les champs et le bouton principal. L'inscription est fermée (DEC-30) : pas de lien « Créer un compte ».
 - **Icône de l'appli** (DEC-20, provisoire) : un signet noir sur l'aplat, `public/icone.svg`.
 - **Attente** (DEC-21) : une liste qui se charge montre quatre lignes fantômes (`.fantome`, qui pulsent, immobiles si le téléphone demande moins d'animations) ; une action en cours, la roue (`.roue`) et le mot dans son bouton, qui reste lisible (opacité de 85 %).
 - **Erreur d'écran** (`src/Alerte.svelte`) : à angles droits, comme l'avertissement et la note (DEC-33) ; fond `--color-danger-soft`, filet rouge de 3 px à gauche, pictogramme rouge, la première phrase (ce qui s'est passé) en 600, la suite (le conseil) en texte courant, « Réessayer » en bouton secondaire quand on peut réessayer.
@@ -103,7 +103,7 @@ Dessinés sur la maquette de référence ; à reprendre tels quels dans `src/`.
 - Contraste du texte d'au moins 4,5:1, cibles tactiles d'au moins 44 px.
 - Jamais une information portée par la seule couleur : toujours un libellé, une icône ou une forme. Cela vaut pour les doublons et les prêts.
 - Chaque icône a un nom lisible par les lecteurs d'écran ; tout se fait au clavier, avec un focus visible.
-- Chaque écran a un seul `h1` (le nom de l'écran, ou le titre du livre sur sa fiche), qui reçoit le focus à l'ouverture ; les sections en `h2`. Le titre de l'onglet suit l'écran : « Ajouter un livre · Mes livres » (DEC-37).
+- Chaque écran a un seul `h1` (le nom de l'écran, ou le titre du livre sur sa fiche), qui reçoit le focus à l'ouverture ; les sections en `h2`. Le titre de l'onglet suit l'écran : « Ajouter un livre · La Malle » (DEC-37).
 - Le texte d'exemple d'un champ (placeholder) est en `--color-muted`, pour garder 4,5:1 partout (Safari le met sinon en gris clair).
 - Besoins propres au public : à définir.
 

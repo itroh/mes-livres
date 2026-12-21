@@ -1,4 +1,4 @@
-# Produit : Mes livres
+# Produit : La Malle
 
 Ce fichier dit pourquoi le produit existe, pour qui, et ce qu'il fait ou ne fait pas. Un changement de cible, de promesse, de périmètre ou de voix passe d'abord par une entrée de [`DECISION.md`](DECISION.md). Les premiers tests et la V2, encore à dégrossir, sont dans [`EXPLORATION.md`](EXPLORATION.md).
 

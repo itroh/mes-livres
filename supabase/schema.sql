@@ -1,4 +1,4 @@
--- La base de Mes livres (DEC-05, DEC-06). À coller une fois dans Supabase > SQL Editor.
+-- La base de La Malle (DEC-05, DEC-06). À coller une fois dans Supabase > SQL Editor.
 
 -- Les livres : chacun ne voit et ne modifie que les siens (RM-06).
 create table public.livres (

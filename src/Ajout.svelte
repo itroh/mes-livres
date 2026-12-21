@@ -38,7 +38,7 @@
   $effect(() => titre?.focus());
   // Le titre de l'onglet suit l'écran (DEC-37) ; l'étagère a le sien.
   $effect(() => {
-    if (!etagere) document.title = "Ajouter un livre · Mes livres";
+    if (!etagere) document.title = "Ajouter un livre · La Malle";
   });
   // DEC-14 : la couverture détourée, gardée en mémoire jusqu'à la confirmation (RM-04), et son aperçu.
   let photo = $state<Blob | null>(null);
