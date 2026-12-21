@@ -6,7 +6,18 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-43 · 2026-12-21 · L'appli s'appelle La Malle
+
+- **Décision :** le nom de l'appli est **La Malle**, à la place de Tranchefile (DEC-42). La promesse reste « Votre bibliothèque, sans rien saisir. » ; une accroche s'y ajoute : « Vos livres ne se feront plus la malle. »
+- **Pourquoi :** la malle, celle du grenier ou la malle aux trésors, est un objet que tout le monde voit et où l'on range des livres comme des objets : le nom rouvre la porte aux objets génériques que Tranchefile fermait (DEC-01). Il est court, chaleureux et concret, dans le moule des noms qu'Hortense aime (La Fourche, Le Bon Coin). L'expression « se faire la malle » donne l'accroche, et avec elle la promesse du lieu et du prêt : on sait où sont ses livres et chez qui. Seul, le mot dit « ranger » mais ni « photo » ni « liste » : l'accroche porte le reste. Écartés au même tour : Commode, Secrétaire, La Réserve, Cabinet de curiosités. Une recherche sur le web, le 2026-12-21, n'a trouvé aucune appli nommée « La Malle ».
+- **Conséquences :** `PRODUCT.md`, `AGENTS.md`, `README.md`, `BACKLOG.md`. Restent à faire, comme pour DEC-42 : l'INPI et les noms de domaine (le mot est courant), le renommage dans l'appli, l'icône (DEC-20).
+- **Source :** suite du brainstorming de nom avec Hortense dans Claude Code, 2026-12-21.
+
+---
+
 ### DEC-42 · 2026-12-21 · L'appli s'appelle Tranchefile
+
+Remplacée par DEC-43.
 
 - **Décision :** le nom définitif est **Tranchefile**, à la place de « Mes livres » (provisoire depuis DEC-01). La promesse reste « Votre bibliothèque, sans rien saisir. »
 - **Pourquoi :** la tranchefile est le petit bourrelet de fil cousu en haut et en bas du dos d'un livre relié : on la voit à peine, et elle tient le livre ensemble, comme l'appli tient la bibliothèque. Le mot est rare, donc on peut le posséder ; on y entend deux mots connus, « tranche » (le dos du livre, ce que lit la photo d'étagère) et « fil », sans qu'il faille l'expliquer ; il porte le trait « culture » de la marque. Écartés pendant le brainstorming : les noms courts et courants (Pile, Tilt, Classé, Clico), qui ne prennent leur sens qu'avec une notoriété ; les noms d'animaux et de personnages, pour la même raison ; Bibli en poche, trop proche de BibEnPoche (Decalog) ; Listo, déjà pris par plusieurs applis ; La Tranche et En poche, auxquels il manquait un sens. Le nom vient de la reliure et ferme un peu la porte aux objets génériques (DEC-01) : Hortense l'accepte.
