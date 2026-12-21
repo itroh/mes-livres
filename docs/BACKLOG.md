@@ -28,4 +28,4 @@ Dernière revue : 2026-12-18
 - Compléter un livre lu sur sa couverture (année, éditeur manquant) par une recherche dans les catalogues, en prenant garde à ne pas proposer une autre édition (DEC-12). La recherche existe déjà pour l'image (DEC-13, `couvertureParTexte`).
 - Noter l'état d'un livre : neuf, bon ou abîmé.
 - Inventaire d'objets génériques, l'idée de départ (DEC-01).
-- **Le nom et l'icône définitifs :** le nom remplace « Mes livres », et l'icône se dessine avec lui (DEC-20). Pistes déjà écartées : `maquettes/icones/`. Pour l'icône, partir des icônes d'applis qu'Hortense aime.
+- **Tranchefile, le nom et l'icône :** le nom est choisi (DEC-42) ; reste à vérifier l'INPI et les noms de domaine, à remplacer « Mes livres » dans l'appli (manifeste, titre, écrans), et à dessiner l'icône avec le nom (DEC-20). Pistes déjà écartées : `maquettes/icones/`. Pour l'icône, partir des icônes d'applis qu'Hortense aime.

@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-42 · 2026-12-21 · L'appli s'appelle Tranchefile
+
+- **Décision :** le nom définitif est **Tranchefile**, à la place de « Mes livres » (provisoire depuis DEC-01). La promesse reste « Votre bibliothèque, sans rien saisir. »
+- **Pourquoi :** la tranchefile est le petit bourrelet de fil cousu en haut et en bas du dos d'un livre relié : on la voit à peine, et elle tient le livre ensemble, comme l'appli tient la bibliothèque. Le mot est rare, donc on peut le posséder ; on y entend deux mots connus, « tranche » (le dos du livre, ce que lit la photo d'étagère) et « fil », sans qu'il faille l'expliquer ; il porte le trait « culture » de la marque. Écartés pendant le brainstorming : les noms courts et courants (Pile, Tilt, Classé, Clico), qui ne prennent leur sens qu'avec une notoriété ; les noms d'animaux et de personnages, pour la même raison ; Bibli en poche, trop proche de BibEnPoche (Decalog) ; Listo, déjà pris par plusieurs applis ; La Tranche et En poche, auxquels il manquait un sens. Le nom vient de la reliure et ferme un peu la porte aux objets génériques (DEC-01) : Hortense l'accepte.
+- **Conséquences :** `PRODUCT.md`, `AGENTS.md`, `README.md`, `BACKLOG.md`. Restent à faire : vérifier la base des marques de l'INPI et les noms de domaine (une recherche sur le web, le 2026-12-21, n'a trouvé ni appli ni marque de ce nom) ; renommer l'appli (manifeste, titre, écrans) ; dessiner l'icône avec le nom (DEC-20). Vu en chemin : My Inventory AI et Homebox font déjà l'inventaire d'objets par photo.
+- **Source :** brainstorming de nom avec Hortense dans Claude Code, 2026-12-21.
+
+---
+
 ### DEC-41 · 2026-12-21 · Le brief de V1 retiré de l'historique git
 
 - **Décision :** `mes-livres-brief.md` est retiré de tout l'historique git (réécrit par `git filter-branch`), et le commit qui l'ajoutait disparaît. Le contenu des fichiers ne change pas. Remplace, dans DEC-05, « il reste dans l'historique git (commit `ad3c26e`) ».

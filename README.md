@@ -1,6 +1,6 @@
 # Mes livres : votre bibliothèque, sans rien saisir
 
-Une appli web pour téléphone (PWA) pour faire l'inventaire de vos livres. Vous scannez le code-barres d'un livre, et l'appli retrouve sa fiche : titre, auteur, couverture, éditeur et année. Elle vous prévient quand vous avez déjà un livre. Vous retrouvez ensuite vos livres dans une liste où vous pouvez chercher, trier, noter où chacun est rangé et à qui vous l'avez prêté. Plus tard, vous photographierez vos étagères, et une IA reconnaîtra les livres. C'est un projet d'exploration et de portfolio. « Mes livres » est un nom provisoire.
+Une appli web pour téléphone (PWA) pour faire l'inventaire de vos livres. Vous scannez le code-barres d'un livre, et l'appli retrouve sa fiche : titre, auteur, couverture, éditeur et année. Elle vous prévient quand vous avez déjà un livre. Vous retrouvez ensuite vos livres dans une liste où vous pouvez chercher, trier, noter où chacun est rangé et à qui vous l'avez prêté. Plus tard, vous photographierez vos étagères, et une IA reconnaîtra les livres. C'est un projet d'exploration et de portfolio. L'appli s'appellera Tranchefile.
 
 ## Le problème
 
