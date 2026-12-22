@@ -35,7 +35,7 @@
   $effect(() => titre?.focus());
   // Le titre de l'onglet (DEC-37) ; un livre scanné depuis la photo (scan) a celui de l'ajout.
   $effect(() => {
-    if (!scan) document.title = "Ajouter des livres · La Malle";
+    if (!scan) document.title = "Ajouter des livres · Mes livres";
   });
   $effect(() => () => photo && URL.revokeObjectURL(photo.url));
   // Fermer l'écran pendant la lecture l'arrête : l'appel à l'IA ne continue pas pour rien.

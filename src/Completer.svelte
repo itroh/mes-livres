@@ -28,7 +28,7 @@
   let titre = $state<HTMLElement>();
   $effect(() => titre?.focus());
   $effect(() => {
-    document.title = "Compléter la fiche · La Malle";
+    document.title = "Compléter la fiche · Mes livres";
   });
   $effect(() => {
     if (choix) feuille?.showModal();

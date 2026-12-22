@@ -1,4 +1,4 @@
-# Parcours : La Malle
+# Parcours : Mes livres
 
 Ce fichier décrit les étapes, les écrans et les mots de l'interface. Une étape qui change de but, de ce qu'elle demande ou de ce qu'elle rend passe par une entrée de [`DECISION.md`](DECISION.md).
 

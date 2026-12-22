@@ -53,7 +53,7 @@
   $effect(() => titre?.focus());
   // Le titre de l'onglet : le titre du livre (DEC-37).
   $effect(() => {
-    document.title = `${mode === "modifier" ? "Modifier le livre" : courant.titre} · La Malle`;
+    document.title = `${mode === "modifier" ? "Modifier le livre" : courant.titre} · Mes livres`;
   });
 
   function modifier() {

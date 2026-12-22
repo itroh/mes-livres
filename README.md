@@ -1,10 +1,10 @@
-# La Malle : votre bibliothèque, sans rien saisir
+# Mes livres : votre bibliothèque, sans rien saisir
 
-Une appli web pour téléphone (PWA) pour faire l'inventaire de vos livres. Vous scannez le code-barres d'un livre, et l'appli retrouve sa fiche : titre, auteur, couverture, éditeur et année. Elle vous prévient quand vous avez déjà un livre. Vous retrouvez ensuite vos livres dans une liste où vous pouvez chercher, trier, noter où chacun est rangé et à qui vous l'avez prêté. Plus tard, vous photographierez vos étagères, et une IA reconnaîtra les livres. C'est un projet d'exploration et de portfolio. Vos livres ne se feront plus la malle.
+Une appli web pour téléphone (PWA) pour faire l'inventaire de vos livres. Vous scannez le code-barres d'un livre, et l'appli retrouve sa fiche : titre, auteur, couverture, éditeur et année. Elle vous prévient quand vous avez déjà un livre. Vous retrouvez ensuite vos livres dans une liste où vous pouvez chercher, trier, noter où chacun est rangé et à qui vous l'avez prêté. Plus tard, vous photographierez vos étagères, et une IA reconnaîtra les livres. C'est un projet d'exploration et de portfolio. « Mes livres » est un nom provisoire.
 
 ## Le problème
 
-Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double. La Malle part du code-barres : la fiche vient de la BnF, d'Inventaire ou d'Open Library, et vous la confirmez. Le détail est dans [`docs/PRODUCT.md`](docs/PRODUCT.md).
+Faire l'inventaire de ses livres demande de tout ressaisir à la main. Sans cet inventaire, on ne sait pas ce qu'on a en double. Mes livres part du code-barres : la fiche vient de la BnF, d'Inventaire ou d'Open Library, et vous la confirmez. Le détail est dans [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
 ## Lancer le projet
 

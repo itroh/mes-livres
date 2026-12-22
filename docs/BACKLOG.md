@@ -1,4 +1,4 @@
-# Backlog : La Malle
+# Backlog : Mes livres
 
 Le seul backlog du projet, en kanban : Now (en cours), Next (la suite, priorisée), Later (plus tard ou à trancher). Une tâche terminée quitte la liste ; ce qui reste vrai après elle va dans le fichier concerné ou dans [`DECISION.md`](DECISION.md).
 
@@ -28,4 +28,4 @@ Dernière revue : 2026-12-18
 - Compléter un livre lu sur sa couverture (année, éditeur manquant) par une recherche dans les catalogues, en prenant garde à ne pas proposer une autre édition (DEC-12). La recherche existe déjà pour l'image (DEC-13, `couvertureParTexte`).
 - Noter l'état d'un livre : neuf, bon ou abîmé.
 - Inventaire d'objets génériques, l'idée de départ (DEC-01).
-- **La Malle, le nom et l'icône :** le nom est choisi (DEC-43) ; reste à vérifier l'INPI, à la main (data.inpi.fr et TMview refusent les lectures automatiques ; classes 9 et 42), et à réserver un nom de domaine (au 2026-12-21 : lamalle.fr, la-malle.fr, lamalle.com, la-malle.com et malle.app sont pris ; lamalle.app, lamalle.io, lamalle.co, lamalle-app.fr et lamalleapp.fr sont libres) et à dessiner l'icône avec le nom (DEC-20). Pistes déjà écartées : `maquettes/icones/`. Pour l'icône, partir des icônes d'applis qu'Hortense aime.
+- **Le nom et l'icône définitifs :** le nom remplace « Mes livres », et l'icône se dessine avec lui (DEC-20). Pistes déjà écartées : `maquettes/icones/`. Pour l'icône, partir des icônes d'applis qu'Hortense aime.

@@ -100,7 +100,7 @@
   }
   // Le titre de l'onglet suit l'écran (DEC-37) : la fiche et l'ajout ont le leur.
   $effect(() => {
-    if (!ouvert && !ajout) document.title = "Ma bibliothèque · La Malle";
+    if (!ouvert && !ajout) document.title = "Ma bibliothèque · Mes livres";
   });
 
   // C'est l'appli qui rend la position de la liste (revenir), pas le navigateur.

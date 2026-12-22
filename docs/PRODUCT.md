@@ -1,8 +1,8 @@
-# Produit : La Malle
+# Produit : Mes livres
 
 Ce fichier dit pourquoi le produit existe, pour qui, et ce qu'il fait ou ne fait pas. Un changement de cible, de promesse, de périmètre ou de voix passe d'abord par une entrée de [`DECISION.md`](DECISION.md). Les premiers tests et la V2, encore à dégrossir, sont dans [`EXPLORATION.md`](EXPLORATION.md).
 
-Contexte : l'appli s'appelle La Malle (DEC-43) ; « Mes livres » était son nom provisoire. Le projet sert d'exploration et de portfolio.
+Contexte : « Mes livres » est un nom provisoire. Le projet sert d'exploration et de portfolio.
 
 ## Plateforme
 
@@ -162,5 +162,6 @@ Pour la V1 :
 
 ## Questions ouvertes
 
+- Le nom définitif du produit (« Mes livres » est provisoire) : tout le projet.
 - Les alternatives autres que Babelio (applis d'inventaire, tableur), et la vérification que Babelio n'inventorie pas à partir d'une photo d'étagère : « Ce que les gens font aujourd'hui ».
 - La date d'échéance des KPI : « KPI de la V1 ».

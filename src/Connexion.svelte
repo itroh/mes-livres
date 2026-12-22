@@ -26,7 +26,7 @@
   // Le titre reçoit le focus quand on change d'écran, pour que les lecteurs d'écran l'annoncent.
   let titre = $state<HTMLElement>();
   $effect(() => {
-    document.title = `${TITRES[mode]} · La Malle`;
+    document.title = `${TITRES[mode]} · Mes livres`;
   });
   async function changer(vers: Mode) {
     mode = vers;
@@ -59,7 +59,7 @@
 
 <!-- L'aplat porte le nom et la promesse (DEC-19). -->
 <header class="tete accueil">
-  <h1>La Malle</h1>
+  <h1>Mes livres</h1>
   <p class="promesse">Votre bibliothèque, sans rien saisir.</p>
 </header>
 

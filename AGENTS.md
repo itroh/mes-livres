@@ -1,10 +1,10 @@
-# La Malle : consignes pour les agents
+# Mes livres : consignes pour les agents
 
 Ce fichier est lu au début de chaque session. Il tient en moins de 200 lignes : au-delà, on renvoie vers un autre fichier.
 
-## La Malle en bref
+## Mes livres en bref
 
-Une PWA pour téléphone qui constitue la bibliothèque d'une personne, en trois blocs (DEC-11) : (1) ajouter un livre, un par un, par le scan de son code-barres, son ISBN tapé ou une saisie à la main ; (2) gérer sa liste : chercher, trier, modifier, supprimer, noter le lieu et le prêt ; (3) ajouter en masse par la photo d'une étagère, analysée par une IA. La V1 réunit les blocs 1 et 2 ; le bloc 3 est la V2, en cours (DEC-27, tests dans `docs/EXPLORATION.md`). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio, et il s'appelle La Malle (DEC-43) ; le dépôt et le projet Cloudflare gardent le nom `mes-livres`. Le détail est dans `docs/PRODUCT.md`.
+Une PWA pour téléphone qui constitue la bibliothèque d'une personne, en trois blocs (DEC-11) : (1) ajouter un livre, un par un, par le scan de son code-barres, son ISBN tapé ou une saisie à la main ; (2) gérer sa liste : chercher, trier, modifier, supprimer, noter le lieu et le prêt ; (3) ajouter en masse par la photo d'une étagère, analysée par une IA. La V1 réunit les blocs 1 et 2 ; le bloc 3 est la V2, en cours (DEC-27, tests dans `docs/EXPLORATION.md`). Elle signale les doublons. La promesse : « Votre bibliothèque, sans rien saisir. » C'est un projet d'exploration et de portfolio, et le nom est provisoire. Le détail est dans `docs/PRODUCT.md`.
 
 - **Hors périmètre :** l'état du livre, les dates et relances de prêt, les objets génériques, les notes et critiques.
 - **Ton :** le vouvoiement, des phrases courtes, de la réassurance (détail dans `docs/PRODUCT.md`).
