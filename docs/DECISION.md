@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-44 · 2026-12-22 · Le dépôt sous licence MIT
+
+- **Décision :** le code et la doc du dépôt passent sous licence MIT, au nom d'`itroh`, à la place de « tous droits réservés ». Le skill `.claude/skills/hallmark/` garde sa propre licence MIT. Les données et les couvertures des livres ne sont pas concernées : elles restent à leurs sources (BnF, Inventaire, Open Library) et à leurs éditeurs. (DEC-42 et DEC-43 sont des numéros déjà pris par des commits annulés.)
+- **Pourquoi :** le dépôt est public (DEC-41) et sert de portfolio ; la MIT est courte, très répandue, et laisse reprendre le code en gardant la mention de l'auteur.
+- **Conséquences :** `LICENSE`, `README.md`.
+- **Source :** demande d'Hortense dans Claude Code, 2026-12-22 ; la MIT, recommandée, retenue faute d'autre choix.
+
+---
+
 ### DEC-41 · 2026-12-21 · Le brief de V1 retiré de l'historique git
 
 - **Décision :** `mes-livres-brief.md` est retiré de tout l'historique git (réécrit par `git filter-branch`), et le commit qui l'ajoutait disparaît. Le contenu des fichiers ne change pas. Remplace, dans DEC-05, « il reste dans l'historique git ».

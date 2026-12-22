@@ -29,4 +29,4 @@ Les données des livres viennent du catalogue de la BnF (Licence ouverte), d'[In
 
 ## Licence
 
-Tous droits réservés : voir [`LICENSE`](LICENSE).
+Le code et la doc sont sous licence MIT : voir [`LICENSE`](LICENSE). Le skill `.claude/skills/hallmark/` garde sa propre licence MIT. Les données et les couvertures des livres n'en font pas partie : elles restent à leurs sources et à leurs éditeurs.
