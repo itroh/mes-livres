@@ -8,9 +8,9 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ### DEC-41 · 2026-12-21 · Le brief de V1 retiré de l'historique git
 
-- **Décision :** `mes-livres-brief.md` est retiré de tout l'historique git (réécrit par `git filter-branch`), et le commit qui l'ajoutait disparaît. Le contenu des fichiers ne change pas. Remplace, dans DEC-05, « il reste dans l'historique git (commit `ad3c26e`) ».
+- **Décision :** `mes-livres-brief.md` est retiré de tout l'historique git (réécrit par `git filter-branch`), et le commit qui l'ajoutait disparaît. Le contenu des fichiers ne change pas. Remplace, dans DEC-05, « il reste dans l'historique git ».
 - **Pourquoi :** avant de rendre le dépôt public, Hortense ne veut pas que le portrait du brief soit lisible. Ce qui servait au projet est déjà repris dans la doc (DEC-05).
-- **Conséquences :** les identifiants de tous les commits changent ; le dépôt GitHub demande un push forcé.
+- **Conséquences :** les identifiants de tous les commits changent. GitHub gardait l'ancien commit après le push forcé : le dépôt public est un nouveau dépôt, `itroh/mes-livres`, poussé avec l'historique réécrit ; l'ancien, renommé `itroh/mes-livres-prive`, reste privé. L'identifiant de l'ancien commit est retiré de DEC-05, pour ne pas y mener.
 - **Source :** relecture de la doc avant publication, demande d'Hortense dans Claude Code, 2026-12-21.
 
 ---
@@ -395,7 +395,7 @@ L'ordre des sources et l'écart d'Inventaire.io sont remplacés par DEC-06. Le b
   - **La mesure :** Hortense veut connaître les erreurs et les manques de chaque source pendant l'usage réel. Ils se voient au moment où l'utilisateur corrige la fiche.
 - **Conséquences :**
   - **La doc :** `PRODUCT.md` (plateforme, solution, hypothèses H2 et H3, KPI, user stories, RM-01, RM-03, RM-08, RM-09, hors périmètre), `PARCOURS.md` (tout le parcours), `BACKLOG.md`, `AGENTS.md`, `README.md`.
-  - **Le brief :** le contenu de `mes-livres-brief.md` est repris dans ces fichiers, puis le brief est supprimé ; il reste dans l'historique git (commit `ad3c26e`).
+  - **Le brief :** le contenu de `mes-livres-brief.md` est repris dans ces fichiers, puis le brief est supprimé ; il reste dans l'historique git.
   - **Les entrées remplacées :** DEC-01 pour le périmètre de la V1 et les Edge Functions ; DEC-02 et DEC-03 pour la « solution de production à choisir ».
 - **Source :** échange d'Hortense avec Claude dans l'appli desktop, résumé dans le brief de V1 ; puis réponses d'Hortense dans Claude Code, 2026-12-16.
 
