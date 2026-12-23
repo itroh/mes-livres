@@ -41,7 +41,7 @@ La bibliothèque est l'écran d'accueil. On y revient après chaque ajout, modif
 ## ② Voir sa bibliothèque
 
 - **But :** savoir ce qu'on possède.
-- **On demande :** au besoin, par la loupe, un titre ou un auteur à chercher ; par le filtre, l'ordre de tri (titre, auteur, date d'ajout), puis le prêt, la personne et le lieu (DEC-23). Une fois refermés, ils restent sous l'aplat en pastilles, qu'on retire d'un geste ; le compte devient « 2 livres sur 4 ». Rien ne correspond : « Aucun livre ne correspond à « … ». », avec « Effacer la recherche » ou « Tout effacer ».
+- **On demande :** au besoin, par la loupe, un titre ou un auteur à chercher ; par le filtre, l'ordre de tri (titre, auteur, date d'ajout), puis le prêt, la personne et le lieu (DEC-23), et « Afficher » : tous, en double ou sans ISBN (DEC-45) ; en double, les exemplaires d'un même livre se suivent, sous « N titres en double ». Une fois refermés, ils restent sous l'aplat en pastilles, qu'on retire d'un geste ; le compte devient « 2 livres sur 4 ». Rien ne correspond : « Aucun livre ne correspond à « … ». », avec « Effacer la recherche » ou « Tout effacer ».
 - **On renvoie :** la liste des livres, avec pour chacun sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. La première fois, la liste est vide et propose de scanner un premier livre.
 - **Mots bannis :** à définir.
 - **Sortie :** vers ③ (ajouter un livre) ou vers ⑥ (un livre de la liste). Le pictogramme du compte ouvre une feuille avec l'adresse de connexion et « Me déconnecter » (DEC-19).

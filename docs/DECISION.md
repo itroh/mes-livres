@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-45 · 2026-12-23 · Les doublons et les livres sans ISBN : un champ « Afficher » dans la feuille des filtres
+
+- **Décision :** la feuille « Trier et filtrer » gagne, sous le lieu, un champ « Afficher » en trois segments : « Tous », « En double », « Sans ISBN », un seul à la fois. « En double » garde les livres qui ont un autre exemplaire dans la bibliothèque (RM-01, comptés sur toute la bibliothèque, même quand un autre filtre en cache un) ; les exemplaires d'un même livre se suivent, à la place du premier dans le tri choisi, sous « N titres en double ». « Sans ISBN » garde les livres sans ISBN (couverture, saisie à la main, étagère). Chacun devient une pastille, comme les autres filtres. Aucune marque sur la ligne du livre.
+- **Pourquoi :** un doublon n'était signalé qu'à l'ajout ; ceux déjà dans la liste ne se voyaient pas. Les livres sans ISBN sont ceux qu'on voudra compléter (DEC-39). Les segments reprennent un composant de la feuille ; deux cases combinables (variante B) auraient ajouté une forme pour un besoin rare. Une marque « En double » sur chaque ligne chargerait la liste en permanence pour un usage ponctuel.
+- **Conséquences :** `src/lib/liste.ts` (`filtrer`, `regrouper`, `cle`) et son test, `src/Bibliotheque.svelte`, `DESIGN.md`, `PRODUCT.md` (US-10), `PARCOURS.md` (②), `BACKLOG.md`. Maquette : `maquettes/doublons-sans-isbn.html`.
+- **Source :** demande d'Hortense dans Claude Code, 2026-12-23 ; variante A retenue sur maquette, sans la marque sur la ligne.
+
+---
+
 ### DEC-44 · 2026-12-22 · Le dépôt sous licence MIT
 
 - **Décision :** le code et la doc du dépôt passent sous licence MIT, au nom d'`itroh`, à la place de « tous droits réservés ». Le skill `.claude/skills/hallmark/` garde sa propre licence MIT. Les données et les couvertures des livres ne sont pas concernées : elles restent à leurs sources (BnF, Inventaire, Open Library) et à leurs éditeurs. (DEC-42 et DEC-43 sont des numéros déjà pris par des commits annulés.)

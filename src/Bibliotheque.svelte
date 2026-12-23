@@ -7,7 +7,7 @@
   import Pret from "./Pret.svelte";
   import { dejaSaisis } from "./lib/ajout.ts";
   import { vignette } from "./lib/photo.ts";
-  import { filtrer, trier, SANS_FILTRE, type Filtres, type Tri } from "./lib/liste.ts";
+  import { cle, filtrer, regrouper, trier, SANS_FILTRE, type Filtres, type Tri } from "./lib/liste.ts";
 
   let { email }: { email: string } = $props();
 
@@ -47,13 +47,15 @@
   // La feuille travaille sur un brouillon : rien ne change tant qu'on n'a pas touché « Voir ».
   let brouillon = $state<Filtres & { tri: Tri }>({ ...SANS_FILTRE, tri: "date" });
   let feuilleFiltres = $state<HTMLDialogElement>();
-  const filtresActifs = $derived(!!(filtres.pret || filtres.personne || filtres.lieu));
+  const filtresActifs = $derived(!!(filtres.pret || filtres.personne || filtres.lieu || filtres.afficher));
   const PRET = { non: "Non prêté", a: "Prêté à", par: "Prêté par" } as const;
+  const AFFICHER = { double: "En double", "sans-isbn": "Sans ISBN" } as const;
   const actifs = $derived([
     ...(recherche.trim() ? [{ libelle: `«\u00a0${recherche.trim()}\u00a0»`, retirer: () => (recherche = "") }] : []),
     ...(filtres.pret ? [{ libelle: PRET[filtres.pret], retirer: () => (filtres.pret = "") }] : []),
     ...(filtres.personne ? [{ libelle: filtres.personne, retirer: () => (filtres.personne = "") }] : []),
     ...(filtres.lieu ? [{ libelle: filtres.lieu, retirer: () => (filtres.lieu = "") }] : []),
+    ...(filtres.afficher ? [{ libelle: AFFICHER[filtres.afficher], retirer: () => (filtres.afficher = "") }] : []),
   ]);
 
   function ouvrirFiltres() {
@@ -237,7 +239,9 @@
         </button>
       </section>
     {:else}
-      {@const visibles = trier(filtrer(livres, recherche, filtres), tri)}
+      {@const tries = trier(filtrer(livres, recherche, filtres), tri)}
+      {@const visibles = filtres.afficher === "double" ? regrouper(tries) : tries}
+      {@const titresDoubles = new Set(visibles.map(cle)).size}
       {@const nBrouillon = filtrer(livres, recherche, brouillon).length}
       {#if visibles.length === 0}
         <section class="aucun" role="status">
@@ -250,6 +254,9 @@
           {/if}
           <button type="button" class="btn-lien" onclick={toutEffacer}>{filtresActifs ? "Tout effacer" : "Effacer la recherche"}</button>
         </section>
+      {/if}
+      {#if filtres.afficher === "double" && visibles.length}
+        <p class="groupe">{titresDoubles} {titresDoubles > 1 ? "titres" : "titre"} en double</p>
       {/if}
       <ul class="livres">
         {#each visibles as livre (livre.id)}
@@ -348,6 +355,18 @@
               {#each dejaSaisis(livres.map((l) => l.lieu)) as lieu (lieu)}<option value={lieu}>{lieu}</option>{/each}
             </select>
           </p>
+          <fieldset class="champ">
+            <legend>Afficher</legend>
+            <div class="segments">
+              {#each [["", "Tous"], ["double", "En double"], ["sans-isbn", "Sans ISBN"]] as const as [valeur, libelle] (valeur)}
+                <label>
+                  <input type="radio" name="afficher" value={valeur} bind:group={brouillon.afficher} />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={COCHE} /></svg>
+                  {libelle}
+                </label>
+              {/each}
+            </div>
+          </fieldset>
           <button type="submit" class="btn-principal">
             {nBrouillon === 0 ? "Aucun livre ne correspond" : `Voir ${nBrouillon} ${nBrouillon > 1 ? "livres" : "livre"}`}
           </button>
@@ -402,6 +421,7 @@
   .puce::before { content: ""; position: absolute; inset: -6px 0; }
   .puce svg { width: 16px; height: 16px; }
   .aucun { padding-top: 24px; }
+  .groupe { margin: 16px 0 0; color: var(--color-muted); font-size: 0.875rem; font-weight: 600; }
   .aucun p { margin: 0 0 4px; }
   .filtres { display: grid; gap: 16px; }
   .haut-feuille { display: flex; align-items: center; justify-content: space-between; margin: -10px -12px -4px 0; }

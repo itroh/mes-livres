@@ -14,8 +14,6 @@ Dernière revue : 2026-12-18
 - **Mettre en place PostHog (DEC-32) :** créer le compte (hébergement européen), mettre la clé dans `.env` et les variables GitHub, brancher les événements de DEC-32, puis créer dans PostHog l'activation, l'entonnoir d'ajout ISBN, l'entonnoir de l'étagère et la rétention. Mettre à jour `AGENTS.md` (stack, données personnelles). Ajouter l'adresse de PostHog à `connect-src` dans `public/_headers` (DEC-35), sinon le navigateur bloque ses envois.
 - **L'origine d'un livre :** à trancher : garder en base l'origine d'un livre (une colonne `origine` : ISBN, couverture, à la main, étagère), voire le verdict du catalogue, pour retrouver plus tard les livres d'étagère.
 - **Gérer son compte :** changer son mot de passe ; supprimer son compte, avec ses livres et ses couvertures (Storage), après confirmation. La suppression demande une fonction serveur (clé de service Supabase). À maquetter.
-- **Repérer ses doublons dans la liste :** aujourd'hui, un doublon (RM-01) n'est signalé qu'à l'ajout ; ceux déjà dans la liste ne se voient pas. À trancher : un filtre « En double » dans la feuille « Trier et filtrer » (DEC-23), une marque sur la ligne du livre, ou les deux. À maquetter.
-- **Repérer les livres sans ISBN :** les retrouver dans la liste (ajoutés par la couverture, à la main ou par l'étagère), par exemple pour les compléter (DEC-39). À trancher : un filtre dans la même feuille, à côté du prêt et du lieu.
 - **Exporter sa bibliothèque en CSV :** un fichier à télécharger avec ses livres (titre, auteur, éditeur, année, ISBN, lieu, prêt). À trancher : où placer le bouton, et quelles colonnes garder.
 
 ## Later
