@@ -106,7 +106,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 - Critères d'acceptation : on cherche un livre par son titre ou son auteur ; la recherche ignore les majuscules et les accents. On trie la liste par titre, par nom d'auteur ou par date d'ajout. On filtre par prêt (non prêté, prêté à, prêté par), par personne et par lieu (DEC-23).
 
 **US-08 · Modifier un livre.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux modifier un livre déjà enregistré, pour corriger une erreur ou noter un changement.
-- Critères d'acceptation : depuis la fiche du livre, on modifie le titre, l'auteur, l'éditeur, l'année, le lieu et le prêt ; la couverture se reprend en photo ou se retire (DEC-17). Un champ de la fiche modifié prend la source `manuel` (RM-08).
+- Critères d'acceptation : depuis la fiche du livre, on modifie le titre, l'auteur, l'éditeur, l'année, le lieu et le prêt ; la couverture se reprend en photo ou se retire (DEC-17). Un champ de la fiche modifié prend la source `manuel` (RM-08). À une fiche incomplète, « Compléter la fiche » propose les éditions du catalogue, ou le scan et l'ISBN saisi : les champs vides sont remplis, ceux qui sont là sont gardés (DEC-39).
 
 **US-09 · Supprimer un livre.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux retirer un livre de ma collection, pour qu'elle reste juste quand je m'en sépare.
 - Critères d'acceptation : depuis la fiche du livre, la suppression demande une confirmation ; « Annuler » ne change rien, et la confirmation efface le livre et sa couverture détourée (RM-12).
@@ -136,7 +136,6 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 
 Pour la V1 :
 - l'ajout en masse par la photo d'une étagère : c'est la V2 ([`EXPLORATION.md`](EXPLORATION.md)) ;
-- la recherche dans les catalogues d'un livre lu sur sa couverture, pour compléter l'année ou l'éditeur : prévue pour plus tard (DEC-12, DEC-13 n'y prend que l'image) ;
 - l'état du livre (neuf, bon, abîmé) : prévu pour plus tard ;
 - l'inventaire d'objets autres que les livres : c'était l'idée de départ, mise de côté (DEC-01) ;
 - les notes, critiques et fonctions sociales : c'est le terrain de Babelio ;
