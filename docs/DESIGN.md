@@ -26,7 +26,7 @@ Toutes passent par ces jetons CSS, déclarés dans `src/app.css` ; aucune couleu
 | `--color-paper` | `oklch(99.5% 0.003 100)` | le fond |
 | `--color-paper-2` | `oklch(97% 0.004 100)` | les champs, le survol d'une ligne |
 | `--color-paper-3` | `oklch(94% 0.006 100)` | l'appui sur une ligne, le fond d'une couverture qui charge |
-| `--color-ink` | `oklch(16% 0 0)` | les titres, le bouton principal, le filet du haut de la liste |
+| `--color-ink` | `oklch(16% 0 0)` | les titres, le bouton principal |
 | `--color-ink-2` | `oklch(28% 0 0)` | le texte courant |
 | `--color-muted` | `oklch(44% 0 0)` | le texte secondaire (éditeur, lieu, compteur, « inconnu ») |
 | `--color-rule` | `oklch(89% 0.004 100)` | les filets entre les livres, les bords des champs |
@@ -43,7 +43,7 @@ Le bleu-vert reste rare : jamais de grand aplat de couleur. Le noir est sans tei
 ## Typographie
 
 - **Une seule police :** Epilogue, 400, 600 et 700, servie par l'appli (`@fontsource-variable/epilogue`) et non par Google Fonts : rien ne part chez Google, et la police reste là hors ligne.
-- **Titre d'écran :** 700, 32 px, interlettrage -0,04 em, interligne 1,05.
+- **Titre de la liste** (« Ma bibliothèque ») : 700, 32 px, interlettrage -0,04 em, interligne 1,05. **Nom des autres écrans** (`.titre-ecran`, « Ajouter un livre », « Modifier le livre »…) : 700, 17 px. Le titre d'un livre sur sa fiche et le nom de l'appli à la connexion ont leur taille (voir les composants).
 - **Titre d'un livre :** 600, 16 px. **Texte courant :** 400, 16 px, interligne 1,5. **Secondaire :** 400, 14 à 15 px, en `--color-muted`.
 - **Chiffres** (année, compteur) : chiffres tabulaires. Jamais de libellé en capitales espacées.
 

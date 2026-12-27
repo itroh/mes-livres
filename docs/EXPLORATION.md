@@ -35,22 +35,22 @@ L'OCR (Google Cloud Vision, Tesseract.js) a été écarté : voir DEC-02.
 | Identification : livres avec titre et auteur justes / livres lisibles sur la photo (l'éditeur est un bonus, RM-02) | plus de 80 % | à la main, sur le jeu de test |
 
 **Les règles déjà posées :**
-- **RM-05 :** la photo est supprimée une fois la liste validée. Pour une photo dont la liste n'est jamais validée, le délai de suppression est à définir.
+- **RM-05 :** la photo n'est rangée nulle part : elle part à l'IA, reste sur le téléphone le temps de la validation, puis disparaît (DEC-27, [`PRODUCT.md`](PRODUCT.md)).
 - **RM-07 :** sur une photo, on ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Les étagères coupées en haut ou en bas de la photo, les objets, les magazines et les papiers sont ignorés. Un livre dont le titre est illisible est compté quand même, comme « illisible ».
 
-**La consigne testée** (DEC-03, complétée par DEC-26 pour les livres couchés), envoyée avec chaque photo. Par l'API, `scripts/test-etagere.mjs` y ajoute un cadre en pixels pour chaque tranche et une réponse en JSON :
+**La consigne de référence** (DEC-03, complétée par DEC-26 pour les livres couchés, puis par DEC-27 : ne rien compléter de mémoire, et l'ordre des livres), envoyée avec chaque photo. L'appli et `scripts/test-etagere.mjs` prennent la même, dans `consigneEtagere` (`src/lib/etagere.ts`), avec en plus le cadre en pixels de chaque tranche et une réponse en JSON :
 
 ```
 Tu inventories des livres à partir d'une photo d'étagère.
 Règles :
 - Ne compte que les livres de l'étagère principale, celle qui est entièrement visible. Ignore les étagères coupées en haut ou en bas de la photo.
 - Ignore tout ce qui n'est pas un livre (objets, magazines, cadres, papiers).
-- Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien.
+- Un livre dont tu ne lis pas le titre est quand même compté, avec le titre « illisible ». N'invente rien, ne complète pas de mémoire.
 - Compte aussi les livres couchés à plat sur cette étagère (en pile, posés sur les livres debout ou à côté) : ce sont des livres de l'étagère principale.
-Réponds uniquement par :
-1. Le nombre de livres comptés.
-2. Un tableau, de gauche à droite : n°, titre, auteur, éditeur (vide si tu ne le lis pas).
+- Donne d'abord les livres debout, de gauche à droite, puis les livres couchés, pile par pile de gauche à droite et de haut en bas.
 ```
+
+La première version, testée dans l'appli Claude du téléphone (DEC-03), demandait à la place le nombre de livres puis un tableau (n°, titre, auteur, éditeur).
 
 **Tranché par DEC-27 :** Claude Sonnet 5.5 (environ 0,03 $ par photo), la photo envoyée à l'endroit (DEC-40 ; DEC-27 la tournait d'un quart de tour), la vérification au catalogue de la BnF, l'écran de validation, et RM-05 (la photo n'est gardée nulle part). Essayé sur le téléphone d'Hortense après la publication : la lecture marche bien. **Reste à trancher :** l'échéance des KPI, et un test sur des étagères plus difficiles (reflets, poches serrés, photo de biais).
 
