@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-46 · 2026-12-29 · Les e-mails partent par Brevo
+
+- **Décision :** les e-mails de l'appli (mot de passe oublié, puis l'inscription) partent par le SMTP de Brevo, branché dans Supabase, à la place de l'envoi par défaut de Supabase. Resend, nommé dans le backlog sans raison écrite, est écarté.
+- **Pourquoi :** Hortense préfère par défaut les outils français ou européens ; Brevo est une entreprise française, hébergée dans l'UE, et les adresses des inscrits passeront par lui. Il peut aussi envoyer depuis une adresse vérifiée sans domaine, au prix d'un risque d'indésirables ; le choix de l'adresse d'envoi (domaine à soi ou non) reste à trancher.
+- **Conséquences :** `BACKLOG.md` (Next). Au moment de la mise en place : réglages hors du dépôt (compte Brevo, Supabase > Authentication > SMTP Settings), les modèles d'e-mails en français, `AGENTS.md` (stack, données personnelles), DEC-24 (l'e-mail n'est plus le modèle anglais).
+- **Source :** choix d'Hortense dans Claude Code, 2026-12-29.
+
+---
+
 ### DEC-45 · 2026-12-23 · Les doublons et les livres sans ISBN : un champ « Afficher » dans la feuille des filtres
 
 - **Décision :** la feuille « Trier et filtrer » gagne, sous le lieu, un champ « Afficher » en trois segments : « Tous », « En double », « Sans ISBN », un seul à la fois. « En double » garde les livres qui ont un autre exemplaire dans la bibliothèque (RM-01, comptés sur toute la bibliothèque, même quand un autre filtre en cache un) ; les exemplaires d'un même livre se suivent, à la place du premier dans le tri choisi, sous « N titres en double ». « Sans ISBN » garde les livres sans ISBN (couverture, saisie à la main, étagère). Chacun devient une pastille, comme les autres filtres. Aucune marque sur la ligne du livre.
