@@ -11,7 +11,8 @@
   import Alerte from "./Alerte.svelte";
   import Ajout from "./Ajout.svelte";
 
-  let { fermer, unLivre, livres }: { fermer: (ajoute: boolean) => void; unLivre: () => void; livres: LivreConnu[] } = $props();
+  // vide : la bibliothèque est vide (DEC-47), une phrase d'accueil précède la consigne.
+  let { fermer, unLivre, livres, vide = false }: { fermer: (ajoute: boolean) => void; unLivre: () => void; livres: LivreConnu[]; vide?: boolean } = $props();
 
   type LivreConnu = Pick<LivreRange, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">;
   type Etat = Verdict["etat"] | "illisible" | "doublon";
@@ -258,6 +259,7 @@
     <p class="consigne">Cela prend une vingtaine de secondes. Rien n'est ajouté sans votre accord.</p>
     <p class="suite"><button type="button" class="btn-lien" onclick={reprendre}>Annuler</button></p>
   {:else}
+    {#if vide}<p class="accueil">Votre bibliothèque est vide. Commencez par une étagère : les livres seront reconnus sur la photo.</p>{/if}
     <p class="consigne">Une étagère à la fois, entière dans le cadre, prise de face.</p>
     <p class="champ">
       <label for="lieu-etagere">Lieu de ces livres</label>
@@ -380,6 +382,8 @@
   .viseur-etagere { height: 260px; object-fit: contain; }
   .fige { opacity: 0.7; }
   .consigne { margin: 16px 0; color: var(--color-ink-2); text-align: center; }
+  .accueil { margin: 20px 0 0; color: var(--color-ink); font-weight: 600; text-align: center; }
+  .accueil + .consigne { margin-top: 8px; }
   .consigne.gauche { margin: 0 0 4px; text-align: left; }
   .attente-texte { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 24px 0 0; color: var(--color-ink); font-weight: 600; }
   .suite { margin: 8px 0 0; text-align: center; }

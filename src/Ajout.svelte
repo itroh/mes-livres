@@ -12,22 +12,22 @@
 
   // lieu : donné quand on scanne un livre illisible d'une photo d'étagère (DEC-27) ; l'écran ne propose alors qu'un livre.
   // livres : ceux de la bibliothèque, pour les doublons (RM-01) et les lieux et noms déjà saisis.
-  // sansCode : ouvert par « Mon livre n'a pas de code-barres » (liste vide) : on commence par la couverture.
-  let { fermer, lieu, livres, sansCode = false }: {
+  // vide : la bibliothèque est vide (DEC-47) : on commence par l'étagère, avec une phrase d'accueil.
+  let { fermer, lieu, livres, vide = false }: {
     fermer: (ajoute: boolean) => void;
     lieu?: string;
     livres: Pick<Livre, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">[];
-    sansCode?: boolean;
+    vide?: boolean;
   } = $props();
   // V2 (DEC-27) : « Une étagère » ouvre l'ajout par la photo d'une étagère.
-  let etagere = $state(false);
+  // svelte-ignore state_referenced_locally : vide ne sert qu'à choisir le premier écran
+  let etagere = $state(vide);
 
   // lue : la fiche vient de la photo de la couverture (DEC-12).
   type Proposition = { isbn: string; trouve: boolean; fiche: Notice; sources: Partial<Record<Champ, Source>>; lue?: boolean };
 
   let saisieIsbn = $state("");
-  // svelte-ignore state_referenced_locally : sansCode ne sert qu'à choisir le premier écran
-  let sansIsbn = $state(sansCode);
+  let sansIsbn = $state(false);
   let proposition = $state<Proposition | null>(null);
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   // svelte-ignore state_referenced_locally : le lieu ne sert qu'à préremplir le champ
@@ -180,7 +180,7 @@
 <span class="lecteur" role="status">{attente}</span>
 
 {#if etagere}
-  <Etagere {fermer} {livres} unLivre={() => (etagere = false)} />
+  <Etagere {fermer} {livres} {vide} unLivre={() => (etagere = false)} />
 {:else if !proposition && sansIsbn}
   <!-- La couverture lue par l'IA (DEC-12) : le viseur à cheval sur l'aplat (DEC-19). -->
   <div class="tete tete-cheval" style="--bande: 150px">

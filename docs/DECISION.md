@@ -6,6 +6,15 @@ Une entrée publiée ne change plus. Pour revenir sur un choix, on écrit une no
 
 ---
 
+### DEC-47 · 2026-12-29 · Bibliothèque vide : l'ajout s'ouvre seul, sur l'étagère
+
+- **Décision :** quand la bibliothèque est vide à l'ouverture de l'appli, « Ajouter des livres » s'ouvre de lui-même, sur le segment « Une étagère ». Sous le viseur, en gras : « Votre bibliothèque est vide. Commencez par une étagère : les livres seront reconnus sur la photo. », puis la consigne habituelle ; « Un livre » reste à un geste, sans la phrase. L'ouverture seule n'a lieu qu'une fois, au chargement de la liste : fermée par la croix, l'appli reste sur la liste vide, qui n'a plus qu'une phrase (« Photographiez une étagère, ou ajoutez un livre. ») et le bouton « Ajouter des livres », qui rouvre l'étagère. Une fois des livres ajoutés, le bouton du bas ouvre l'ajout sur « Un livre », comme avant. Le lien « Mon livre n'a pas de code-barres », prévu par `DESIGN.md` et essayé avant, est abandonné.
+- **Pourquoi :** la promesse porte surtout sur l'étagère ; l'écran vide menait au scan d'un seul livre, et le lien proposé n'ajoutait qu'un autre chemin vers un livre seul. Hortense a choisi l'ouverture seule et l'étagère par défaut, sur captures des vrais écrans.
+- **Conséquences :** `src/Bibliotheque.svelte` (`ouvrirAjout`, l'écran vide), `src/Ajout.svelte` et `src/Etagere.svelte` (`vide`), `PARCOURS.md` (②, ⑦), `PRODUCT.md` (US-07), `DESIGN.md` (écran vide).
+- **Source :** choix d'Hortense dans Claude Code, 2026-12-29.
+
+---
+
 ### DEC-46 · 2026-12-29 · Les e-mails partent par Brevo
 
 - **Décision :** les e-mails de l'appli (mot de passe oublié, puis l'inscription) partent par le SMTP de Brevo, branché dans Supabase, à la place de l'envoi par défaut de Supabase. Resend, nommé dans le backlog sans raison écrite, est écarté.

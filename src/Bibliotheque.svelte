@@ -32,8 +32,8 @@
   // Une couverture qui ne se charge pas (lien mort, source en panne) est traitée comme absente.
   let sansImage = $state(new Set<string>());
   let ajout = $state(false);
-  // L'ajout ouvert par « Mon livre n'a pas de code-barres » commence par la couverture.
-  let sansCode = $state(false);
+  // DEC-47 : bibliothèque vide, l'ajout commence par l'étagère, avec une phrase d'accueil.
+  let vide = $state(false);
   // La fiche ouverte (PARCOURS ⑥), ou null pour la liste.
   let ouvert = $state<Livre | null>(null);
   // La feuille du compte : l'adresse de connexion et « Me déconnecter » (DEC-19).
@@ -137,6 +137,14 @@
     revenir();
   }
 
+  function ouvrirAjout(surEtagere: boolean) {
+    quitterListe();
+    vide = surEtagere;
+    ajout = true;
+  }
+  // DEC-47 : vide à l'ouverture de l'appli, la page d'ajout s'ouvre seule. Une fois seulement : fermée, on reste sur la liste vide.
+  chargement.then((livres) => !livres.length && !ajout && !ouvert && ouvrirAjout(true)).catch(() => {});
+
   function fermerAjout(ajoute: boolean) {
     retirerEntree();
     ajout = false;
@@ -152,7 +160,7 @@
 {/snippet}
 
 {#if ajout}
-  {#await chargement then livres}<Ajout fermer={fermerAjout} {livres} {sansCode} />{/await}
+  {#await chargement then livres}<Ajout fermer={fermerAjout} {livres} {vide} />{/await}
 {:else if ouvert}
   {#await chargement then livres}
     {#key ouvert.id}
@@ -235,11 +243,8 @@
     {#if livres.length === 0}
       <section class="vide">
         <p class="vide-titre">Votre bibliothèque est vide.</p>
-        <p>Scannez le code-barres d'un livre : son titre et son auteur s'affichent seuls.</p>
-        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (sansCode = false), (ajout = true))}>
-          {@render iconeScan()}Scanner mon premier livre
-        </button>
-        <p class="sans-code"><button type="button" class="btn-lien" onclick={() => (quitterListe(), (sansCode = true), (ajout = true))}>Mon livre n'a pas de code-barres</button></p>
+        <p>Photographiez une étagère, ou ajoutez un livre.</p>
+        <button type="button" class="btn-principal" onclick={() => ouvrirAjout(true)}>Ajouter des livres</button>
       </section>
     {:else}
       {@const tries = trier(filtrer(livres, recherche, filtres), tri)}
@@ -304,7 +309,7 @@
         {/each}
       </ul>
       <div class="action">
-        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (sansCode = false), (ajout = true))}>
+        <button type="button" class="btn-principal" onclick={() => ouvrirAjout(false)}>
           {@render iconeScan()}Ajouter un livre
         </button>
       </div>
@@ -475,6 +480,4 @@
   .vide p { margin: 0 0 8px; }
   .vide-titre { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
   .vide .btn-principal { margin-top: 20px; }
-  .vide .sans-code { margin: 12px 0 0; text-align: center; }
-
 </style>

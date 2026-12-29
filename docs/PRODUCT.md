@@ -100,7 +100,7 @@ Trois blocs (DEC-11). La V1 réunit les deux premiers.
 ### Bloc 2 : gérer sa liste
 
 **US-07 · Voir sa bibliothèque.** En tant que personne qui veut y voir clair dans sa bibliothèque, je veux voir la liste de mes livres, pour savoir ce que je possède.
-- Critères d'acceptation : chaque livre affiche sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. La première fois, la liste vide propose de scanner un premier livre, ou de photographier la couverture d'un livre sans code-barres.
+- Critères d'acceptation : chaque livre affiche sa couverture, son titre, son auteur et son année d'édition, et son lieu et son prêt quand ils sont renseignés. Quand la bibliothèque est vide, l'ajout s'ouvre seul, sur la photo d'une étagère (DEC-47).
 
 **US-10 · Chercher et trier.** En tant que personne qui a beaucoup de livres, je veux chercher et trier ma liste, pour retrouver un livre vite.
 - Critères d'acceptation : on cherche un livre par son titre ou son auteur ; la recherche ignore les majuscules et les accents. On trie la liste par titre, par nom d'auteur ou par date d'ajout. On filtre par prêt (non prêté, prêté à, prêté par), par personne et par lieu (DEC-23) ; on n'affiche que les livres en double (RM-01) ou que ceux sans ISBN (DEC-45).
