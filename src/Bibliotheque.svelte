@@ -32,6 +32,8 @@
   // Une couverture qui ne se charge pas (lien mort, source en panne) est traitée comme absente.
   let sansImage = $state(new Set<string>());
   let ajout = $state(false);
+  // L'ajout ouvert par « Mon livre n'a pas de code-barres » commence par la couverture.
+  let sansCode = $state(false);
   // La fiche ouverte (PARCOURS ⑥), ou null pour la liste.
   let ouvert = $state<Livre | null>(null);
   // La feuille du compte : l'adresse de connexion et « Me déconnecter » (DEC-19).
@@ -150,7 +152,7 @@
 {/snippet}
 
 {#if ajout}
-  {#await chargement then livres}<Ajout fermer={fermerAjout} {livres} />{/await}
+  {#await chargement then livres}<Ajout fermer={fermerAjout} {livres} {sansCode} />{/await}
 {:else if ouvert}
   {#await chargement then livres}
     {#key ouvert.id}
@@ -234,9 +236,10 @@
       <section class="vide">
         <p class="vide-titre">Votre bibliothèque est vide.</p>
         <p>Scannez le code-barres d'un livre : son titre et son auteur s'affichent seuls.</p>
-        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (ajout = true))}>
+        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (sansCode = false), (ajout = true))}>
           {@render iconeScan()}Scanner mon premier livre
         </button>
+        <p class="sans-code"><button type="button" class="btn-lien" onclick={() => (quitterListe(), (sansCode = true), (ajout = true))}>Mon livre n'a pas de code-barres</button></p>
       </section>
     {:else}
       {@const tries = trier(filtrer(livres, recherche, filtres), tri)}
@@ -301,7 +304,7 @@
         {/each}
       </ul>
       <div class="action">
-        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (ajout = true))}>
+        <button type="button" class="btn-principal" onclick={() => (quitterListe(), (sansCode = false), (ajout = true))}>
           {@render iconeScan()}Ajouter un livre
         </button>
       </div>
@@ -472,5 +475,6 @@
   .vide p { margin: 0 0 8px; }
   .vide-titre { color: var(--color-ink); font-size: 1.125rem; font-weight: 600; }
   .vide .btn-principal { margin-top: 20px; }
+  .vide .sans-code { margin: 12px 0 0; text-align: center; }
 
 </style>

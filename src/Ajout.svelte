@@ -12,10 +12,12 @@
 
   // lieu : donné quand on scanne un livre illisible d'une photo d'étagère (DEC-27) ; l'écran ne propose alors qu'un livre.
   // livres : ceux de la bibliothèque, pour les doublons (RM-01) et les lieux et noms déjà saisis.
-  let { fermer, lieu, livres }: {
+  // sansCode : ouvert par « Mon livre n'a pas de code-barres » (liste vide) : on commence par la couverture.
+  let { fermer, lieu, livres, sansCode = false }: {
     fermer: (ajoute: boolean) => void;
     lieu?: string;
     livres: Pick<Livre, "titre" | "auteur" | "annee" | "lieu" | "pret_nom">[];
+    sansCode?: boolean;
   } = $props();
   // V2 (DEC-27) : « Une étagère » ouvre l'ajout par la photo d'une étagère.
   let etagere = $state(false);
@@ -24,7 +26,8 @@
   type Proposition = { isbn: string; trouve: boolean; fiche: Notice; sources: Partial<Record<Champ, Source>>; lue?: boolean };
 
   let saisieIsbn = $state("");
-  let sansIsbn = $state(false);
+  // svelte-ignore state_referenced_locally : sansCode ne sert qu'à choisir le premier écran
+  let sansIsbn = $state(sansCode);
   let proposition = $state<Proposition | null>(null);
   let champs = $state({ titre: "", auteur: "", editeur: "", annee: "" });
   // svelte-ignore state_referenced_locally : le lieu ne sert qu'à préremplir le champ
