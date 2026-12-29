@@ -342,6 +342,8 @@
     min-height: 52px; padding: 0 20px; border: 0; border-radius: var(--radius-control); cursor: pointer;
     background: var(--color-danger); color: var(--color-paper); font: 600 1rem/1.2 var(--font);
   }
+  /* Plus sombre au survol, comme le bouton principal change de noir : le contraste ne baisse pas. */
+  .btn-danger:hover:not(:disabled) { background: color-mix(in oklch, var(--color-danger) 80%, var(--color-ink)); }
   .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-danger:disabled:has(.roue) { opacity: 0.85; cursor: progress; }
   .btn-danger :global(svg) { width: 20px; height: 20px; }
